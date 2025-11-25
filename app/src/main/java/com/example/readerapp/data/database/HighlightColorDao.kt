@@ -1,4 +1,4 @@
 package com.example.readerapp.data.database
 
-class SeriesBookDao {
+class HighlightColorDao {
 }

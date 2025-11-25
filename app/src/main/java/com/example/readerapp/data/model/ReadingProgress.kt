@@ -1,4 +1,21 @@
 package com.example.readerapp.data.model
-
-class ReadingProgress {
-}
+import androidx.room.Entity
+import androidx.room.ForeignKey
+import androidx.room.Index
+import androidx.room.PrimaryKey
+@Entity(
+    foreignKeys = [ForeignKey(entity = Book::class,
+        parentColumns = ["bookId"],
+        childColumns = ["bookId"],
+        onDelete = ForeignKey.CASCADE)],
+    indices = [Index("bookId")]
+)
+data class ReadingProgress(
+    @PrimaryKey(autoGenerate = true) val progressId: Long = 0,
+    val bookId: Long,
+    val chapterId: Long?,
+    val position: String,
+    val positionType: PositionType,
+    val percentage: Float,
+    val updatedAt: Long
+)

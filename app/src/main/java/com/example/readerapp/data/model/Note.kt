@@ -5,7 +5,7 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(
-    indices = [Index("bookId"), Index("chapterId")],
+    indices = [Index("bookId"), Index("chapterId"), Index("colorId")],
     foreignKeys = [
         ForeignKey(
             entity = Book::class,
@@ -17,6 +17,12 @@ import androidx.room.PrimaryKey
             entity = Chapter::class,
             parentColumns = ["chapterId"],
             childColumns = ["chapterId"],
+            onDelete = ForeignKey.SET_NULL
+        ),
+        ForeignKey(
+            entity = HighlightColor::class,
+            parentColumns = ["colorId"],
+            childColumns = ["colorId"],
             onDelete = ForeignKey.SET_NULL
         )
     ]

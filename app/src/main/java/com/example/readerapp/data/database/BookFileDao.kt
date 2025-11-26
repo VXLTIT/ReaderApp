@@ -1,4 +1,30 @@
 package com.example.readerapp.data.database
 
-class BookFileDao {
+import androidx.room.Dao
+import androidx.room.Delete
+import androidx.room.Insert
+import androidx.room.OnConflictStrategy
+import androidx.room.Query
+import com.example.readerapp.data.model.BookFile
+
+import kotlinx.coroutines.flow.Flow
+@Dao
+interface BookFileDao {
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(file: BookFile): Long
+
+    @Query("SELECT * FROM BookFile WHERE bookId = :bookId")
+    fun observeByBook(bookId: Long): Flow<List<BookFile>>
+
+    @Query("SELECT * FROM BookFile WHERE fileId = :id")
+    suspend fun getById(id: Long): BookFile?
+
+    @Delete
+    suspend fun delete(file: BookFile)
+
+    @Query("UPDATE BookFile SET isPrimary = 0 WHERE bookId = :bookId")
+    suspend fun clearPrimaryForBook(bookId: Long)
+
+    @Query("UPDATE BookFile SET isPrimary = 1 WHERE fileId = :fileId")
+    suspend fun setPrimary(fileId: Long)
 }

@@ -10,7 +10,7 @@ import com.example.readerapp.data.model.BookGenre
 @Dao
 interface BookGenreDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun add(bookGenre: BookGenre)
+    suspend fun insert(bookGenre: BookGenre)
 
     @Query("DELETE FROM BookGenre WHERE bookId = :bookId")
     suspend fun deleteForBook(bookId: Long)

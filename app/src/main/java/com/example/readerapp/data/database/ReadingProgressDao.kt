@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ReadingProgressDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun upsertProgress(progress: ReadingProgress): Long
+    suspend fun insert(progress: ReadingProgress): Long
 
     @Query("SELECT * FROM ReadingProgress WHERE bookId = :bookId LIMIT 1")
     fun observeProgressForBook(bookId: Long): Flow<ReadingProgress?>

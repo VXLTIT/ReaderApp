@@ -10,8 +10,11 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface ReadingSessionDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertSession(session: ReadingSession): Long
+    suspend fun insert(session: ReadingSession): Long
+
+    @Query("DELETE FROM ReadingSession WHERE bookId = :bookId")
+    suspend fun deleteByBookId(bookId: Long)
 
     @Query("SELECT * FROM ReadingSession WHERE bookId = :bookId ORDER BY startTime DESC")
-    fun observeSessionsForBook(bookId: Long): Flow<List<ReadingSession>>
+    fun observeByBook(bookId: Long): Flow<List<ReadingSession>>
 }

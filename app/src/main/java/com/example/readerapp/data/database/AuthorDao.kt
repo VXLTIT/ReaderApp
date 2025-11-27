@@ -5,6 +5,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import com.example.readerapp.data.model.Author
 import kotlinx.coroutines.flow.Flow
 
@@ -21,4 +22,13 @@ interface AuthorDao {
 
     @Query("SELECT * FROM Author ORDER BY fullName")
     fun observeAll(): Flow<List<Author>>
+
+    @Transaction
+    @Query("""
+        SELECT * FROM Author 
+        INNER JOIN BookAuthor ON Author.authorId = BookAuthor.authorId
+        WHERE BookAuthor.bookId = :bookId
+        ORDER BY Author.fullName
+    """)
+    fun observeByBook(bookId: Long): Flow<List<Author>>
 }

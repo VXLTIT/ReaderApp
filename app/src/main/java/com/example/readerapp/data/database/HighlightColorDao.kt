@@ -20,6 +20,9 @@ interface HighlightColorDao {
     @Delete
     suspend fun delete(color: HighlightColor)
 
+    @Query("SELECT * FROM HighlightColor WHERE colorId = :id")
+    suspend fun getColorById(id: Long): HighlightColor?
+
     @Query("SELECT * FROM HighlightColor ORDER BY name")
     fun observeAll(): Flow<List<HighlightColor>>
 }

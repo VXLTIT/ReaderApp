@@ -22,6 +22,12 @@ interface BookFileDao {
     @Delete
     suspend fun delete(file: BookFile)
 
+    @Query("DELETE FROM BookFile WHERE bookId = :bookId")
+    suspend fun deleteForBook(bookId: Long)
+
+    @Query("DELETE FROM BookFile WHERE fileId = :fileId")
+    suspend fun deleteByFileId(fileId: Long)
+
     @Query("UPDATE BookFile SET isPrimary = 0 WHERE bookId = :bookId")
     suspend fun clearPrimaryForBook(bookId: Long)
 

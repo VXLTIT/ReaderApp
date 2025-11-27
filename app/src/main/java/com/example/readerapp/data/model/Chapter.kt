@@ -6,18 +6,19 @@ import androidx.room.Index
 import androidx.room.PrimaryKey
 
 @Entity(
-    foreignKeys = [ForeignKey(
-        entity = Book::class,
-        parentColumns = ["bookId"],
-        childColumns = ["bookId"],
-        onDelete = ForeignKey.CASCADE
-    )],
+    foreignKeys = [
+        ForeignKey(
+            entity = Book::class,
+            parentColumns = ["bookId"],
+            childColumns = ["bookId"],
+            onDelete = ForeignKey.CASCADE
+        )],
     indices = [Index("bookId")]
 )
 data class Chapter(
     @PrimaryKey(autoGenerate = true) val chapterId: Long = 0,
     val bookId: Long,
-    val index: Int,
+    val chapterIndex: Int,
     val title: String,
     val filePath: String
 )

@@ -49,14 +49,14 @@ data class BookFullInfo (
 
     @Relation(
         parentColumn = "bookId",
-        entityColumn = "bookId",
+        entityColumn = "fileId",
         entity = BookFile::class
     )
     val files: List<BookFile> = emptyList(),
 
     @Relation(
         parentColumn = "bookId",
-        entityColumn = "bookId",
+        entityColumn = "authorId",
         associateBy = Junction(BookAuthor::class),
         entity = Author::class
     )
@@ -64,7 +64,7 @@ data class BookFullInfo (
 
     @Relation(
         parentColumn = "bookId",
-        entityColumn = "bookId",
+        entityColumn = "tagId",
         associateBy = Junction(BookTag::class),
         entity = Tag::class
     )
@@ -72,7 +72,7 @@ data class BookFullInfo (
 
     @Relation(
         parentColumn = "bookId",
-        entityColumn = "bookId",
+        entityColumn = "collectionId",
         associateBy = Junction(BookCollection::class),
         entity = Collection::class
     )
@@ -80,7 +80,7 @@ data class BookFullInfo (
 
     @Relation(
         parentColumn = "bookId",
-        entityColumn = "bookId",
+        entityColumn = "genreId",
         associateBy = Junction(BookGenre::class),
         entity = Genre::class
     )
@@ -88,7 +88,7 @@ data class BookFullInfo (
 
     @Relation(
         parentColumn = "bookId",
-        entityColumn = "bookId",
+        entityColumn = "chapterId",
         entity = Chapter::class
     )
     val chapters: List<Chapter> = emptyList()

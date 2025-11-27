@@ -12,7 +12,7 @@ interface ChapterDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(chapters: List<Chapter>)
 
-    @Query("SELECT * FROM Chapter WHERE bookId = :bookId ORDER BY `index` ASC")
+    @Query("SELECT * FROM Chapter WHERE bookId = :bookId ORDER BY chapterIndex ASC")
     fun observeByBook(bookId: Long): Flow<List<Chapter>>
 
     @Query("DELETE FROM Chapter WHERE bookId = :bookId")

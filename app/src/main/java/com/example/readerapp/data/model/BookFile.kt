@@ -21,7 +21,7 @@ data class BookFile(
     val coverPath: String?,
     val format: String,
     val isPrimary: Boolean,
-    val hashCode: String,
+    val fileHash: String,
     val sizeBytes: Long?,
     val addedAt: Long
 )

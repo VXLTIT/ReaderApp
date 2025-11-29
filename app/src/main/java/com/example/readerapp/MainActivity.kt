@@ -5,6 +5,10 @@ import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.fragment.app.Fragment
+import com.example.readerapp.ui.library.LibraryFragment
+import com.example.readerapp.ui.other.OtherFragment
+import com.google.android.material.bottomnavigation.BottomNavigationView
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -16,5 +20,40 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        val bottomNavigation = findViewById<BottomNavigationView>(R.id.navigation_menu)
+        bottomNavigation.selectedItemId = R.id.nav_home
+
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, OtherFragment())
+            .commit()
+
+        bottomNavigation.setOnItemSelectedListener { item ->
+            when (item.itemId) {
+                R.id.nav_home -> {
+
+                    true
+                }
+                R.id.nav_library -> {
+                    replaceFragment(LibraryFragment())
+                    true
+                }
+                R.id.nav_other -> {
+                    replaceFragment(OtherFragment())
+                    true
+                }
+                else -> false
+            }
+        }
+
+
+
+    }
+
+    private fun replaceFragment(fragment: Fragment) {
+        supportFragmentManager.beginTransaction()
+            .replace(R.id.fragment_container, fragment)
+            .addToBackStack(null) // TODO think about this
+            .commit()
     }
 }

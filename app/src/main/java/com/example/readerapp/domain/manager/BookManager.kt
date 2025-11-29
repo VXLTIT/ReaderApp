@@ -1,5 +1,15 @@
 package com.example.readerapp.domain.manager
 
-class BookManager {
+import android.content.Context
+
+class BookManager(
+    private val fileSystem: FileSystemManager,
+    private val context: Context
+) {
+
+    fun addBook() {
+
+    }
+
 
 }

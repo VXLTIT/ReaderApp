@@ -1,5 +1,7 @@
 package com.example.readerapp.data.repository
 
+import android.content.Context
+import android.net.Uri
 import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookCollectionDao
@@ -33,12 +35,17 @@ import com.example.readerapp.data.model.ReadingProgress
 import com.example.readerapp.data.model.ReadingSession
 import com.example.readerapp.data.model.Series
 import com.example.readerapp.data.model.Tag
+import com.example.readerapp.domain.manager.BookManager
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class BookRepository(
+@Singleton
+class BookRepository @Inject constructor(
     private val bookDao: BookDao,
 //    private val bookmarkDao: BookmarkDao,
     private val bookFile: BookFileDao,
+    private val bookManager: BookManager,
 //    private val authorDao: AuthorDao,
 //    private val bookAuthorDao: BookAuthorDao,
 //    private val chapterDao: ChapterDao,
@@ -60,7 +67,7 @@ class BookRepository(
     fun observeBook(bookId: Long) = bookDao.observeFullById(bookId)
 
     suspend fun getBook(bookId: Long) = bookDao.getById(bookId)
-    suspend fun insertBook(book: Book) = bookDao.insert(book)
+    suspend fun insertBook(book: Book): Long = bookDao.insert(book)
     suspend fun updateBook(book: Book) = bookDao.update(book)
     suspend fun deleteBook(book: Book) = bookDao.delete(book)
 
@@ -68,7 +75,7 @@ class BookRepository(
     fun observeFiles(bookId: Long): Flow<List<BookFile>> =
         bookFile.observeByBook(bookId)
 
-    suspend fun insert(file: BookFile): Long =
+    suspend fun insertBookFile(file: BookFile): Long =
         bookFile.insert(file)
 
     suspend fun deleteById(fileId: Long) =
@@ -76,6 +83,33 @@ class BookRepository(
 
     suspend fun deleteFileByBook(bookId: Long) =
         bookFile.deleteForBook(bookId)
+
+    suspend fun importBook(uri: Uri) {
+        val parsed = bookManager.importBookFromUri(uri)
+        if (parsed == null) {
+            return;
+        }
+
+        val bookId = insertBook(Book(
+            title = parsed.title,
+            subtitle = null,
+            coverPath = null,
+            description = null,
+            seriesId = null
+        ))
+
+
+        insertBookFile(BookFile(
+            bookId = bookId,
+            filePath = parsed.fileName,
+            coverPath = null,
+            format = parsed.format!!.name,
+            isPrimary = false,
+            fileHash = null,
+            sizeBytes = parsed.fileSize,
+            addedAt = System.currentTimeMillis()
+        ))
+    }
 
     // bookmarks
 

@@ -3,4 +3,6 @@
     <string name="library_menu">Библиотека</string>
     <string name="main_menu">Главная</string>
     <string name="other_menu">Разное</string>
+    <string name="addBookText">Добавить книгу</string>
+    <string name="noBooksText">Книг нет</string>
 </resources>

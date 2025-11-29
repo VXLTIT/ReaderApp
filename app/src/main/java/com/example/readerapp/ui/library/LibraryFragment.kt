@@ -5,6 +5,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Button
+import android.widget.TextView
+import androidx.activity.result.ActivityResultLauncher
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -12,10 +15,15 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import androidx.transition.Visibility
 import com.example.readerapp.ui.library.LibraryViewModel
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
+import com.example.readerapp.data.model.BookFormat
+import com.example.readerapp.data.repository.BookRepository
+import com.example.readerapp.domain.manager.FileSystemManager
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.onEmpty
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -24,6 +32,9 @@ class LibraryFragment : Fragment() {
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: BookListAdapter
     private val viewModel: LibraryViewModel by viewModels()
+
+    private lateinit var pickFileLauncher: ActivityResultLauncher<Array<String>>
+
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -39,7 +50,6 @@ class LibraryFragment : Fragment() {
         recyclerView = view.findViewById(R.id.recyclerViewBooks)
 
         adapter = BookListAdapter { book ->
-            // Обработка клика по книге
             openBook(book)
         }
 
@@ -48,17 +58,50 @@ class LibraryFragment : Fragment() {
             adapter = this@LibraryFragment.adapter
         }
 
+        setupViewModel(view)
+
+
+        createPickFileButton(view)
+
+
+
+
+    }
+    private fun openBook(book: Book) {
+        // Например, открыть DetailFragment
+        // findNavController().navigate(LibraryFragmentDirections.actionToBookDetail(book.bookId))
+    }
+
+    private fun createPickFileButton(view: View) {
+        pickFileLauncher = registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
+        ) { uri ->
+            if (uri != null) {
+                viewModel.importBook(uri)
+            }
+        }
+
+        val addBookButton = view.findViewById<Button>(R.id.addBookBtn)
+        addBookButton.setOnClickListener {
+            pickFileLauncher.launch(BookFormat.getAllMimeTypes())
+        }
+    }
+
+    private fun setupViewModel(view: View) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.allBooks.collect { books ->
                     adapter.submitList(books)
+                    val tv = view.findViewById<TextView>(R.id.no_books_tv)
+                    if (books.isEmpty()) {
+                        tv.visibility = View.VISIBLE
+                        recyclerView.visibility = View.GONE
+                    } else {
+                        tv.visibility = View.GONE
+                        recyclerView.visibility = View.VISIBLE
+                    }
                 }
             }
         }
-    }
-
-    private fun openBook(book: Book) {
-        // Например, открыть DetailFragment
-        // findNavController().navigate(LibraryFragmentDirections.actionToBookDetail(book.bookId))
     }
 }

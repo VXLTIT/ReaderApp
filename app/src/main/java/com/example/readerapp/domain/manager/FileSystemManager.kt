@@ -88,6 +88,16 @@ class FileSystemManager(
         return null
     }
 
+    fun getFileSizeFromUri(uri: Uri): Long? {
+        return context.contentResolver.query(uri, null, null, null, null)?.use {
+            cursor ->
+            val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
+            if (cursor.moveToFirst() && sizeIndex != 1) {
+                cursor.getLong(sizeIndex)
+            } else null
+        }
+    }
+
     private fun generateUniqueFilename(extension: String? = null): String {
         val baseName = UUID.randomUUID().toString().replace("-", "")
         return if (!extension.isNullOrBlank()) {

@@ -9,7 +9,9 @@ import androidx.fragment.app.Fragment
 import com.example.readerapp.ui.library.LibraryFragment
 import com.example.readerapp.ui.other.OtherFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

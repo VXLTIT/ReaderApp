@@ -5,5 +5,5 @@ import dagger.hilt.android.HiltAndroidApp
 
 @HiltAndroidApp
 class ReaderApp : Application() {
-    class ReaderApp : Application()
+
 }

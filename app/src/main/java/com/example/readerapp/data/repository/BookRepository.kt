@@ -1,7 +1,6 @@
 package com.example.readerapp.data.repository
 
 import com.example.readerapp.data.database.AuthorDao
-import com.example.readerapp.data.database.BookAggregateDao
 import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookCollectionDao
 import com.example.readerapp.data.database.BookDao

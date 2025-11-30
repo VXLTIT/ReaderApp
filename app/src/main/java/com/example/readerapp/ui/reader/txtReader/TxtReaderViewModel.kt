@@ -8,7 +8,7 @@ import kotlinx.coroutines.flow.first
 import javax.inject.Inject
 
 @HiltViewModel
-class TxtReaderViewModel  @Inject constructor(
+class TxtReaderViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val fileSystem: FileSystemManager
 ) : ViewModel() {

@@ -72,6 +72,8 @@ class BookRepository @Inject constructor(
     suspend fun deleteBook(book: Book) = bookDao.delete(book)
 
     // bookFile
+
+
     fun observeFiles(bookId: Long): Flow<List<BookFile>> =
         bookFile.observeByBook(bookId)
 
@@ -83,6 +85,7 @@ class BookRepository @Inject constructor(
 
     suspend fun deleteFileByBook(bookId: Long) =
         bookFile.deleteForBook(bookId)
+
 
     suspend fun importBook(uri: Uri) {
         val parsed = bookManager.importBookFromUri(uri)

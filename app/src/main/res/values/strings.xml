@@ -5,4 +5,5 @@
     <string name="other_menu">Разное</string>
     <string name="addBookText">Добавить книгу</string>
     <string name="noBooksText">Книг нет</string>
+    <string name="books_text">Книги</string>
 </resources>

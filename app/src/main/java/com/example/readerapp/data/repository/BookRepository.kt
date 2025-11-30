@@ -94,7 +94,7 @@ class BookRepository @Inject constructor(
             title = parsed.title,
             subtitle = null,
             coverPath = null,
-            description = null,
+            description = parsed.description,
             seriesId = null
         ))
 

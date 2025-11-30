@@ -2,30 +2,45 @@ package com.example.readerapp.domain.manager
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.model.ParsedBookInfo
+import com.example.readerapp.domain.parser.EpubMetadataParser
+import java.io.File
 
+
+
+// TODO fixes the functions parse...
 class BookManager(
     private val fileSystem: FileSystemManager,
     private val context: Context
 ) {
 
     fun importBookFromUri(uri: Uri): ParsedBookInfo? {
-        val title = fileSystem.getFileNameFromUri(uri)
-        val filename = fileSystem.copyBookFromUri(uri) ?: return null
+        // 1. Получаем базовую информацию из URI
+        val originalFileName = fileSystem.getFileNameFromUri(uri) ?: "unknown"
         val fileSize = fileSystem.getFileSizeFromUri(uri) ?: return null
-        val format = detectFormat(uri, filename)
 
-        // TODO replace with epub parser, pdf parser, txt parser
+        // 2. Копируем файл в внутреннее хранилище
+        val localFileName = fileSystem.copyBookFromUri(uri) ?: return null
+        val bookFile = fileSystem.getBookFile(localFileName)
 
-        return ParsedBookInfo(
-            fileName = filename,
-            title = title,
-            fileSize = fileSize,
-            authors = listOf("неизвестно"),
-            format = format,
-            coverImage = null
-        )
+        if (!bookFile.exists()) {
+            return null
+        }
+
+        // 3. Определяем формат
+        val format = detectFormat(uri, originalFileName)
+        if (format == BookFormat.UNKNOWN) {
+            return null
+        }
+
+        return when (format) {
+            BookFormat.EPUB -> parseEpubInfo(bookFile, localFileName, fileSize)
+            BookFormat.PDF -> parsePdfInfo(bookFile, originalFileName, fileSize)
+            BookFormat.TXT -> parseTxtInfo(bookFile, originalFileName, fileSize)
+            BookFormat.UNKNOWN -> null
+        }
     }
 
 
@@ -41,5 +56,97 @@ class BookManager(
         }
     }
 
+    private fun parseEpubInfo(file: File, fileName: String, fileSize: Long): ParsedBookInfo {
+        return try {
+            val parser = EpubMetadataParser(file)
+            val metadata = parser.extractEpubMetadata() // Должен возвращать данные, а не null при успехе
+
+            if (metadata == null) {
+                Log.w("Epub book", "EPUB metadata is null for file: ${file.name}")
+                // Возвращаем дефолтные значения, если метаданные не найдены
+                ParsedBookInfo(
+                    title = file.nameWithoutExtension,
+                    authors = emptyList(),
+                    description = null,
+                    language = null,
+                    publisher = null,
+                    publishDate = null,
+                    identifier = null,
+                    subject = null,
+                    fileName = fileName,
+                    format = BookFormat.EPUB,
+                    fileSize = fileSize,
+                    coverImage = null
+                )
+            } else {
+                Log.d("EPUB_META", "$metadata")
+                ParsedBookInfo(
+                    title = metadata.title ?: file.nameWithoutExtension,
+                    authors = metadata.authors,
+                    description = metadata.description,
+                    language = metadata.language,
+                    publisher = metadata.publisher,
+                    publishDate = metadata.date,
+                    identifier = metadata.identifier,
+                    subject = metadata.subject,
+                    fileName = fileName,
+                    format = BookFormat.EPUB,
+                    fileSize = fileSize,
+                    coverImage = null
+                )
+            }
+        } catch (e: Exception) {
+            // Возвращаем минимальные данные даже при ошибке
+            ParsedBookInfo(
+                title = file.nameWithoutExtension,
+                authors = emptyList(),
+                description = null,
+                language = null,
+                publisher = null,
+                publishDate = null,
+                identifier = null,
+                subject = null,
+                fileName = fileName,
+                format = BookFormat.EPUB,
+                fileSize = fileSize,
+                coverImage = null
+            )
+        }
+    }
+
+    private fun parsePdfInfo(file: File, fileName: String, fileSize: Long): ParsedBookInfo {
+        // TODO: Реализовать парсинг PDF (например, с помощьюPdfBox-Android или других лёгких решений)
+        return ParsedBookInfo(
+            title = fileName,
+            authors = emptyList(),
+            description = null,
+            language = null,
+            publisher = null,
+            publishDate = null,
+            identifier = null,
+            subject = null,
+            fileName = file.name,
+            format = BookFormat.PDF,
+            fileSize = fileSize,
+            coverImage = null
+        )
+    }
+
+    private fun parseTxtInfo(file: File, originalFileName: String, fileSize: Long): ParsedBookInfo {
+        return ParsedBookInfo(
+            title = originalFileName,
+            authors = emptyList(),
+            description = null,
+            language = null,
+            publisher = null,
+            publishDate = null,
+            identifier = null,
+            subject = null,
+            fileName = file.name,
+            format = BookFormat.TXT,
+            fileSize = fileSize,
+            coverImage = null
+        )
+    }
 
 }

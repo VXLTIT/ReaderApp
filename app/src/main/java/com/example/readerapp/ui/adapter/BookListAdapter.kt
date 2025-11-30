@@ -26,12 +26,14 @@ class BookListAdapter(
         private val titleTextView: TextView = itemView.findViewById(R.id.textTitle)
         private val authorTextView: TextView = itemView.findViewById(R.id.textAuthor)
 
+        private val descriptionTextView: TextView = itemView.findViewById(R.id.textDescription)
+
         fun bind(book: Book, onBookClick: (Book) -> Unit) {
             titleTextView.text = book.title
             // Пока авторы не подгружены — можно оставить как "Не указано"
             // Позже можно заменить на запрос авторов по bookId
             authorTextView.text = "Автор: неизвестен"
-
+            descriptionTextView.text = book.description
             itemView.setOnClickListener { onBookClick(book) }
         }
     }

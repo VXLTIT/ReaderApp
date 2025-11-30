@@ -1,6 +1,7 @@
 package com.example.readerapp.ui.library
 
 import BookListAdapter
+import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
@@ -22,6 +23,7 @@ import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.domain.manager.FileSystemManager
+import com.example.readerapp.ui.reader.ReaderActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.onEmpty
 import kotlinx.coroutines.launch
@@ -70,6 +72,9 @@ class LibraryFragment : Fragment() {
     private fun openBook(book: Book) {
         // Например, открыть DetailFragment
         // findNavController().navigate(LibraryFragmentDirections.actionToBookDetail(book.bookId))
+        val intent = Intent(context, ReaderActivity::class.java)
+        intent.putExtra("bookId", book.bookId)
+        startActivity(intent)
     }
 
     private fun createPickFileButton(view: View) {

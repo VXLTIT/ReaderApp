@@ -5,9 +5,11 @@
     android:layout_height="match_parent"
     tools:context=".ui.reader.txtReader.TxtReaderFragment">
 
-    <TextView
+    <WebView
+        android:id="@+id/bookWebView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:text="Hello" />
+        android:fitsSystemWindows="true"
+        android:layout_gravity="center" />
 
 </FrameLayout>

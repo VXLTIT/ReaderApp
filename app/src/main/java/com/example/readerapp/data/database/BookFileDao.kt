@@ -22,6 +22,8 @@ interface BookFileDao {
     @Delete
     suspend fun delete(file: BookFile)
 
+    @Query("SELECT * FROM BookFile WHERE bookId = :bookId")
+    suspend fun getFilesByBookId(bookId: Long): List<BookFile>
     @Query("DELETE FROM BookFile WHERE bookId = :bookId")
     suspend fun deleteForBook(bookId: Long)
 

@@ -3,6 +3,8 @@ package com.example.readerapp.data
 import android.content.Context
 import androidx.room.Room
 import com.example.readerapp.data.database.AppDatabase
+import com.example.readerapp.data.database.AuthorDao
+import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
 import com.example.readerapp.data.repository.BookRepository
@@ -41,6 +43,14 @@ class DatabaseModule {
     @Provides
     @Singleton
     fun provideBookFileDao(db: AppDatabase): BookFileDao = db.bookFileDao()
+
+    @Provides
+    @Singleton
+    fun provideAuthorDao(db: AppDatabase): AuthorDao = db.authorDao()
+
+    @Provides
+    @Singleton
+    fun provideBookAuthorDao(db: AppDatabase): BookAuthorDao = db.bookAuthorDao()
 
     @Provides
     @Singleton

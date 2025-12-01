@@ -44,10 +44,10 @@ import javax.inject.Singleton
 class BookRepository @Inject constructor(
     private val bookDao: BookDao,
 //    private val bookmarkDao: BookmarkDao,
-    private val bookFile: BookFileDao,
+    private val bookFile: BookFileDao, // TODO maybe replace with bookFileDao
     private val bookManager: BookManager,
-//    private val authorDao: AuthorDao,
-//    private val bookAuthorDao: BookAuthorDao,
+    private val authorDao: AuthorDao,
+    private val bookAuthorDao: BookAuthorDao,
 //    private val chapterDao: ChapterDao,
 //    private val collectionDao: CollectionDao,
 //    private val bookCollectionDao: BookCollectionDao,
@@ -66,7 +66,7 @@ class BookRepository @Inject constructor(
     fun observeAllBooks() = bookDao.observeAll()
     fun observeBook(bookId: Long) = bookDao.observeFullById(bookId)
 
-    suspend fun getBook(bookId: Long) = bookDao.getById(bookId)
+    suspend fun getBookById(bookId: Long) = bookDao.getById(bookId)
     suspend fun insertBook(book: Book): Long = bookDao.insert(book)
     suspend fun updateBook(book: Book) = bookDao.update(book)
     suspend fun deleteBook(book: Book) = bookDao.delete(book)
@@ -80,10 +80,11 @@ class BookRepository @Inject constructor(
     suspend fun insertBookFile(file: BookFile): Long =
         bookFile.insert(file)
 
-    suspend fun deleteById(fileId: Long) =
+
+    suspend fun deleteFileById(fileId: Long) =
         bookFile.deleteByFileId(fileId)
 
-    suspend fun deleteFileByBook(bookId: Long) =
+    suspend fun deleteFilesByBook(bookId: Long) =
         bookFile.deleteForBook(bookId)
 
 
@@ -112,7 +113,51 @@ class BookRepository @Inject constructor(
             sizeBytes = parsed.fileSize,
             addedAt = System.currentTimeMillis()
         ))
+
+        if (parsed.authors!!.isNotEmpty()) {
+            for(author in parsed.authors) {
+                val authorId = addAuthor(Author(
+                    fullName = author,
+                    firstName = null,
+                    lastName = null,
+                    patronymic = null
+                ))
+                linkAuthorToBook(bookId, authorId)
+            }
+        }
+
     }
+
+    suspend fun deleteBookFull(bookId: Long) {
+
+        unlinkAuthor(bookId)
+
+        val files = bookFile.getFilesByBookId(bookId)
+        files.forEach { file ->
+            bookManager.deleteBookFileByPath(file.filePath)
+        }
+
+        deleteFilesByBook(bookId)
+
+        // TODO delete cover
+
+        deleteBook(getBookById(bookId)!!)
+
+    }
+
+    // authors
+    fun observeAuthorsOfBook(bookId: Long) =
+        authorDao.observeByBook(bookId)
+
+    suspend fun addAuthor(author: Author): Long =
+        authorDao.insert(author)
+
+    suspend fun linkAuthorToBook(bookId: Long, authorId: Long) =
+        bookAuthorDao.insert(BookAuthor(bookId, authorId))
+
+    suspend fun unlinkAuthor(bookId: Long) =
+        bookAuthorDao.deleteForBook(bookId)
+
 
     // bookmarks
 
@@ -123,19 +168,7 @@ class BookRepository @Inject constructor(
 //    suspend fun deleteBookmark(bookmark: Bookmark) =
 //        bookmarkDao.delete(bookmark)
 //
-//    // authors
-//    fun observeAuthorsOfBook(bookId: Long) =
-//        authorDao.observeByBook(bookId)
-//
-//    suspend fun addAuthor(author: Author): Long =
-//        authorDao.insert(author)
-//
-//    suspend fun linkAuthorToBook(bookId: Long, authorId: Long) =
-//        bookAuthorDao.insert(BookAuthor(bookId, authorId))
-//
-//    suspend fun unlinkAuthor(bookId: Long) =
-//        bookAuthorDao.deleteForBook(bookId)
-//
+
 //    // chapter
 //
 //    fun observeChapters(bookId: Long): Flow<List<Chapter>> =

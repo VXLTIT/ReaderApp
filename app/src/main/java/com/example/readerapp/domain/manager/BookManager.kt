@@ -117,7 +117,7 @@ class BookManager(
     }
 
     private fun parsePdfInfo(file: File, fileName: String, fileSize: Long): ParsedBookInfo {
-        // TODO: Реализовать парсинг PDF (например, с помощьюPdfBox-Android или других лёгких решений)
+        // TODO: Make pdf parsing
         return ParsedBookInfo(
             title = fileName,
             authors = emptyList(),
@@ -149,6 +149,10 @@ class BookManager(
             fileSize = fileSize,
             coverImage = null
         )
+    }
+
+    public fun deleteBookFileByPath(path: String) {
+        fileSystem.deleteBook(path)
     }
 
 }

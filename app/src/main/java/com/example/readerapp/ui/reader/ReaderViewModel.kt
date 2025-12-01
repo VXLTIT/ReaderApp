@@ -1,5 +1,6 @@
 package com.example.readerapp.ui.reader
 
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.repository.BookRepository
@@ -13,6 +14,7 @@ class ReaderViewModel @Inject constructor(
     private val bookRepository: BookRepository
 ) : ViewModel() {
 
+    val toggleToolbarEvent = MutableLiveData<Unit>()
 
     suspend fun getFormatByBookId(bookId: Long): BookFormat {
         val format = bookRepository.observeFiles(bookId)

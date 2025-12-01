@@ -1,15 +1,20 @@
 package com.example.readerapp.ui.reader.txtReader
 
+import android.annotation.SuppressLint
 import androidx.fragment.app.viewModels
 import android.os.Bundle
+import android.view.GestureDetector
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.example.readerapp.R
+import com.example.readerapp.ui.reader.ReaderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -30,7 +35,7 @@ class TxtReaderFragment() : Fragment() {
     }
 
     private val viewModel: TxtReaderViewModel by viewModels()
-
+    private val readerViewModel: ReaderViewModel by activityViewModels()
     private var bookId: Long = -1
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -50,6 +55,8 @@ class TxtReaderFragment() : Fragment() {
 
         setupWebView(view)
         showText(view)
+
+
     }
 
     private fun showText(view: View) {
@@ -78,14 +85,30 @@ class TxtReaderFragment() : Fragment() {
 
     }
 
+    private val gestureDetector by lazy {
+        GestureDetector(requireContext(), object : GestureDetector.SimpleOnGestureListener() {
+            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+                readerViewModel.toggleToolbarEvent.postValue(Unit)
+                return true
+            }
+        })
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
     private fun setupWebView(view: View) {
         val webView = view.findViewById<WebView>(R.id.bookWebView)
         webView.settings.apply {
-            javaScriptEnabled = false // не нужно для простого текста
+            javaScriptEnabled = false
             builtInZoomControls = true
             displayZoomControls = false
             setSupportZoom(true)
         }
-        webView.webViewClient = WebViewClient() // предотвращает открытие ссылок вне WebView
+        webView.webViewClient = WebViewClient()
+
+        webView.settings.javaScriptEnabled = true
+        webView.setOnTouchListener { _, event ->
+            gestureDetector.onTouchEvent(event)
+            false
+        }
     }
 }

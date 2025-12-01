@@ -49,6 +49,9 @@ class ReaderActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+        viewModel.toggleToolbarEvent.observe(this) {
+            toggleTopPanel()
+        }
 
         val bookId = intent
             .getLongExtra("bookId", -1)

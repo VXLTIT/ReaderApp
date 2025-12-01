@@ -1,12 +1,14 @@
 package com.example.readerapp.ui.library
 
 import BookListAdapter
+import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
+import android.widget.EditText
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
 import androidx.fragment.app.Fragment
@@ -51,9 +53,17 @@ class LibraryFragment : Fragment() {
 
         recyclerView = view.findViewById(R.id.recyclerViewBooks)
 
-        adapter = BookListAdapter { book ->
-            openBook(book)
-        }
+        adapter = BookListAdapter(
+            onClick = { book ->
+                openBook(book)
+            },
+            onRename = { book ->
+                showRenameDialog(book)
+            },
+            onDelete = { book ->
+                showDeleteDialog(book)
+            }
+        )
 
         recyclerView.apply {
             layoutManager = LinearLayoutManager(context)
@@ -61,7 +71,6 @@ class LibraryFragment : Fragment() {
         }
 
         setupViewModel(view)
-
 
         createPickFileButton(view)
 
@@ -75,6 +84,21 @@ class LibraryFragment : Fragment() {
         val intent = Intent(context, ReaderActivity::class.java)
         intent.putExtra("bookId", book.bookId)
         startActivity(intent)
+    }
+
+
+    private fun showDeleteDialog(book: Book) {
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Удалить книгу")
+            .setMessage("Вы уверены, что хотите удалить эту книгу?")
+            .setPositiveButton("Удалить") { _, _ ->
+                lifecycleScope.launch {
+                    viewModel.deleteBook(book)
+                }
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
     }
 
     private fun createPickFileButton(view: View) {
@@ -95,7 +119,7 @@ class LibraryFragment : Fragment() {
     private fun setupViewModel(view: View) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.allBooks.collect { books ->
+                viewModel.books.collect { books ->
                     adapter.submitList(books)
                     val tv = view.findViewById<TextView>(R.id.no_books_tv)
                     if (books.isEmpty()) {
@@ -108,5 +132,24 @@ class LibraryFragment : Fragment() {
                 }
             }
         }
+    }
+
+    private fun showRenameDialog(book: Book) {
+        val editText = EditText(requireContext())
+        editText.setText(book.title)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Переименовать")
+            .setView(editText)
+            .setPositiveButton("Сохранить") { _, _ ->
+                lifecycleScope.launch() {
+                    val newTitle = editText.text.toString()
+                    viewModel.renameBook(book, newTitle)
+                }
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+
+
     }
 }

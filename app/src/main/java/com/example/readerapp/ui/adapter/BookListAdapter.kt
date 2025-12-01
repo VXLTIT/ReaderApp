@@ -3,17 +3,21 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
+import com.example.readerapp.domain.model.UiBookItem
 import java.io.File
 
 class BookListAdapter(
-    private val onBookClick: (Book) -> Unit
-) : ListAdapter<Book, BookListAdapter.BookViewHolder>(BookDiffCallback()) {
+    private val onClick: (Book) -> Unit,
+    private val onRename: (Book) -> Unit,
+    private val onDelete: (Book) -> Unit
+) : ListAdapter<UiBookItem, BookListAdapter.BookViewHolder>(BookDiffCallback()) {
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BookViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -22,7 +26,27 @@ class BookListAdapter(
     }
 
     override fun onBindViewHolder(holder: BookViewHolder, position: Int) {
-        holder.bind(getItem(position), onBookClick)
+        holder.bind(getItem(position), onClick)
+
+        holder.itemView.setOnLongClickListener {
+            val popup = PopupMenu(holder.itemView.context, holder.itemView)
+            popup.menuInflater.inflate(R.menu.book_item_menu, popup.menu)
+            popup.setOnMenuItemClickListener { menuItem ->
+                when (menuItem.itemId) {
+                    R.id.action_rename -> {
+                        onRename(getItem(position).book)
+                        true
+                    }
+                    R.id.action_delete -> {
+                        onDelete(getItem(position).book)
+                        true
+                    }
+                    else -> false
+                }
+            }
+            popup.show()
+            true
+        }
     }
 
     class BookViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -32,18 +56,22 @@ class BookListAdapter(
 
         private val descriptionTextView: TextView = itemView.findViewById(R.id.textDescription)
 
-        fun bind(book: Book, onBookClick: (Book) -> Unit) {
+        fun bind(item: UiBookItem, onBookClick: (Book) -> Unit) {
+            val book = item.book
             titleTextView.text = book.title
-            // Пока авторы не подгружены — можно оставить как "Не указано"
-            // Позже можно заменить на запрос авторов по bookId
-            authorTextView.text = "Автор: неизвестен"
+
+            if (item.authors.isEmpty()) {
+                authorTextView.text = "Автор: Неизвестно"
+            } else {
+                authorTextView.text = item.authors
+            }
             descriptionTextView.text = book.description
 
 
-            // TODO make better then
+            // TODO make better then(don't use File Here)
 
             if (!book.coverPath.isNullOrEmpty()) {
-                val coverFile = File(itemView.context.filesDir, "images/${book.coverPath}")
+                val coverFile = File(itemView.context.filesDir, "images/${book.coverPath}") // TODO REDO IT!!!
                 if (coverFile.exists()) {
                     val bitmap = BitmapFactory.decodeFile(coverFile.absolutePath)
                     bookCover.setImageBitmap(bitmap)
@@ -54,16 +82,17 @@ class BookListAdapter(
                 bookCover.setImageResource(R.drawable.book)
             }
             itemView.setOnClickListener { onBookClick(book) }
+
+
+
         }
     }
 }
 
-class BookDiffCallback : DiffUtil.ItemCallback<Book>() {
-    override fun areItemsTheSame(oldItem: Book, newItem: Book): Boolean {
-        return oldItem.bookId == newItem.bookId
-    }
+class BookDiffCallback : DiffUtil.ItemCallback<UiBookItem>() {
+    override fun areItemsTheSame(old: UiBookItem, new: UiBookItem) =
+        old.book.bookId == new.book.bookId
 
-    override fun areContentsTheSame(oldItem: Book, newItem: Book): Boolean {
-        return oldItem == newItem
-    }
+    override fun areContentsTheSame(old: UiBookItem, new: UiBookItem) =
+        old == new
 }

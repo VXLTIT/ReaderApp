@@ -7,6 +7,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import com.example.readerapp.ui.library.LibraryFragment
+import com.example.readerapp.ui.mainpage.MainPageFragment
 import com.example.readerapp.ui.other.OtherFragment
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import dagger.hilt.android.AndroidEntryPoint
@@ -33,7 +34,7 @@ class MainActivity : AppCompatActivity() {
         bottomNavigation.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_home -> {
-
+                    replaceFragment(MainPageFragment())
                     true
                 }
                 R.id.nav_library -> {

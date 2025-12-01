@@ -1,4 +1,4 @@
-package com.example.readerapp
+package com.example.readerapp.ui.reader.pdfReader
 
 import androidx.lifecycle.ViewModel
 

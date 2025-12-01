@@ -148,5 +148,28 @@ class FileSystemManager(
         return md.digest().joinToString("") { "%02x".format(it) }
     }
 
+    fun getFullImagePath(fileName: String): String {
+        val coverFile = File(imagesDirPath, fileName)
+        return coverFile.absolutePath
+    }
+
+    fun saveCoverImage(coverStream: java.io.InputStream): File? {
+        return try {
+            val coverFileName = "${generateUniqueFilename()}.jpg" // ← всегда jpg
+            val coverFile = File(imagesDirPath, coverFileName)
+
+            coverStream.use { input ->
+                FileOutputStream(coverFile).use { output ->
+                    input.copyTo(output)
+                }
+            }
+
+            coverFile
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
+    }
+
 
 }

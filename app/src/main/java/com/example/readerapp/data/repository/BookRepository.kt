@@ -96,7 +96,7 @@ class BookRepository @Inject constructor(
         val bookId = insertBook(Book(
             title = parsed.title,
             subtitle = null,
-            coverPath = null,
+            coverPath = parsed.coverImage,
             description = parsed.description,
             seriesId = null
         ))

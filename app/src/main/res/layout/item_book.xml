@@ -14,6 +14,7 @@
         android:layout_height="match_parent"
         >
         <ImageView
+            android:id="@+id/book_cover"
             android:layout_width="100dp"
             android:layout_height="130dp"
             android:src="@drawable/book"

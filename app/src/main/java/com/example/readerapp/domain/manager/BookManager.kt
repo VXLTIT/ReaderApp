@@ -5,7 +5,7 @@ import android.net.Uri
 import android.util.Log
 import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.model.ParsedBookInfo
-import com.example.readerapp.domain.parser.EpubMetadataParser
+import com.example.readerapp.domain.parser.EpubInfoParser
 import java.io.File
 
 
@@ -58,8 +58,10 @@ class BookManager(
 
     private fun parseEpubInfo(file: File, fileName: String, fileSize: Long): ParsedBookInfo {
         return try {
-            val parser = EpubMetadataParser(file)
+            val parser = EpubInfoParser(file)
             val metadata = parser.extractEpubMetadata() // Должен возвращать данные, а не null при успехе
+            val coverInputStream = parser.extractCoverImage()
+            val coverFile = fileSystem.saveCoverImage(coverInputStream!!)
 
             if (metadata == null) {
                 Log.w("Epub book", "EPUB metadata is null for file: ${file.name}")
@@ -76,7 +78,7 @@ class BookManager(
                     fileName = fileName,
                     format = BookFormat.EPUB,
                     fileSize = fileSize,
-                    coverImage = null
+                    coverImage = coverFile?.name
                 )
             } else {
                 Log.d("EPUB_META", "$metadata")
@@ -92,7 +94,7 @@ class BookManager(
                     fileName = fileName,
                     format = BookFormat.EPUB,
                     fileSize = fileSize,
-                    coverImage = null
+                    coverImage = coverFile?.name
                 )
             }
         } catch (e: Exception) {

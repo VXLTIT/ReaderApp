@@ -13,6 +13,28 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.ReaderApp">
         <activity
+            android:name=".ui.outside.FileFromOutsideActivity"
+            android:exported="true"
+            android:label="ReaderAppD">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data android:mimeType="text/plain" />
+                <data android:mimeType="application/epub+zip" />
+                <data android:scheme="file" />
+                <data android:scheme="content" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="*/*" />
+            </intent-filter>
+        </activity>
+        <activity
             android:name=".ui.reader.ReaderActivity"
             android:exported="false" />
         <activity

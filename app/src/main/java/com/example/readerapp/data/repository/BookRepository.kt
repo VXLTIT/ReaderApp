@@ -88,10 +88,10 @@ class BookRepository @Inject constructor(
         bookFile.deleteForBook(bookId)
 
 
-    suspend fun importBook(uri: Uri) {
+    suspend fun importBook(uri: Uri): Long? {
         val parsed = bookManager.importBookFromUri(uri)
         if (parsed == null) {
-            return;
+            return null;
         }
 
         val bookId = insertBook(Book(
@@ -126,6 +126,7 @@ class BookRepository @Inject constructor(
             }
         }
 
+        return bookId
     }
 
     suspend fun deleteBookFull(bookId: Long) {

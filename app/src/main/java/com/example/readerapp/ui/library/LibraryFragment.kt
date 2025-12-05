@@ -18,16 +18,11 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import androidx.transition.Visibility
-import com.example.readerapp.ui.library.LibraryViewModel
+import com.example.readerapp.BookUtils
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFormat
-import com.example.readerapp.data.repository.BookRepository
-import com.example.readerapp.domain.manager.FileSystemManager
-import com.example.readerapp.ui.reader.ReaderActivity
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.onEmpty
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -55,7 +50,7 @@ class LibraryFragment : Fragment() {
 
         adapter = BookListAdapter(
             onClick = { book ->
-                openBook(book)
+                BookUtils.openBookInReader(requireContext(), book.bookId)
             },
             onRename = { book ->
                 showRenameDialog(book)
@@ -77,13 +72,6 @@ class LibraryFragment : Fragment() {
 
 
 
-    }
-    private fun openBook(book: Book) {
-        // Например, открыть DetailFragment
-        // findNavController().navigate(LibraryFragmentDirections.actionToBookDetail(book.bookId))
-        val intent = Intent(context, ReaderActivity::class.java)
-        intent.putExtra("bookId", book.bookId)
-        startActivity(intent)
     }
 
 

@@ -11,6 +11,7 @@ import android.widget.FrameLayout
 import android.widget.ImageButton
 import android.widget.ImageView
 import android.widget.LinearLayout
+import android.widget.PopupMenu
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -82,6 +83,26 @@ class ReaderActivity : AppCompatActivity() {
             onBackPressedDispatcher.onBackPressed()
         }
 
+        val btnMore = findViewById<ImageView>(R.id.btn_more)
+
+        btnMore.setOnClickListener {
+            val popup = PopupMenu(this, btnMore)
+            popup.menuInflater.inflate(R.menu.reader_settings_menu, popup.menu)
+            popup.setOnMenuItemClickListener { menuItem ->
+                when (menuItem.itemId) {
+                    R.id.action_rename -> {
+                        true
+                    }
+                    R.id.action_delete -> {
+                        true
+                    }
+                    else -> false
+                }
+            }
+            popup.show()
+            true
+        }
+
         topPanel = findViewById(R.id.top_panel)
         readerContainer = findViewById(R.id.reader_container)
 
@@ -125,5 +146,6 @@ class ReaderActivity : AppCompatActivity() {
     private fun showSystemUI() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
     }
+
 
 }

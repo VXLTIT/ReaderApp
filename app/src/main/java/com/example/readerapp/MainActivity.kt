@@ -28,7 +28,7 @@ class MainActivity : AppCompatActivity() {
         bottomNavigation.selectedItemId = R.id.nav_home
 
         supportFragmentManager.beginTransaction()
-            .replace(R.id.fragment_container, OtherFragment())
+            .replace(R.id.fragment_container, MainPageFragment())
             .commit()
 
         bottomNavigation.setOnItemSelectedListener { item ->

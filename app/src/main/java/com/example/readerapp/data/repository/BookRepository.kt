@@ -43,23 +43,10 @@ import javax.inject.Singleton
 @Singleton
 class BookRepository @Inject constructor(
     private val bookDao: BookDao,
-//    private val bookmarkDao: BookmarkDao,
     private val bookFile: BookFileDao, // TODO maybe replace with bookFileDao
     private val bookManager: BookManager,
     private val authorDao: AuthorDao,
     private val bookAuthorDao: BookAuthorDao,
-//    private val chapterDao: ChapterDao,
-//    private val collectionDao: CollectionDao,
-//    private val bookCollectionDao: BookCollectionDao,
-//    private val genreDao: GenreDao,
-//    private val bookGenreDao: BookGenreDao,
-//    private val noteDao: NoteDao,
-//    private val highlightColorDao: HighlightColorDao,
-//    private val tagDao: TagDao,
-//    private val bookTagDao: BookTagDao,
-//    private val seriesDao: SeriesDao,
-//    private val readingSessionDao: ReadingSessionDao,
-//    private val readingProgressDao: ReadingProgressDao,
 ) {
     // book
 
@@ -109,7 +96,7 @@ class BookRepository @Inject constructor(
             coverPath = null,
             format = parsed.format!!.name,
             isPrimary = false,
-            fileHash = null,
+            fileHash = parsed.fileHash,
             sizeBytes = parsed.fileSize,
             addedAt = System.currentTimeMillis()
         ))

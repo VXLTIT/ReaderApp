@@ -12,7 +12,10 @@ import androidx.room.PrimaryKey
         childColumns = ["bookId"],
         onDelete = ForeignKey.CASCADE
     )],
-    indices = [Index("bookId")]
+    indices = [
+        Index("bookId"),
+        Index(value = ["fileHash"], unique = true)
+    ]
 )
 data class BookFile(
     @PrimaryKey(autoGenerate = true) val fileId: Long = 0,
@@ -21,7 +24,7 @@ data class BookFile(
     val coverPath: String?,
     val format: String,
     val isPrimary: Boolean,
-    val fileHash: String?,
+    val fileHash: String,
     val sizeBytes: Long?,
     val addedAt: Long
 )

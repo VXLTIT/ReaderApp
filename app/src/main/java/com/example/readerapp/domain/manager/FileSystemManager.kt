@@ -136,7 +136,7 @@ class FileSystemManager(
         return name.replace(Regex("[\\\\/:*?\"<>|]"), "_")
     }
 
-    fun computeFileHash(file: File): String? {
+    fun computeFileHash(file: File): String {
         val md = java.security.MessageDigest.getInstance("SHA-256")
         file.inputStream().use { fis ->
             val buffer = ByteArray(8192)

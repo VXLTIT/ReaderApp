@@ -9,6 +9,7 @@ data class ParsedBookInfo(
     val publishDate: String?,
     val identifier: String?,
     val subject: String?,
+    val fileHash: String,
     val fileSize: Long,
     val authors: List<String>?,
     val format: BookFormat?,

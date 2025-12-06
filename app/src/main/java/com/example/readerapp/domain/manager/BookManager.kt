@@ -62,6 +62,7 @@ class BookManager(
             val metadata = parser.extractEpubMetadata() // Должен возвращать данные, а не null при успехе
             val coverInputStream = parser.extractCoverImage()
             val coverFile = fileSystem.saveCoverImage(coverInputStream!!)
+            val fileHash = fileSystem.computeFileHash(file)
 
             if (metadata == null) {
                 Log.w("Epub book", "EPUB metadata is null for file: ${file.name}")
@@ -78,7 +79,8 @@ class BookManager(
                     fileName = fileName,
                     format = BookFormat.EPUB,
                     fileSize = fileSize,
-                    coverImage = coverFile?.name
+                    coverImage = coverFile?.name,
+                    fileHash = fileHash
                 )
             } else {
                 Log.d("EPUB_META", "$metadata")
@@ -94,11 +96,14 @@ class BookManager(
                     fileName = fileName,
                     format = BookFormat.EPUB,
                     fileSize = fileSize,
-                    coverImage = coverFile?.name
+                    coverImage = coverFile?.name,
+                    fileHash = fileHash
                 )
             }
         } catch (e: Exception) {
+            val fileHash = fileSystem.computeFileHash(file)
             // Возвращаем минимальные данные даже при ошибке
+
             ParsedBookInfo(
                 title = file.nameWithoutExtension,
                 authors = emptyList(),
@@ -111,13 +116,16 @@ class BookManager(
                 fileName = fileName,
                 format = BookFormat.EPUB,
                 fileSize = fileSize,
-                coverImage = null
+                coverImage = null,
+                fileHash = fileHash
             )
         }
     }
 
     private fun parsePdfInfo(file: File, fileName: String, fileSize: Long): ParsedBookInfo {
         // TODO: Make pdf parsing
+        val fileHash = fileSystem.computeFileHash(file)
+
         return ParsedBookInfo(
             title = fileName,
             authors = emptyList(),
@@ -130,11 +138,14 @@ class BookManager(
             fileName = file.name,
             format = BookFormat.PDF,
             fileSize = fileSize,
-            coverImage = null
+            coverImage = null,
+            fileHash = fileHash
         )
     }
 
     private fun parseTxtInfo(file: File, originalFileName: String, fileSize: Long): ParsedBookInfo {
+        val fileHash = fileSystem.computeFileHash(file)
+
         return ParsedBookInfo(
             title = originalFileName,
             authors = emptyList(),
@@ -147,7 +158,8 @@ class BookManager(
             fileName = file.name,
             format = BookFormat.TXT,
             fileSize = fileSize,
-            coverImage = null
+            coverImage = null,
+            fileHash = fileHash
         )
     }
 

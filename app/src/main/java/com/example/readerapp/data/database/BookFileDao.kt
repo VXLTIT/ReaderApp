@@ -10,7 +10,7 @@ import com.example.readerapp.data.model.BookFile
 import kotlinx.coroutines.flow.Flow
 @Dao
 interface BookFileDao {
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insert(file: BookFile): Long
 
     @Query("SELECT * FROM BookFile WHERE bookId = :bookId")
@@ -35,4 +35,7 @@ interface BookFileDao {
 
     @Query("UPDATE BookFile SET isPrimary = 1 WHERE fileId = :fileId")
     suspend fun setPrimary(fileId: Long)
+
+    @Query("SELECT * FROM BookFile WHERE fileHash = :hash")
+    suspend fun findByHash(hash: String): BookFile?
 }

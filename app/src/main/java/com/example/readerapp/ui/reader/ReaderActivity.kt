@@ -61,6 +61,7 @@ class ReaderActivity : AppCompatActivity() {
             finish()
             return
         }
+        var fragment: TxtReaderFragment? = null
 
         lifecycleScope.launch {
             val format: BookFormat = viewModel.getFormatByBookId(bookId)
@@ -76,7 +77,8 @@ class ReaderActivity : AppCompatActivity() {
 
             supportFragmentManager.beginTransaction()
                 .replace(R.id.reader_container, readerFragment)
-                .commit()
+                .commitNow()
+            fragment = supportFragmentManager.findFragmentById(R.id.reader_container) as? TxtReaderFragment // TODO realize the interface that can combine the txt and epub reader
         }
 
         findViewById<ImageView>(R.id.btn_back).setOnClickListener {
@@ -85,15 +87,20 @@ class ReaderActivity : AppCompatActivity() {
 
         val btnMore = findViewById<ImageView>(R.id.btn_more)
 
+
         btnMore.setOnClickListener {
             val popup = PopupMenu(this, btnMore)
             popup.menuInflater.inflate(R.menu.reader_settings_menu, popup.menu)
             popup.setOnMenuItemClickListener { menuItem ->
                 when (menuItem.itemId) {
-                    R.id.action_rename -> {
+                    // TODO fix this method to choose the mode
+                    R.id.reader_page_mode -> {
+                        Log.d("READDFWEA", "WORKINGIGNIGNI")
+                        fragment?.togglePageMode()
                         true
                     }
-                    R.id.action_delete -> {
+                    R.id.reader_scroll_mode -> {
+                        fragment?.togglePageMode()
                         true
                     }
                     else -> false

@@ -3,6 +3,7 @@ package com.example.readerapp.ui.reader.txtReader
 import android.annotation.SuppressLint
 import androidx.fragment.app.viewModels
 import android.os.Bundle
+import android.util.Log
 import android.view.GestureDetector
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
@@ -11,19 +12,24 @@ import android.view.View
 import android.view.ViewGroup
 import android.webkit.WebView
 import android.webkit.WebViewClient
+import android.widget.LinearLayout
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import com.example.readerapp.R
 import com.example.readerapp.ui.reader.ReaderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlin.coroutines.resume
+import kotlin.coroutines.suspendCoroutine
 
 private const val ARG_BOOK_ID = "bookId"
 
 @AndroidEntryPoint
 class TxtReaderFragment() : Fragment() {
 
-
+    lateinit var webView: WebView
+    lateinit var pageModeOverlay: LinearLayout
+    private var isPageMode = false
     companion object {
         fun newInstance(bookId: Long) : TxtReaderFragment {
             return TxtReaderFragment().apply {
@@ -52,14 +58,16 @@ class TxtReaderFragment() : Fragment() {
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-
+        webView = view.findViewById<WebView>(R.id.bookWebView)
         setupWebView(view)
-        showText(view)
 
 
+        showFullText(view)
+        // TODO make more smarter toggle between page and scroll mode
+        pageModeOverlay = view.findViewById(R.id.pageModeOverlay)
     }
 
-    private fun showText(view: View) {
+    private fun showFullText(view: View) {
 
         lifecycleScope.launch() {
             val text = viewModel.getTextByBookId(bookId)
@@ -96,7 +104,6 @@ class TxtReaderFragment() : Fragment() {
 
     @SuppressLint("ClickableViewAccessibility")
     private fun setupWebView(view: View) {
-        val webView = view.findViewById<WebView>(R.id.bookWebView)
         webView.settings.apply {
             javaScriptEnabled = false
             builtInZoomControls = true
@@ -110,5 +117,85 @@ class TxtReaderFragment() : Fragment() {
             gestureDetector.onTouchEvent(event)
             false
         }
+    }
+    private fun nextPage() {
+        webView.evaluateJavascript(
+            """
+        (function() {
+            const h = window.innerHeight;
+            const max = document.body.scrollHeight - h;
+            const y = Math.min(window.scrollY + h, max);
+            window.scrollTo(0, y);
+        })()
+        """.trimIndent(),
+            null
+        )
+    }
+
+    private fun previousPage() {
+        webView.evaluateJavascript(
+            """
+        (function() {
+            const h = window.innerHeight;
+            const y = Math.max(window.scrollY - h, 0);
+            window.scrollTo(0, y);
+        })()
+        """.trimIndent(),
+            null
+        )
+    }
+
+     fun togglePageMode() {
+         // TODO fix the problem with views(text can't be selected)
+        isPageMode = !isPageMode
+        if (isPageMode) {
+            enablePageMode()
+        } else {
+            disablePageMode()
+        }
+    }
+
+
+    private fun enablePageMode() {
+        webView.evaluateJavascript(
+            """
+            (function() {
+                document.body.style.overflow = 'hidden';
+                document.documentElement.style.overflow = 'hidden';
+            })()
+            """.trimIndent(),
+            null
+        )
+
+        pageModeOverlay.visibility = View.VISIBLE
+
+        view?.findViewById<View>(R.id.page_left)?.setOnClickListener { previousPage() }
+        view?.findViewById<View>(R.id.page_right)?.setOnClickListener { nextPage() }
+    }
+
+    private fun disablePageMode() {
+        webView.evaluateJavascript(
+            """
+        (function() {
+            document.body.style.overflow = 'auto';
+            document.documentElement.style.overflow = 'auto';
+        })()
+        """.trimIndent(),
+            null
+        )
+
+        pageModeOverlay.visibility = View.GONE
+    }
+
+
+
+    private suspend fun getCurrentScrollProgress(): Float = suspendCoroutine { cont ->
+        webView.evaluateJavascript(
+            "(function() { return (window.scrollY / (document.body.scrollHeight - window.innerHeight)) || 0; })()",
+            { result ->
+                val progress = result?.toFloatOrNull() ?: 0f
+                cont.resume(progress.coerceIn(0f, 1f))
+            }
+        )
     }
 }

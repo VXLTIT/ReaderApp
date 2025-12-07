@@ -1,0 +1,31 @@
+package com.example.readerapp.data.repository
+
+import com.example.readerapp.data.database.ReadingProgressDao
+import com.example.readerapp.data.database.ReadingSessionDao
+import com.example.readerapp.data.model.ReadingProgress
+import com.example.readerapp.data.model.ReadingSession
+import kotlinx.coroutines.flow.Flow
+
+class ReadingRepository(
+    private val readingProgressDao: ReadingProgressDao,
+    private val readingSessionDao: ReadingSessionDao
+
+) {
+    fun observeProgress(bookId: Long): Flow<ReadingProgress?> =
+        readingProgressDao.observeProgressForBook(bookId)
+
+    suspend fun setProgress(progress: ReadingProgress) =
+        readingProgressDao.insert(progress)
+
+    suspend fun deleteProgressByBook(bookId: Long) =
+        readingProgressDao.deleteProgressForBook(bookId)
+
+    fun observeSessions(bookId: Long): Flow<List<ReadingSession>> =
+        readingSessionDao.observeByBook(bookId)
+
+    suspend fun addSession(session: ReadingSession) =
+        readingSessionDao.insert(session)
+
+    suspend fun deleteSessionByBook(bookId: Long) =
+        readingSessionDao.deleteByBookId(bookId)
+}

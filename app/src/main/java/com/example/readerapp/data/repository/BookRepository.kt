@@ -1,40 +1,15 @@
 package com.example.readerapp.data.repository
 
-import android.content.Context
 import android.net.Uri
 import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
-import com.example.readerapp.data.database.BookCollectionDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
-import com.example.readerapp.data.database.BookGenreDao
-import com.example.readerapp.data.database.BookTagDao
-import com.example.readerapp.data.database.BookmarkDao
-import com.example.readerapp.data.database.ChapterDao
-import com.example.readerapp.data.database.CollectionDao
-import com.example.readerapp.data.database.GenreDao
-import com.example.readerapp.data.database.HighlightColorDao
-import com.example.readerapp.data.database.NoteDao
-import com.example.readerapp.data.database.ReadingProgressDao
-import com.example.readerapp.data.database.ReadingSessionDao
-import com.example.readerapp.data.database.SeriesDao
-import com.example.readerapp.data.database.TagDao
+
 import com.example.readerapp.data.model.Author
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookAuthor
-import com.example.readerapp.data.model.BookCollection
 import com.example.readerapp.data.model.BookFile
-import com.example.readerapp.data.model.BookGenre
-import com.example.readerapp.data.model.BookTag
-import com.example.readerapp.data.model.Bookmark
-import com.example.readerapp.data.model.Chapter
-import com.example.readerapp.data.model.Collection
-import com.example.readerapp.data.model.HighlightColor
-import com.example.readerapp.data.model.Note
-import com.example.readerapp.data.model.ReadingProgress
-import com.example.readerapp.data.model.ReadingSession
-import com.example.readerapp.data.model.Series
-import com.example.readerapp.data.model.Tag
 import com.example.readerapp.domain.manager.BookManager
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -43,7 +18,7 @@ import javax.inject.Singleton
 @Singleton
 class BookRepository @Inject constructor(
     private val bookDao: BookDao,
-    private val bookFile: BookFileDao, // TODO maybe replace with bookFileDao
+    private val bookFileDao: BookFileDao, // TODO maybe replace with bookFileDao
     private val bookManager: BookManager,
     private val authorDao: AuthorDao,
     private val bookAuthorDao: BookAuthorDao,
@@ -62,17 +37,17 @@ class BookRepository @Inject constructor(
 
 
     fun observeFiles(bookId: Long): Flow<List<BookFile>> =
-        bookFile.observeByBook(bookId)
+        bookFileDao.observeByBook(bookId)
 
     suspend fun insertBookFile(file: BookFile): Long =
-        bookFile.insert(file)
+        bookFileDao.insert(file)
 
 
     suspend fun deleteFileById(fileId: Long) =
-        bookFile.deleteByFileId(fileId)
+        bookFileDao.deleteByFileId(fileId)
 
     suspend fun deleteFilesByBook(bookId: Long) =
-        bookFile.deleteForBook(bookId)
+        bookFileDao.deleteForBook(bookId)
 
 
     suspend fun importBook(uri: Uri): Long? {
@@ -120,14 +95,22 @@ class BookRepository @Inject constructor(
 
         unlinkAuthor(bookId)
 
-        val files = bookFile.getFilesByBookId(bookId)
+        val files = bookFileDao.getFilesByBookId(bookId)
         files.forEach { file ->
             bookManager.deleteBookFileByPath(file.filePath)
+
+            val cover = file.coverPath
+            if (cover != null) {
+                bookManager.deleteCoverByPath(file.coverPath)
+            }
         }
 
         deleteFilesByBook(bookId)
 
-        // TODO delete cover
+        val bookCover = getBookById(bookId)?.coverPath
+        if (bookCover != null) {
+            bookManager.deleteCoverByPath(bookCover)
+        }
 
         deleteBook(getBookById(bookId)!!)
 

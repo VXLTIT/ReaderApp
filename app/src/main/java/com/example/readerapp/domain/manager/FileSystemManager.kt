@@ -171,5 +171,9 @@ class FileSystemManager(
         }
     }
 
+    fun deleteCover(path: String) {
+        File(imagesDirPath, path).delete()
+    }
+
 
 }

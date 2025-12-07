@@ -167,4 +167,8 @@ class BookManager(
         fileSystem.deleteBook(path)
     }
 
+    public fun deleteCoverByPath(path: String) {
+        fileSystem.deleteCover(path)
+    }
+
 }

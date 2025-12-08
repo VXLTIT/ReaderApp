@@ -5,8 +5,11 @@ import com.example.readerapp.data.database.ReadingSessionDao
 import com.example.readerapp.data.model.ReadingProgress
 import com.example.readerapp.data.model.ReadingSession
 import kotlinx.coroutines.flow.Flow
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class ReadingRepository(
+@Singleton
+class ReadingRepository @Inject constructor (
     private val readingProgressDao: ReadingProgressDao,
     private val readingSessionDao: ReadingSessionDao
 

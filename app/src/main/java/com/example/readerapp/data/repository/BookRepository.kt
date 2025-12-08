@@ -18,7 +18,7 @@ import javax.inject.Singleton
 @Singleton
 class BookRepository @Inject constructor(
     private val bookDao: BookDao,
-    private val bookFileDao: BookFileDao, // TODO maybe replace with bookFileDao
+    private val bookFileDao: BookFileDao,
     private val bookManager: BookManager,
     private val authorDao: AuthorDao,
     private val bookAuthorDao: BookAuthorDao,

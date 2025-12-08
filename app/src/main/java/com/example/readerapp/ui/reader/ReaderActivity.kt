@@ -22,6 +22,7 @@ import androidx.fragment.app.viewModels
 import androidx.lifecycle.lifecycleScope
 import com.example.readerapp.R
 import com.example.readerapp.data.model.BookFormat
+import com.example.readerapp.domain.ReadingTimeTracker
 import com.example.readerapp.ui.other.OtherFragment
 import com.example.readerapp.ui.reader.ReaderViewModel
 import com.example.readerapp.ui.reader.epubReader.EpubReaderFragment
@@ -35,7 +36,6 @@ import kotlin.getValue
 class ReaderActivity : AppCompatActivity() {
 
     private val viewModel: ReaderViewModel by viewModels()
-
     private lateinit var topPanel: LinearLayout
     private lateinit var readerContainer: FrameLayout
     private var isTopPanelVisible = true
@@ -64,6 +64,7 @@ class ReaderActivity : AppCompatActivity() {
         var fragment: TxtReaderFragment? = null
 
         lifecycleScope.launch {
+            viewModel.setBookId(bookId)
             val format: BookFormat = viewModel.getFormatByBookId(bookId)
 
             val readerFragment: Fragment = when (format) {
@@ -95,7 +96,6 @@ class ReaderActivity : AppCompatActivity() {
                 when (menuItem.itemId) {
                     // TODO fix this method to choose the mode
                     R.id.reader_page_mode -> {
-                        Log.d("READDFWEA", "WORKINGIGNIGNI")
                         fragment?.togglePageMode()
                         true
                     }
@@ -152,6 +152,18 @@ class ReaderActivity : AppCompatActivity() {
 
     private fun showSystemUI() {
         window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_VISIBLE
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.startSession()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        lifecycleScope.launch {
+            viewModel.endSession()
+        }
     }
 
 

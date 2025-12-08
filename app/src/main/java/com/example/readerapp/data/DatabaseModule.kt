@@ -7,6 +7,8 @@ import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
+import com.example.readerapp.data.database.ReadingProgressDao
+import com.example.readerapp.data.database.ReadingSessionDao
 import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.domain.manager.BookManager
 import com.example.readerapp.domain.manager.FileSystemManager
@@ -67,4 +69,12 @@ class DatabaseModule {
     fun provideBookManager(fileSystemManager: FileSystemManager, @ApplicationContext context: Context): BookManager {
         return BookManager(fileSystemManager, context)
     }
+
+    @Provides
+    @Singleton
+    fun provideReadingProgressDao(db: AppDatabase): ReadingProgressDao = db.readingProgressDao()
+
+    @Provides
+    @Singleton
+    fun provideReadingSessionDao(db: AppDatabase): ReadingSessionDao = db.readingSessionDao()
 }

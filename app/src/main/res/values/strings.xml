@@ -6,4 +6,7 @@
     <string name="addBookText">Добавить книгу</string>
     <string name="noBooksText">Книг нет</string>
     <string name="books_text">Книги</string>
+    <string name="search_books">Искать книги</string>
+    <string name="filter_desc">Фильтрация</string>
+    <string name="sort_desc">Сортировка</string>
 </resources>

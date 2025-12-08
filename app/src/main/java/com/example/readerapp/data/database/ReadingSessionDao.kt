@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.example.readerapp.data.model.ReadingDateStatSession
 import com.example.readerapp.data.model.ReadingSession
 import kotlinx.coroutines.flow.Flow
 
@@ -26,5 +27,5 @@ interface ReadingSessionDao {
     GROUP BY DATE(startTime)
     ORDER BY date ASC
     """)
-    fun getReadingTimeByDay(bookId: Long, sinceTimestamp: Long): LiveData<List<ReadingSession>>
+    fun getReadingTimeByDay(bookId: Long, sinceTimestamp: Long): LiveData<List<ReadingDateStatSession>>
 }

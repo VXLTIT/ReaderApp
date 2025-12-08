@@ -1,5 +1,6 @@
 package com.example.readerapp.data.database
 
+import androidx.lifecycle.LiveData
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
@@ -17,4 +18,13 @@ interface ReadingSessionDao {
 
     @Query("SELECT * FROM ReadingSession WHERE bookId = :bookId ORDER BY startTime DESC")
     fun observeByBook(bookId: Long): Flow<List<ReadingSession>>
+
+    @Query("""
+    SELECT DATE(startTime) as date, SUM( (endTime - startTime) / 60000 ) as minutes
+    FROM ReadingSession
+    WHERE bookId = :bookId AND startTime >= :sinceTimestamp
+    GROUP BY DATE(startTime)
+    ORDER BY date ASC
+    """)
+    fun getReadingTimeByDay(bookId: Long, sinceTimestamp: Long): LiveData<List<ReadingSession>>
 }

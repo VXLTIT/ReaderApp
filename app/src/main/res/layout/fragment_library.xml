@@ -32,20 +32,18 @@
                 android:textStyle="bold"
                 android:layout_weight="1"/>
 
-            <ImageButton
-                android:id="@+id/btnSettings"
+            <ImageView
+                android:id="@+id/btnLibrarySettings"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:padding="8dp"
+                android:layout_marginRight="10dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/settings_1825107"
-                android:contentDescription="Settings" />
+                android:src="@drawable/settings_1825107" />
 
             <ImageView
                 android:id="@+id/addBookBtn"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
-                android:text="@string/addBookText"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:src="@drawable/plus_icon" />
         </LinearLayout>

@@ -24,6 +24,7 @@ import com.example.readerapp.BookUtils
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFormat
+import com.example.readerapp.ui.library.settings.LibraryBottomSettingsFragment
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -72,10 +73,13 @@ class LibraryFragment : Fragment() {
 
         createPickFileButton(view)
 
+        // TODO put it into a function
         val editText = view.findViewById<TextInputEditText>(R.id.searchEditText)
         editText.doOnTextChanged { text, _, _, _ ->
             onSearch(text.toString(), view)
         }
+
+        setupBtnSettings(view)
 
     }
 
@@ -109,7 +113,7 @@ class LibraryFragment : Fragment() {
         }
     }
 
-    private fun setupViewModel(view: View) {
+    private fun setupViewModel(view: View) { // TODO why this fun called like that
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 setupAllBooksList(view)
@@ -173,6 +177,13 @@ class LibraryFragment : Fragment() {
                 tv.visibility = View.GONE
                 recyclerView.visibility = View.VISIBLE
             }
+        }
+    }
+
+    fun setupBtnSettings(view: View) {
+        val btnSettings = view.findViewById<ImageView>(R.id.btnLibrarySettings)
+        btnSettings.setOnClickListener {
+            LibraryBottomSettingsFragment().show(childFragmentManager, "library settings")
         }
     }
 }

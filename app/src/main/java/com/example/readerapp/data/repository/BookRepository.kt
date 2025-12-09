@@ -33,6 +33,8 @@ class BookRepository @Inject constructor(
     suspend fun updateBook(book: Book) = bookDao.update(book)
     suspend fun deleteBook(book: Book) = bookDao.delete(book)
 
+    suspend fun searchBooksByName(bookName: String) = bookDao.search(bookName)
+
     // bookFile
 
 

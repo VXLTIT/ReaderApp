@@ -9,8 +9,10 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -22,6 +24,7 @@ import com.example.readerapp.BookUtils
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFormat
+import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -69,8 +72,10 @@ class LibraryFragment : Fragment() {
 
         createPickFileButton(view)
 
-
-
+        val editText = view.findViewById<TextInputEditText>(R.id.searchEditText)
+        editText.doOnTextChanged { text, _, _, _ ->
+            onSearch(text.toString(), view)
+        }
 
     }
 
@@ -98,7 +103,7 @@ class LibraryFragment : Fragment() {
             }
         }
 
-        val addBookButton = view.findViewById<Button>(R.id.addBookBtn)
+        val addBookButton = view.findViewById<ImageView>(R.id.addBookBtn)
         addBookButton.setOnClickListener {
             pickFileLauncher.launch(BookFormat.getAllMimeTypes())
         }
@@ -107,17 +112,7 @@ class LibraryFragment : Fragment() {
     private fun setupViewModel(view: View) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                viewModel.books.collect { books ->
-                    adapter.submitList(books)
-                    val tv = view.findViewById<TextView>(R.id.no_books_tv)
-                    if (books.isEmpty()) {
-                        tv.visibility = View.VISIBLE
-                        recyclerView.visibility = View.GONE
-                    } else {
-                        tv.visibility = View.GONE
-                        recyclerView.visibility = View.VISIBLE
-                    }
-                }
+                setupAllBooksList(view)
             }
         }
     }
@@ -139,5 +134,45 @@ class LibraryFragment : Fragment() {
             .show()
 
 
+    }
+
+    private fun onSearch(text: String, view: View) {
+
+        lifecycleScope.launch {
+            if (text == "") {
+                setupAllBooksList(view)
+            } else {
+                setupSearchedBookList(text, view)
+            }
+        }
+    }
+
+    suspend fun setupSearchedBookList(text: String, view: View) {
+        val searchedBooks = viewModel.getSearchedBooks(text)
+        searchedBooks.collect { books ->
+            adapter.submitList(books)
+            val tv = view.findViewById<TextView>(R.id.no_books_tv)
+            if (books.isEmpty()) {
+                tv.visibility = View.VISIBLE
+                recyclerView.visibility = View.GONE
+            } else {
+                tv.visibility = View.GONE
+                recyclerView.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    suspend fun setupAllBooksList(view: View) {
+        viewModel.books.collect { books ->
+            adapter.submitList(books)
+            val tv = view.findViewById<TextView>(R.id.no_books_tv)
+            if (books.isEmpty()) {
+                tv.visibility = View.VISIBLE
+                recyclerView.visibility = View.GONE
+            } else {
+                tv.visibility = View.GONE
+                recyclerView.visibility = View.VISIBLE
+            }
+        }
     }
 }

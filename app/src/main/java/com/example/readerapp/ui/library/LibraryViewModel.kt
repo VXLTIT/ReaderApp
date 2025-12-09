@@ -38,6 +38,25 @@ class LibraryViewModel @Inject constructor(
             }
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
+
+    suspend fun getSearchedBooks(bookName: String): Flow<List<UiBookItem>> {
+        return bookRepository.searchBooksByName(bookName)
+            .flatMapLatest { books ->
+            combine(
+                books.map { book ->
+                    bookRepository.observeAuthorsOfBook(book.bookId)
+                        .map { authors ->
+                            UiBookItem(
+                                book = book,
+                                authors = authors.joinToString { it.fullName }
+                            )
+                        }
+                }
+            ) { items -> items.toList() }
+        }
+            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+    }
+
     public fun importBook(uri: Uri) {
         viewModelScope.launch {
             bookRepository.importBook(uri)

@@ -32,21 +32,22 @@
                 android:textStyle="bold"
                 android:layout_weight="1"/>
 
-            <ImageView
-                android:id="@+id/sortButton"
+            <ImageButton
+                android:id="@+id/btnSettings"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
+                android:padding="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/sort_icon"
-                android:contentDescription="@string/sort_desc"/>
+                android:src="@drawable/settings_1825107"
+                android:contentDescription="Settings" />
 
             <ImageView
-                android:id="@+id/filterButton"
+                android:id="@+id/addBookBtn"
                 android:layout_width="40dp"
                 android:layout_height="40dp"
+                android:text="@string/addBookText"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:src="@drawable/filter_icon"
-                android:contentDescription="@string/filter_desc"/>
+                android:src="@drawable/plus_icon" />
         </LinearLayout>
 
         <!-- Поиск -->
@@ -75,7 +76,7 @@
         android:padding="8dp"
         android:clipToPadding="false"
         app:layout_constraintTop_toBottomOf="@id/topBar"
-        app:layout_constraintBottom_toTopOf="@+id/addBookBtn"
+        app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -86,21 +87,12 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:textSize="15sp"
+        android:layout_marginTop="10dp"
         android:visibility="gone"
-        app:layout_constraintTop_toTopOf="@id/recyclerViewBooks"
-        app:layout_constraintBottom_toBottomOf="@id/recyclerViewBooks"
+        app:layout_constraintTop_toBottomOf="@id/topBar"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <!-- Кнопка добавления -->
-    <Button
-        android:id="@+id/addBookBtn"
-        android:layout_width="170dp"
-        android:layout_height="50dp"
-        android:text="@string/addBookText"
-        android:layout_marginEnd="30dp"
-        android:layout_marginBottom="24dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -65,6 +65,7 @@ dependencies {
     implementation(libs.androidx.room.runtime)
     implementation("com.github.psiegman:epublib:69ac6b0")
     implementation("com.google.dagger:hilt-android:2.57.1")
+    implementation("com.tom-roush:pdfbox-android:2.0.27.0")
     ksp("com.google.dagger:hilt-android-compiler:2.57.1")
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)

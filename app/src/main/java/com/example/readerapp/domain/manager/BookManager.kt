@@ -5,7 +5,9 @@ import android.net.Uri
 import android.util.Log
 import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.model.ParsedBookInfo
+import com.example.readerapp.domain.model.PdfMetadata
 import com.example.readerapp.domain.parser.EpubInfoParser
+import com.example.readerapp.domain.parser.PdfInfoParser
 import java.io.File
 
 
@@ -123,22 +125,30 @@ class BookManager(
     }
 
     private fun parsePdfInfo(file: File, fileName: String, fileSize: Long): ParsedBookInfo {
-        // TODO: Make pdf parsing
+        val parser = PdfInfoParser(context, file)
+        val metadata: PdfMetadata = parser.extractPdfMetadata()
+        val coverBitmap = parser.extractCoverBitmap()
+
+        var coverFile: File? = null
+        if (coverBitmap != null) {
+            coverFile = fileSystem.saveCoverBitmapImage(coverBitmap)
+        }
+
         val fileHash = fileSystem.computeFileHash(file)
 
         return ParsedBookInfo(
-            title = fileName,
-            authors = emptyList(),
-            description = null,
+            title = metadata.title ?: fileName,
+            authors = metadata.author?.let { listOf(it) } ?: emptyList(),
+            description = metadata.subject,
             language = null,
-            publisher = null,
-            publishDate = null,
+            publisher = metadata.producer ?: metadata.creator,
+            publishDate = metadata.creationDate,
             identifier = null,
-            subject = null,
+            subject = metadata.keywords, // TODO make it better
             fileName = file.name,
             format = BookFormat.PDF,
             fileSize = fileSize,
-            coverImage = null,
+            coverImage = coverFile?.name,
             fileHash = fileHash
         )
     }

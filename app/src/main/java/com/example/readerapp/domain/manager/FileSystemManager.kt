@@ -2,6 +2,7 @@ package com.example.readerapp.domain.manager
 
 import android.content.ContentResolver
 import android.content.Context
+import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
@@ -169,6 +170,18 @@ class FileSystemManager(
             e.printStackTrace()
             null
         }
+    }
+
+    fun saveCoverBitmapImage(coverBitmap: Bitmap): File? {
+        val coverFileName = "${generateUniqueFilename()}.png"
+        val coverFile = File(imagesDirPath, coverFileName)
+
+
+        FileOutputStream(coverFile).use { out ->
+            coverBitmap.compress(Bitmap.CompressFormat.PNG, 100, out)
+        }
+
+        return coverFile
     }
 
     fun deleteCover(path: String) {

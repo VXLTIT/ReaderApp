@@ -20,7 +20,7 @@ class EpubReaderViewModel @Inject constructor(
 
     suspend fun getEpubHtmlByBookId(bookId: Long): String {
 
-        // TODO write great code (now you can only get first chapter)
+        // TODO write great code (now you load the whole text in the book)
 
         val file = getFileByBookId(bookId)
         FileInputStream(file).use { inputStream ->
@@ -28,20 +28,6 @@ class EpubReaderViewModel @Inject constructor(
 
             val spine = book.spine
             if (spine.spineReferences.isEmpty()) return ""
-
-//            val firstSpineRef = spine.spineReferences[0]
-//            val resource = firstSpineRef.resource
-//
-//            if (resource == null) return ""
-//
-//            val encoding = resource.inputEncoding ?: "utf-8"
-//            val html = try {
-//                String(resource.data, Charset.forName(encoding))
-//            } catch (e: Exception) {
-//                // Fallback на UTF-8, если кодировка не поддерживается
-//                String(resource.data, Charsets.UTF_8)
-//            }
-
             var rawHtml = buildString {
                 for ((index, spineRef) in spine.spineReferences.withIndex()) {
                     val resource = spineRef.resource

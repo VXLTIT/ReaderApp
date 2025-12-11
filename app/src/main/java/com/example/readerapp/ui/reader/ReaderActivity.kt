@@ -26,6 +26,7 @@ import com.example.readerapp.domain.ReadingTimeTracker
 import com.example.readerapp.ui.other.OtherFragment
 import com.example.readerapp.ui.reader.ReaderViewModel
 import com.example.readerapp.ui.reader.epubReader.EpubReaderFragment
+import com.example.readerapp.ui.reader.pdfReader.PdfReaderFragment
 import com.example.readerapp.ui.reader.txtReader.TxtReaderFragment
 import com.example.readerapp.ui.reader.txtReader.TxtReaderViewModel
 import dagger.hilt.android.AndroidEntryPoint
@@ -70,8 +71,8 @@ class ReaderActivity : AppCompatActivity() {
             val readerFragment: Fragment = when (format) {
                 BookFormat.TXT -> TxtReaderFragment.newInstance(bookId)
                 BookFormat.EPUB -> EpubReaderFragment.newInstance(bookId)
+                BookFormat.PDF -> PdfReaderFragment.newInstance(bookId)
                 else -> {
-                    // Можно показать ошибку или фрагмент "неподдерживаемый формат"
                     TxtReaderFragment.newInstance(bookId) // fallback или обработка ошибки
                 }
             }

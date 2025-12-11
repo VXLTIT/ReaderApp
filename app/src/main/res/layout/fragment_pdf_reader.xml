@@ -5,9 +5,9 @@
     android:layout_height="match_parent"
     tools:context=".ui.reader.pdfReader.PdfReaderFragment">
 
-    <TextView
+    <com.github.barteksc.pdfviewer.PDFView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:text="Hello" />
+        android:id="@+id/pdfView"/>
 
 </FrameLayout>

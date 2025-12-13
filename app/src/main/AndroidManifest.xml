@@ -24,6 +24,7 @@
 
                 <data android:mimeType="text/plain" />
                 <data android:mimeType="application/epub+zip" />
+                <data android:mimeType="application/pdf"/>
                 <data android:scheme="file" />
                 <data android:scheme="content" />
             </intent-filter>

@@ -27,7 +27,7 @@ import androidx.room.PrimaryKey
 )
 data class ReadingSession(
     @PrimaryKey(autoGenerate = true) val sessionId: Long = 0,
-    val bookId: Long,
+    val bookId: Long?,
     val startTime: Long,
     val endTime: Long,
     val posStart: String? = null,

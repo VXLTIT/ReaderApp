@@ -69,16 +69,9 @@ class LibraryFragment : Fragment() {
             adapter = this@LibraryFragment.adapter
         }
 
-        setupViewModel(view)
-
+        setupBookList(view)
         createPickFileButton(view)
-
-        // TODO put it into a function
-        val editText = view.findViewById<TextInputEditText>(R.id.searchEditText)
-        editText.doOnTextChanged { text, _, _, _ ->
-            onSearch(text.toString(), view)
-        }
-
+        setupSearchField(view)
         setupBtnSettings(view)
 
     }
@@ -113,7 +106,7 @@ class LibraryFragment : Fragment() {
         }
     }
 
-    private fun setupViewModel(view: View) { // TODO why this fun called like that
+    private fun setupBookList(view: View) { // TODO why this fun called like that
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 setupAllBooksList(view)
@@ -138,6 +131,13 @@ class LibraryFragment : Fragment() {
             .show()
 
 
+    }
+
+    private fun setupSearchField(view: View) {
+        val editText = view.findViewById<TextInputEditText>(R.id.searchEditText)
+        editText.doOnTextChanged { text, _, _, _ ->
+            onSearch(text.toString(), view)
+        }
     }
 
     private fun onSearch(text: String, view: View) {

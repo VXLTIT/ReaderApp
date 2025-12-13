@@ -22,42 +22,32 @@ class LibraryViewModel @Inject constructor(
     private val bookRepository: BookRepository,
 ) : ViewModel() {
     val books: Flow<List<UiBookItem>> =
-        bookRepository.observeAllBooks() // Flow<List<Book>>
-            .flatMapLatest { books ->
-                combine(
-                    books.map { book ->
-                        bookRepository.observeAuthorsOfBook(book.bookId)
-                            .map { authors ->
-                                UiBookItem(
-                                    book = book,
-                                    authors = authors.joinToString { it.fullName }
-                                )
-                            }
-                    }
-                ) { items -> items.toList() }
+        bookRepository.observeAllBooksWithAuthors()
+            .map { list ->
+                list.map { item ->
+                    UiBookItem(
+                        book = item.book,
+                        authors = item.authors.joinToString { it.fullName }
+                    )
+                }
             }
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
 
     suspend fun getSearchedBooks(bookName: String): Flow<List<UiBookItem>> {
-        return bookRepository.searchBooksByName(bookName)
-            .flatMapLatest { books ->
-            combine(
-                books.map { book ->
-                    bookRepository.observeAuthorsOfBook(book.bookId)
-                        .map { authors ->
-                            UiBookItem(
-                                book = book,
-                                authors = authors.joinToString { it.fullName }
-                            )
-                        }
+        return bookRepository.searchBooksWithAuthors(bookName)
+            .map { list ->
+                list.map { item ->
+                    UiBookItem(
+                        book = item.book,
+                        authors = item.authors.joinToString { it.fullName }
+                    )
                 }
-            ) { items -> items.toList() }
-        }
+            }
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
     }
 
-    public fun importBook(uri: Uri) {
+    fun importBook(uri: Uri) {
         viewModelScope.launch {
             bookRepository.importBook(uri)
         }

@@ -5,6 +5,7 @@ import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
+import com.example.readerapp.data.database.BookWithAuthors
 
 import com.example.readerapp.data.model.Author
 import com.example.readerapp.data.model.Book
@@ -80,12 +81,15 @@ class BookRepository @Inject constructor(
 
         if (parsed.authors!!.isNotEmpty()) {
             for(author in parsed.authors) {
-                val authorId = addAuthor(Author(
-                    fullName = author,
-                    firstName = null,
-                    lastName = null,
-                    patronymic = null
-                ))
+                var authorId = getAuthorByFullName(author)?.authorId
+                if (authorId == null) {
+                    authorId = addAuthor(Author(
+                        fullName = author,
+                        firstName = null,
+                        lastName = null,
+                        patronymic = null
+                    ))
+                }
                 linkAuthorToBook(bookId, authorId)
             }
         }
@@ -125,12 +129,21 @@ class BookRepository @Inject constructor(
     suspend fun addAuthor(author: Author): Long =
         authorDao.insert(author)
 
+    suspend fun getAuthorByFullName(fullName: String): Author? =
+        authorDao.findByName(fullName)
+
     suspend fun linkAuthorToBook(bookId: Long, authorId: Long) =
         bookAuthorDao.insert(BookAuthor(bookId, authorId))
 
     suspend fun unlinkAuthor(bookId: Long) =
         bookAuthorDao.deleteForBook(bookId)
 
+
+    fun observeAllBooksWithAuthors(): Flow<List<BookWithAuthors>> =
+        bookDao.observeAllBooksWithAuthors()
+
+    fun searchBooksWithAuthors(query: String): Flow<List<BookWithAuthors>> =
+        bookDao.searchBooksWithAuthors(query)
 
     // bookmarks
 

@@ -4,6 +4,7 @@ import com.example.readerapp.data.database.ReadingProgressDao
 import com.example.readerapp.data.database.ReadingSessionDao
 import com.example.readerapp.data.model.ReadingProgress
 import com.example.readerapp.data.model.ReadingSession
+import com.example.readerapp.data.model.ReadingTimeEntry
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -25,6 +26,9 @@ class ReadingRepository @Inject constructor (
 
     fun observeSessions(bookId: Long): Flow<List<ReadingSession>> =
         readingSessionDao.observeByBook(bookId)
+
+    fun getAllReadingTimeByBooks(): Flow<List<ReadingTimeEntry>> =
+        readingSessionDao.getReadingTimeByBooks()
 
     suspend fun addSession(session: ReadingSession) =
         readingSessionDao.insert(session)

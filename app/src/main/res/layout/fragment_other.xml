@@ -117,6 +117,38 @@
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
 
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:cardCornerRadius="16dp"
+            app:cardElevation="2dp"
+            android:id="@+id/btnReadingTime"
+            android:layout_margin="5dp"
+            app:cardBackgroundColor="@color/white">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal"
+                android:padding="16dp"
+                android:gravity="center_vertical">
+
+                <ImageView
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:src="@drawable/information_446101"
+                    android:contentDescription="Время чтения" />
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Время чтения"
+                    android:textSize="16sp"
+                    android:paddingStart="16dp"
+                    android:textColor="?attr/colorOnBackground" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
         <!-- О приложении -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
@@ -149,6 +181,8 @@
                     android:textColor="?attr/colorOnBackground" />
             </LinearLayout>
         </com.google.android.material.card.MaterialCardView>
+
+
 
     </LinearLayout>
 </ScrollView>

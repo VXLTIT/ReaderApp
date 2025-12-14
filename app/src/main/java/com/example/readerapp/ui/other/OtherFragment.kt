@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.isGone
 import com.example.readerapp.R
+import com.example.readerapp.ui.readingStats.ReadingTimeFragment
 import com.google.android.material.card.MaterialCardView
 
 class OtherFragment : Fragment() {
@@ -55,6 +56,14 @@ class OtherFragment : Fragment() {
                     }
                     .start()
 
+            }
+
+            val readingTimeBtn = view.findViewById<MaterialCardView>(R.id.btnReadingTime)
+            readingTimeBtn.setOnClickListener {
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.fragment_container, ReadingTimeFragment())
+                    .addToBackStack(null)
+                    .commit()
             }
         }
     }

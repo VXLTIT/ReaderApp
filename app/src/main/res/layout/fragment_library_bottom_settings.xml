@@ -6,60 +6,101 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
-    <TextView
-        android:id="@+id/title"
-        android:text="Настройки отображения"
-        android:textStyle="bold"
-        android:textSize="18sp"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"/>
 
-    <RadioGroup
-        android:id="@+id/sortGroup"
-        android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        app:layout_constraintTop_toBottomOf="@id/title"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent">
 
-        <RadioButton
-            android:id="@+id/sortNewest"
-            android:text="Сначала новые"
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:orientation="vertical">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp">
+
+            <TextView
+                android:id="@+id/title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="Настройки отображения"
+                android:textSize="25sp"
+                android:textStyle="bold" />
+
+            <Button
+                android:id="@+id/btnApply"
+                android:text="Применить"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"
+                android:layout_gravity="center"/>
+        </LinearLayout>
+
+        <TextView
+            android:text="Отображение книг: "
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+        <RadioGroup
+            android:id="@+id/view_mode"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="10dp">
+
+            <RadioButton
+                android:id="@+id/list_mode"
+                android:text="Показывать списком"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"/>
+
+            <RadioButton
+                android:id="@+id/covers_mode"
+                android:text="Показывать миниатюрами"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"/>
+        </RadioGroup>
+
+        <TextView
+            android:text="Сортировка: "
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+        <RadioGroup
+            android:id="@+id/sortGroup"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content">
+
+            <RadioButton
+                android:id="@+id/sortNewest"
+                android:text="Сначала новые"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"/>
+
+            <RadioButton
+                android:id="@+id/sortByName"
+                android:text="По алфавиту"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"/>
+        </RadioGroup>
+
+        <TextView
+            android:text="Фильтрация"
+            android:textStyle="bold"
+            android:textSize="18sp"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+
+        <CheckBox
+            android:id="@+id/onlyFavorites"
+            android:text="Только избранные"
             android:layout_height="wrap_content"
             android:layout_width="wrap_content"/>
 
-        <RadioButton
-            android:id="@+id/sortByName"
-            android:text="По алфавиту"
-            android:layout_height="wrap_content"
-            android:layout_width="wrap_content"/>
-    </RadioGroup>
 
-    <CheckBox
-        android:id="@+id/onlyFavorites"
-        android:text="Только избранные"
-        app:layout_constraintTop_toBottomOf="@id/sortGroup"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_height="wrap_content"
-        android:layout_width="wrap_content"/>
 
-    <CheckBox
-        android:id="@+id/onlyDownloaded"
-        android:text="Только загруженные"
-        app:layout_constraintTop_toBottomOf="@id/onlyFavorites"
-        app:layout_constraintStart_toStartOf="parent"
-        android:layout_height="wrap_content"
-        android:layout_width="wrap_content"/>
 
-    <Button
-        android:id="@+id/btnApply"
-        android:text="Применить"
-        app:layout_constraintTop_toBottomOf="@id/onlyDownloaded"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        android:layout_height="wrap_content"
-        android:layout_width="wrap_content"/>
+    </LinearLayout>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -9,4 +9,5 @@
     <string name="search_books">Искать книги</string>
     <string name="filter_desc">Фильтрация</string>
     <string name="sort_desc">Сортировка</string>
+    <string name="reading_time_header">Время чтения</string>
 </resources>

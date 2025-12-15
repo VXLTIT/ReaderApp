@@ -19,11 +19,9 @@ class BookManager(
 ) {
 
     fun importBookFromUri(uri: Uri): ParsedBookInfo? {
-        // 1. Получаем базовую информацию из URI
         val originalFileName = fileSystem.getFileNameFromUri(uri) ?: "unknown"
         val fileSize = fileSystem.getFileSizeFromUri(uri) ?: return null
 
-        // 2. Копируем файл в внутреннее хранилище
         val localFileName = fileSystem.copyBookFromUri(uri) ?: return null
         val bookFile = fileSystem.getBookFile(localFileName)
 

@@ -43,4 +43,5 @@ interface BookDao {
     @Transaction
     @Query("SELECT * FROM Book WHERE title LIKE '%' || :query || '%' ORDER BY title")
     fun searchBooksWithAuthors(query: String): Flow<List<BookWithAuthors>>
+
 }

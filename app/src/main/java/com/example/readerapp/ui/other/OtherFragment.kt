@@ -9,7 +9,9 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.isGone
 import com.example.readerapp.R
+import com.example.readerapp.ui.opds.OpdsFragment
 import com.example.readerapp.ui.readingStats.ReadingTimeFragment
+import com.example.readerapp.ui.settings.SettingsFragment
 import com.google.android.material.card.MaterialCardView
 
 class OtherFragment : Fragment() {
@@ -37,34 +39,31 @@ class OtherFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val settingsBtn = view.findViewById<MaterialCardView>(R.id.settingsBtn)
-        val settingsContainer = view.findViewById<LinearLayout>(R.id.settingsContainer)
 
         settingsBtn.setOnClickListener {
-            if (settingsContainer.isGone) {
-                settingsContainer.visibility = View.VISIBLE
-                settingsContainer.alpha = 0f
-                settingsContainer.animate()
-                    .alpha(1f)
-                    .setDuration(250)
-                    .start()
-            } else {
-                settingsContainer.animate()
-                    .alpha(0f)
-                    .setDuration(250)
-                    .withEndAction {
-                        settingsContainer.visibility = View.GONE
-                    }
-                    .start()
+            parentFragmentManager
+                .beginTransaction()
+                .replace(R.id.fragment_container, SettingsFragment())
+                .addToBackStack(null)
+                .commit()
+        }
 
-            }
+        val readingTimeBtn = view.findViewById<MaterialCardView>(R.id.btnReadingTime)
+        readingTimeBtn.setOnClickListener {
+            parentFragmentManager
+                .beginTransaction()
+                .replace(R.id.fragment_container, ReadingTimeFragment())
+                .addToBackStack(null)
+                .commit()
+        }
 
-            val readingTimeBtn = view.findViewById<MaterialCardView>(R.id.btnReadingTime)
-            readingTimeBtn.setOnClickListener {
-                parentFragmentManager.beginTransaction()
-                    .replace(R.id.fragment_container, ReadingTimeFragment())
-                    .addToBackStack(null)
-                    .commit()
-            }
+        val opdsBtn = view.findViewById<MaterialCardView>(R.id.opdsBtn)
+        opdsBtn.setOnClickListener {
+            parentFragmentManager
+                .beginTransaction()
+                .replace(R.id.fragment_container, OpdsFragment())
+                .addToBackStack(null)
+                .commit()
         }
     }
 }

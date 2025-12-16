@@ -67,9 +67,6 @@ class BookListAdapter(
             }
             descriptionTextView.text = book.description
 
-
-            // TODO make better then(don't use File Here)
-
             if (!book.coverPath.isNullOrEmpty()) {
                 val coverFile = File(itemView.context.filesDir, "images/${book.coverPath}") // TODO REDO IT!!!
                 if (coverFile.exists()) {

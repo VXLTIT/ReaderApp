@@ -1,0 +1,47 @@
+package com.example.readerapp.ui.opds
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.readerapp.data.repository.OpdsRepository
+import com.example.readerapp.domain.model.OpdsUiState
+import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+@HiltViewModel
+class OpdsViewModel @Inject constructor(
+    private val opdsRepository: OpdsRepository
+) : ViewModel() {
+    private val _uiState = MutableStateFlow<OpdsUiState>(
+        OpdsUiState.Loading
+    )
+    val uiState = _uiState.asStateFlow()
+
+    fun loadCatalog(url: String) {
+        viewModelScope.launch {
+            _uiState.value = OpdsUiState.Loading
+
+            val result = opdsRepository.loadFeed(url)
+            _uiState.value = when {
+                result.isSuccess -> OpdsUiState.Success(result.getOrNull()!!)
+                result.isFailure -> OpdsUiState.Error(result.exceptionOrNull().toUserMessage())
+                else -> {
+                    OpdsUiState.Error("Неизвестная ошибка")
+                }
+            }
+        }
+    }
+}
+
+private fun Throwable?.toUserMessage(): String {
+    this?.printStackTrace()
+    return when (this) {
+        is java.net.UnknownHostException -> "Хост не найден (проверьте URL и интернет)"
+        is java.net.SocketTimeoutException -> "Таймаут соединения"
+        is java.io.IOException -> "Ошибка сети: ${this.message}"
+        is org.xmlpull.v1.XmlPullParserException -> "Ошибка парсинга XML: ${this.message}"
+        else -> "Ошибка: ${this?.message ?: "неизвестная"}"
+    }
+}

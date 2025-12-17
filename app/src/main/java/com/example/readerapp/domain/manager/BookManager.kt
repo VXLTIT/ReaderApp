@@ -20,18 +20,20 @@ class BookManager(
 
     fun importBookFromUri(uri: Uri): ParsedBookInfo? {
         val originalFileName = fileSystem.getFileNameFromUri(uri) ?: "unknown"
-        val fileSize = fileSystem.getFileSizeFromUri(uri) ?: return null
 
         val localFileName = fileSystem.copyBookFromUri(uri) ?: return null
+
         val bookFile = fileSystem.getBookFile(localFileName)
+        val fileSize = bookFile.length()
 
         if (!bookFile.exists()) {
             return null
         }
 
-        // 3. Определяем формат
         val format = detectFormat(uri, originalFileName)
         if (format == BookFormat.UNKNOWN) {
+            Log.d("I'm bookManager", "Имя файла: $originalFileName")
+
             return null
         }
 
@@ -45,14 +47,21 @@ class BookManager(
 
 
     private fun detectFormat(uri: Uri, filename: String): BookFormat {
-        val mimeType = fileSystem.getMimeType(uri)
-        val extension = filename.substringAfterLast(".").lowercase()
+        val extension = filename.substringAfterLast(".", "").lowercase()
 
-        return when {
-            mimeType == "application/epub+zip" || extension == "epub" -> BookFormat.EPUB
-            mimeType == "application/pdf" || extension == "pdf" -> BookFormat.PDF
-            mimeType == "text/plain" || extension == "txt" -> BookFormat.TXT
-            else -> BookFormat.UNKNOWN
+        return when (extension) {
+            "epub" -> BookFormat.EPUB
+            "pdf" -> BookFormat.PDF
+            "txt" -> BookFormat.TXT
+            else -> {
+                val mimeType = fileSystem.getMimeType(uri)
+                when (mimeType) {
+                    "application/epub+zip" -> BookFormat.EPUB
+                    "application/pdf" -> BookFormat.PDF
+                    "text/plain" -> BookFormat.TXT
+                    else -> BookFormat.UNKNOWN
+                }
+            }
         }
     }
 

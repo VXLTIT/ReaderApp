@@ -1,8 +1,12 @@
 package com.example.readerapp.ui.opds
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.readerapp.data.repository.BookDownloadRepository
+import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.data.repository.OpdsRepository
+import com.example.readerapp.domain.model.OpdsEntry
 import com.example.readerapp.domain.model.OpdsUiState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -12,7 +16,9 @@ import javax.inject.Inject
 
 @HiltViewModel
 class OpdsViewModel @Inject constructor(
-    private val opdsRepository: OpdsRepository
+    private val opdsRepository: OpdsRepository,
+    private val bookDownloadRepository: BookDownloadRepository,
+    private val bookRepository: BookRepository
 ) : ViewModel() {
     private val _uiState = MutableStateFlow<OpdsUiState>(
         OpdsUiState.Loading
@@ -33,6 +39,37 @@ class OpdsViewModel @Inject constructor(
             }
         }
     }
+
+    fun downloadAndImportBook(entry: OpdsEntry, baseUrl: String) {
+        entry.downloadLink?.let { relativeUrl ->
+            val absoluteUrl = if (relativeUrl.startsWith("http")) {
+                relativeUrl
+            } else {
+                val cleanBase = baseUrl.trimEnd('/')
+                val cleanPath = if (relativeUrl.startsWith('/')) relativeUrl else "/$relativeUrl"
+                "$cleanBase$cleanPath"
+            }
+            Log.d("Download path: ", absoluteUrl)
+
+            viewModelScope.launch {
+                _uiState.value = OpdsUiState.Loading
+
+                val uriResult = bookDownloadRepository.downloadBookToUri(absoluteUrl, entry.title)
+                uriResult.onSuccess { uri ->
+                    val parsedBookId = bookRepository.importBook(uri)
+                    if (parsedBookId != null) {
+                        _uiState.value = OpdsUiState.BookImported(parsedBookId)
+                    } else {
+                        _uiState.value = OpdsUiState.Error("Не удалось обработать книгу")
+                    }
+                }.onFailure { error ->
+                    _uiState.value = OpdsUiState.Error("Ошибка скачивания: ${error.message}")
+                }
+            }
+        }
+    }
+
+
 }
 
 private fun Throwable?.toUserMessage(): String {

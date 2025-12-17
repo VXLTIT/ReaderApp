@@ -28,16 +28,6 @@ class DatabaseModule {
         return Room.databaseBuilder(context, AppDatabase::class.java, "reader.db").build()
     }
 
-//    @Provides
-//    @Singleton
-//    fun provideBookRepository(db: AppDatabase): BookRepository {
-//        return BookRepository(
-//            bookDao = db.bookDao(),
-//            bookFile = db.bookFileDao(),
-//            bookManager =
-//        )
-//    }
-
     @Provides
     @Singleton
     fun provideBookDao(db: AppDatabase): BookDao = db.bookDao()

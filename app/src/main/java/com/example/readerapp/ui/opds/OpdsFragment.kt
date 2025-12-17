@@ -15,7 +15,6 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
-import com.example.readerapp.ui.opds.OpdsViewModel
 import com.example.readerapp.R
 import com.example.readerapp.domain.model.OpdsUiState
 import com.example.readerapp.ui.adapter.OpdsAdapter
@@ -54,7 +53,7 @@ class OpdsFragment : Fragment() {
         val errorText = view.findViewById<TextView>(R.id.errorText)
         val recyclerView = view.findViewById<RecyclerView>(R.id.recyclerView)
 
-        val host = "https://m.gutenberg.org"
+        val baseUrl = "https://m.gutenberg.org"
 
         adapter = OpdsAdapter { entry ->
             Log.d("log from fragment", "Клик по: ${entry.title}")
@@ -62,9 +61,10 @@ class OpdsFragment : Fragment() {
             Log.d("log from fragment", "  → downloadLink:   ${entry.downloadLink}")
             when {
                 entry.navigationLink != null -> {
-                    viewModel.loadCatalog(host + entry.navigationLink)
+                    viewModel.loadCatalog(baseUrl + entry.navigationLink)
                 }
                 entry.downloadLink != null -> {
+                    viewModel.downloadAndImportBook(entry, baseUrl)
                     Toast.makeText(context, "Скачивание: ${entry.title}", Toast.LENGTH_SHORT).show()
                 }
                 else -> {
@@ -75,9 +75,7 @@ class OpdsFragment : Fragment() {
         recyclerView.layoutManager = LinearLayoutManager(context)
         recyclerView.adapter = adapter
 
-        // Загружаем OPDS-каталог
-        viewModel.loadCatalog("$host/ebooks.opds/")
-        // /ebooks/search.opds/?sort_order=release_date
+        viewModel.loadCatalog("$baseUrl/ebooks.opds/")
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
@@ -101,10 +99,15 @@ class OpdsFragment : Fragment() {
                             errorText.text = state.message
                             Toast.makeText(context, state.message, Toast.LENGTH_LONG).show()
                         }
+                        is OpdsUiState.BookImported -> {
+                            // TODO write something really smart
+                        }
                     }
                 }
             }
         }
 
     }
+
+
 }

@@ -39,7 +39,17 @@ class OpdsAdapter(
         private val authorView: TextView = itemView.findViewById(android.R.id.text2)
 
         fun bind(entry: OpdsEntry) {
-            titleView.text = entry.title?.ifEmpty { "Без названия" }
+            val title = if (entry.downloadLink != null) {
+                if (entry.downloadLink.contains("noimages")) {
+                    entry.title?.ifEmpty { "Без названия" } + " (Книга без изображений)"
+                } else {
+                    entry.title?.ifEmpty { "Без названия" } + " (Книга с изображениями)"
+                }
+            } else {
+                entry.title?.ifEmpty { "Без названия" }
+            }
+
+            titleView.text = title?.ifEmpty { "Без названия" }
 
             if (entry.navigationLink != null) {
                 authorView.text = "Каталог"

@@ -89,16 +89,6 @@ class FileSystemManager(
         return null
     }
 
-    fun getFileSizeFromUri(uri: Uri): Long? {
-        return context.contentResolver.query(uri, null, null, null, null)?.use {
-            cursor ->
-            val sizeIndex = cursor.getColumnIndex(OpenableColumns.SIZE)
-            if (cursor.moveToFirst() && sizeIndex != 1) {
-                cursor.getLong(sizeIndex)
-            } else null
-        }
-    }
-
     private fun generateUniqueFilename(extension: String? = null): String {
         val baseName = UUID.randomUUID().toString().replace("-", "")
         return if (!extension.isNullOrBlank()) {
@@ -109,24 +99,29 @@ class FileSystemManager(
     }
 
 
-    fun getFileNameFromUri(uri: Uri): String {
-        var name = "book"
-        val cursor = context.contentResolver.query(uri, null, null, null, null)
-        cursor?.use {
-            val nameIndex = it.getColumnIndex(OpenableColumns.DISPLAY_NAME)
-            if (it.moveToFirst() && nameIndex >= 0) {
-                name = it.getString(nameIndex)
+    fun getFileNameFromUri(uri: Uri): String? {
+        if (uri.scheme == "content") {
+            context.contentResolver.query(uri, null, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val nameIndex = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                    if (nameIndex >= 0) {
+                        return cursor.getString(nameIndex)
+                    }
+                }
             }
         }
-        return name
+        return uri.lastPathSegment?.split("/")?.lastOrNull()
     }
 
     fun getMimeType(uri: Uri): String? {
-        return context.contentResolver.getType(uri)
-            ?: uri.path?.let { path ->
-                MimeTypeMap.getFileExtensionFromUrl(path)
-                    ?.let { ext -> MimeTypeMap.getSingleton().getMimeTypeFromExtension(ext) }
-            }
+        if (uri.scheme == "content") {
+            return context.contentResolver.getType(uri)
+        } else if (uri.scheme == "file") {
+            return MimeTypeMap.getSingleton().getMimeTypeFromExtension(
+                MimeTypeMap.getFileExtensionFromUrl(uri.toString())
+            )
+        }
+        return null
     }
 
     fun deleteBook(filePath: String) {

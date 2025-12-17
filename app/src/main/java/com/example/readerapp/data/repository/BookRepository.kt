@@ -1,6 +1,7 @@
 package com.example.readerapp.data.repository
 
 import android.net.Uri
+import android.util.Log
 import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookDao
@@ -56,6 +57,7 @@ class BookRepository @Inject constructor(
     suspend fun importBook(uri: Uri): Long? {
         val parsed = bookManager.importBookFromUri(uri)
         if (parsed == null) {
+            Log.d("Here", "фром букманагер")
             return null;
         }
 

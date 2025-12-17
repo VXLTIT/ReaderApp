@@ -36,9 +36,9 @@ class ReadingTimeAdapter : ListAdapter<ReadingTimeEntry, ReadingTimeAdapter.View
         }
 
         private fun formatTime(milliseconds: Long): String {
-            val seconds = milliseconds / 1000
-            val hours = seconds / 3600
-            val minutes = (seconds % 3600) / 60
+            val hours = milliseconds / 1000 / 3600
+            val minutes = (milliseconds / 1000 % 3600) / 60
+            val seconds = milliseconds / 1000 % 60
             return if (hours > 0) {
                 "${hours} ч. ${minutes} мин."
             } else if (minutes > 0) {

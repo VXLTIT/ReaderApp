@@ -5,12 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     tools:context=".ui.reader.epubReader.EpubReaderFragment">
-
-    <WebView
-        android:id="@+id/bookWebView"
+    <org.readium.r2.navigator.R2WebView
+        android:id="@+id/epubWebView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fitsSystemWindows="true"
-        android:layout_gravity="center" />
-
+        android:layout_height="match_parent" />
 </FrameLayout>

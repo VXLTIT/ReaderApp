@@ -11,11 +11,5 @@ class BookUtils {
             intent.putExtra("bookId", bookId)
             context.startActivity(intent)
         }
-
-        fun openBookInReader(context: Context, bookId: Long, fromOutside: Boolean) {
-            val intent = Intent(context, ReaderActivity::class.java)
-            intent.putExtra("bookId", bookId)
-            context.startActivity(intent)
-        }
     }
 }

@@ -106,7 +106,7 @@ class LibraryFragment : Fragment() {
         }
     }
 
-    private fun setupBookList(view: View) { // TODO why this fun called like that
+    private fun setupBookList(view: View) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 setupAllBooksList(view)

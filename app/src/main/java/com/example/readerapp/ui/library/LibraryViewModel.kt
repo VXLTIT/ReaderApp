@@ -10,6 +10,7 @@ import com.example.readerapp.domain.model.UiBookItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -59,5 +60,9 @@ class LibraryViewModel @Inject constructor(
 
     suspend fun deleteBook(book: Book) {
         bookRepository.deleteBookFull(book.bookId)
+    }
+
+    suspend fun getBookElementIndex(bookId: Long): Int {
+        return books.first().indexOfFirst { it.book.bookId == bookId }
     }
 }

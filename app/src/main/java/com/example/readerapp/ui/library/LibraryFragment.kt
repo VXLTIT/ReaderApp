@@ -27,6 +27,7 @@ import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.ui.library.settings.LibraryBottomSettingsFragment
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -185,5 +186,9 @@ class LibraryFragment : Fragment() {
         btnSettings.setOnClickListener {
             LibraryBottomSettingsFragment().show(childFragmentManager, "library settings")
         }
+    }
+
+    suspend fun getBookElementIndexByBookId(id: Long): Int {
+        return viewModel.getBookElementIndex(id)
     }
 }

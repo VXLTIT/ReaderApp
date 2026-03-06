@@ -1,5 +1,6 @@
 package com.example.readerapp.ui.opds
 
+import android.content.Intent
 import android.os.Bundle
 import android.util.Log
 import android.view.LayoutInflater
@@ -18,6 +19,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.readerapp.R
 import com.example.readerapp.domain.model.OpdsUiState
 import com.example.readerapp.ui.adapter.OpdsAdapter
+import com.example.readerapp.ui.library.LibraryFragment
+import com.example.readerapp.ui.reader.ReaderActivity
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -33,7 +36,6 @@ class OpdsFragment : Fragment() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // TODO: Use the ViewModel
     }
 
     private lateinit var adapter: OpdsAdapter
@@ -66,6 +68,11 @@ class OpdsFragment : Fragment() {
                 entry.downloadLink != null -> {
                     viewModel.downloadAndImportBook(entry, baseUrl)
                     Toast.makeText(context, "Скачивание: ${entry.title}", Toast.LENGTH_SHORT).show()
+
+                    parentFragmentManager.beginTransaction()
+                        .replace(R.id.fragment_container, LibraryFragment())
+                        .addToBackStack(null)
+                        .commit()
                 }
                 else -> {
                     Toast.makeText(context, "Недоступный элемент", Toast.LENGTH_SHORT).show()

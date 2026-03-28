@@ -24,7 +24,6 @@ class EpubInfoParser(
         }
     }
 
-    // --- НОВАЯ функция: только обложка ---
     fun extractCoverImage(): InputStream? {
         return try {
             ZipFile(epubFile).use { zip ->
@@ -37,7 +36,6 @@ class EpubInfoParser(
         }
     }
 
-    // --- Вспомогательные методы (без изменений) ---
     private fun findOpfPath(zip: ZipFile): String? {
         val containerEntry = zip.getEntry("META-INF/container.xml") ?: return null
         val parser = Xml.newPullParser().apply {

@@ -187,7 +187,7 @@ class LibraryFragment : Fragment() {
             LibraryBottomSettingsFragment().show(childFragmentManager, "library settings")
         }
     }
-
+// TODO you need this to move to some book in scroll
     suspend fun getBookElementIndexByBookId(id: Long): Int {
         return viewModel.getBookElementIndex(id)
     }

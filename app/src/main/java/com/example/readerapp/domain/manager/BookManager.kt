@@ -7,6 +7,7 @@ import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.model.ParsedBookInfo
 import com.example.readerapp.domain.model.PdfMetadata
 import com.example.readerapp.domain.parser.EpubInfoParser
+import com.example.readerapp.domain.parser.Fb2InfoParser
 import com.example.readerapp.domain.parser.PdfInfoParser
 import java.io.File
 
@@ -32,7 +33,7 @@ class BookManager(
 
         val format = detectFormat(uri, originalFileName)
         if (format == BookFormat.UNKNOWN) {
-            Log.d("I'm bookManager", "Имя файла: $originalFileName")
+            //Log.d("I'm bookManager", "Имя файла: $originalFileName")
 
             return null
         }
@@ -41,6 +42,7 @@ class BookManager(
             BookFormat.EPUB -> parseEpubInfo(bookFile, localFileName, fileSize)
             BookFormat.PDF -> parsePdfInfo(bookFile, originalFileName, fileSize)
             BookFormat.TXT -> parseTxtInfo(bookFile, originalFileName, fileSize)
+            BookFormat.FB2 -> parseFb2Info(bookFile, originalFileName, fileSize)
             BookFormat.UNKNOWN -> null
         }
     }
@@ -53,15 +55,81 @@ class BookManager(
             "epub" -> BookFormat.EPUB
             "pdf" -> BookFormat.PDF
             "txt" -> BookFormat.TXT
+            "fb2" -> BookFormat.FB2
             else -> {
                 val mimeType = fileSystem.getMimeType(uri)
                 when (mimeType) {
                     "application/epub+zip" -> BookFormat.EPUB
                     "application/pdf" -> BookFormat.PDF
                     "text/plain" -> BookFormat.TXT
+                    "application/x-fictionbook+xml" -> BookFormat.FB2
                     else -> BookFormat.UNKNOWN
                 }
             }
+        }
+    }
+
+    private fun parseFb2Info(file: File, fileName: String, fileSize: Long): ParsedBookInfo {
+        return try {
+            val parser = Fb2InfoParser(file)
+            val metadata = parser.parseMetadata()
+            val coverInputStream = parser.extractCoverImage()
+            val coverFile = fileSystem.saveCoverImage(coverInputStream!!)
+            val fileHash = fileSystem.computeFileHash(file)
+
+            if (metadata == null) {
+                ParsedBookInfo(
+                    title = file.nameWithoutExtension,
+                    authors = emptyList(),
+                    description = null,
+                    language = null,
+                    publisher = null,
+                    publishDate = null,
+                    identifier = null,
+                    subject = null,
+                    fileName = fileName,
+                    format = BookFormat.FB2,
+                    fileSize = fileSize,
+                    coverImage = coverFile?.name,
+                    fileHash = fileHash
+                )
+            } else {
+                Log.d("FB2_META", "$metadata")
+                ParsedBookInfo(
+                    title = metadata.title ?: file.nameWithoutExtension,
+                    authors = metadata.authors,
+                    description = metadata.description,
+                    language = metadata.language,
+                    publisher = metadata.publisher,
+                    publishDate = metadata.date,
+                    identifier = metadata.identifier,
+                    subject = metadata.subject,
+                    fileName = fileName,
+                    format = BookFormat.FB2,
+                    fileSize = fileSize,
+                    coverImage = coverFile?.name,
+                    fileHash = fileHash
+                )
+            }
+        } catch (e: Exception) {
+            val fileHash = fileSystem.computeFileHash(file)
+            // Возвращаем минимальные данные даже при ошибке
+
+            ParsedBookInfo(
+                title = file.nameWithoutExtension,
+                authors = emptyList(),
+                description = null,
+                language = null,
+                publisher = null,
+                publishDate = null,
+                identifier = null,
+                subject = null,
+                fileName = fileName,
+                format = BookFormat.FB2,
+                fileSize = fileSize,
+                coverImage = null,
+                fileHash = fileHash
+            )
         }
     }
 

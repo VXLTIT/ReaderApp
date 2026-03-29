@@ -14,6 +14,9 @@ import java.io.File
 
 
 // TODO fixes the functions parse...
+// TODO fix all the ZIP!!!! ALL of it!!!
+// If someone read it in github please dont scold me because my bad code. i'm not doing this on my own.
+
 class BookManager(
     private val fileSystem: FileSystemManager,
     private val context: Context
@@ -33,11 +36,11 @@ class BookManager(
 
         val format = detectFormat(uri, originalFileName)
         if (format == BookFormat.UNKNOWN) {
-            //Log.d("I'm bookManager", "Имя файла: $originalFileName")
+            Log.d("I'm bookManager", "Имя файла: $originalFileName")
 
             return null
         }
-
+        Log.d("LOG", "i'm before when(bookManager)")
         return when (format) {
             BookFormat.EPUB -> parseEpubInfo(bookFile, localFileName, fileSize)
             BookFormat.PDF -> parsePdfInfo(bookFile, originalFileName, fileSize)
@@ -70,6 +73,7 @@ class BookManager(
     }
 
     private fun parseFb2Info(file: File, fileName: String, fileSize: Long): ParsedBookInfo {
+        Log.d("LOG", "i'm in parseFb2Info")
         return try {
             val parser = Fb2InfoParser(file)
             val metadata = parser.parseMetadata()
@@ -124,8 +128,7 @@ class BookManager(
                 publishDate = null,
                 identifier = null,
                 subject = null,
-                fileName = fileName,
-                format = BookFormat.FB2,
+                fileName = fileName,                format = BookFormat.FB2,
                 fileSize = fileSize,
                 coverImage = null,
                 fileHash = fileHash

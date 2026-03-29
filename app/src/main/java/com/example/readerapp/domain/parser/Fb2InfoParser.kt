@@ -1,161 +1,176 @@
 package com.example.readerapp.domain.parser
 
 import android.util.Base64
+import android.util.Log
 import android.util.Xml
+import com.example.readerapp.data.model.ParsedBookInfo
 import com.example.readerapp.domain.model.Fb2Metadata
 import org.apache.commons.io.FileUtils
 import org.apache.commons.io.FileUtils.openInputStream
 import org.xmlpull.v1.XmlPullParser
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
 import java.util.zip.ZipInputStream
 
 class Fb2InfoParser(
-    private val fb2File: File
+    private val file: File
 ) {
-    fun parseMetadata(): Fb2Metadata? {
 
-        try {
-            val inputStream = openInputStream(fb2File)
+    private val fb2Bytes: ByteArray by lazy {
+        file.readBytes()
+    }
 
-            val parser = Xml.newPullParser()
-            parser.setInput(inputStream, "UTF-8")
+    public fun parseMetadata(): Fb2Metadata {
+        val parser = Xml.newPullParser().apply {
+            setFeature(XmlPullParser.FEATURE_PROCESS_NAMESPACES, true)
+            setInput(FileInputStream(file), "UTF-8")
+        }
 
-            var title: String? = null
-            val authors = mutableListOf<String>()
-            var description: String? = null
-            var language: String? = null
-            var publisher: String? = null
-            var date: String? = null
-            var identifier: String? = null
-            var subject: String? = null
-            var rights: String? = null
+        val fb2Ns = "http://www.gribuser.ru/xml/fictionbook/2.0"
 
-            var firstName: String? = null
-            var lastName: String? = null
+        var tiTitle: String? = null
+        val tiAuthors = mutableListOf<String>()
+        var tiLang: String? = null
+        var tiAnnotation: String? = null
+        val tiGenres = mutableListOf<String>()
 
-//        val chapters = mutableListOf<Fb2Chapter>()
-//        val images = mutableMapOf<String, Bitmap>()
+        val diAuthors = mutableListOf<String>()
+        var diDate: String? = null
+        var diId: String? = null
 
-            var currentParagraphs = mutableListOf<String>()
-            var currentTitle: String? = null
+        var piPublisher: String? = null
+        var piYear: String? = null
 
-            var event = parser.eventType
+        // текущее состояние
+        var currentSection: String? = null
 
-            while (event != XmlPullParser.END_DOCUMENT) {
+        var firstName: String? = null
+        var lastName: String? = null
 
-                if (event == XmlPullParser.START_TAG) {
+        while (parser.eventType != XmlPullParser.END_DOCUMENT) {
 
-                    when (parser.name) {
+            if (parser.eventType == XmlPullParser.START_TAG) {
 
-                        "book-title" -> title = parser.nextText()
+                val ns = parser.namespace
+                val name = parser.name
 
-                        "genre" -> subject = parser.nextText()
+                if (ns == fb2Ns) {
 
-                        "lang" -> language = parser.nextText()
+                    when (name) {
+                        "title-info" -> currentSection = "title-info"
+                        "document-info" -> currentSection = "document-info"
+                        "publish-info" -> currentSection = "publish-info"
+                    }
 
-                        "publisher" -> publisher = parser.nextText()
+                    when (name) {
 
-                        "year", "date" -> date = parser.nextText()
-
-                        "id" -> identifier = parser.nextText()
-
-                        "copyright" -> rights = parser.nextText()
-
-                        "first-name" -> firstName = parser.nextText()
-
-                        "last-name" -> lastName = parser.nextText()
-
-                        "annotation" -> description = readAnnotation(parser)
-
-                        "section" -> {
-                            currentParagraphs = mutableListOf()
-                            currentTitle = null
+                        "book-title" -> {
+                            val text = safeNextText(parser)
+                            if (currentSection == "title-info") tiTitle = text
                         }
 
-                        "title" -> currentTitle = readTitle(parser)
+                        "genre" -> {
+                            safeNextText(parser)?.let {
+                                if (currentSection == "title-info") tiGenres.add(it)
+                            }
+                        }
 
+                        "lang" -> {
+                            val text = safeNextText(parser)
+                            if (currentSection == "title-info") tiLang = text
+                        }
+
+                        "annotation" -> {
+                            if (currentSection == "title-info") {
+                                tiAnnotation = readAnnotation(parser)
+                            }
+                        }
+
+                        "publisher" -> {
+                            if (currentSection == "publish-info") {
+                                piPublisher = safeNextText(parser)
+                            }
+                        }
+
+                        "year", "date" -> {
+                            val text = safeNextText(parser)
+                            when (currentSection) {
+                                "publish-info" -> piYear = text
+                                "document-info" -> diDate = text
+                            }
+                        }
+
+                        "id" -> {
+                            if (currentSection == "document-info") {
+                                diId = safeNextText(parser)
+                            }
+                        }
+
+                        "first-name" -> firstName = safeNextText(parser)
+                        "last-name" -> lastName = safeNextText(parser)
+                    }
+                }
+            }
+
+            if (parser.eventType == XmlPullParser.END_TAG &&
+                parser.name == "author"
+            ) {
+
+                val name = listOfNotNull(
+                    firstName?.takeIf { it.isNotBlank() },
+                    lastName?.takeIf { it.isNotBlank() }
+                ).joinToString(" ")
+
+                if (name.isNotBlank()) {
+                    when (currentSection) {
+                        "title-info" -> tiAuthors.add(name)
+                        "document-info" -> diAuthors.add(name)
                     }
                 }
 
-                if (event == XmlPullParser.END_TAG) {
+                firstName = null
+                lastName = null
+            }
 
-                    if (parser.name == "author") {
-
-                        val name = listOfNotNull(firstName, lastName).joinToString(" ")
-
-                        if (name.isNotBlank()) authors.add(name)
-
-                        firstName = null
-                        lastName = null
+            if (parser.eventType == XmlPullParser.END_TAG) {
+                when (parser.name) {
+                    "title-info", "document-info", "publish-info" -> {
+                        currentSection = null
                     }
-
                 }
-
-                event = parser.next()
             }
 
-            val metadata = Fb2Metadata(
-                title,
-                authors,
-                description,
-                language,
-                publisher,
-                date,
-                identifier,
-                subject,
-                rights
-            )
-
-
-            return metadata
-
-        } catch (e: Exception) {
-            return null
-        }
-    }
-    private fun readAnnotation(parser: XmlPullParser): String {
-
-        val text = StringBuilder()
-
-        var event = parser.next()
-
-        while (!(event == XmlPullParser.END_TAG && parser.name == "annotation")) {
-
-            if (event == XmlPullParser.START_TAG && parser.name == "p") {
-                text.append(parser.nextText()).append("\n\n")
-            }
-
-            event = parser.next()
+            parser.next()
         }
 
-        return text.toString()
+
+        val finalTitle = tiTitle
+        val finalAuthors = if (tiAuthors.isNotEmpty()) tiAuthors else diAuthors
+        val finalLang = tiLang
+        val finalDescription = tiAnnotation
+        val finalPublisher = piPublisher
+        val finalDate = piYear ?: diDate
+        val finalId = diId
+        val finalSubject = tiGenres.joinToString(", ")
+
+        return Fb2Metadata(
+            title = finalTitle,
+            authors = finalAuthors,
+            description = finalDescription,
+            language = finalLang,
+            publisher = finalPublisher,
+            date = finalDate,
+            identifier = finalId,
+            subject = finalSubject,
+            rights = null
+        )
     }
-
-    private fun readTitle(parser: XmlPullParser): String {
-
-        var title: String? = null
-
-        var event = parser.next()
-
-        while (!(event == XmlPullParser.END_TAG && parser.name == "title")) {
-
-            if (event == XmlPullParser.START_TAG && parser.name == "p") {
-                title = parser.nextText()
-            }
-
-            event = parser.next()
-        }
-
-        return title ?: ""
-    }
-
-
     fun extractCoverImage(): InputStream? {
-
         val parser = Xml.newPullParser()
-        parser.setInput(FileUtils.openInputStream(fb2File), "UTF-8")
+        parser.setInput(ByteArrayInputStream(fb2Bytes), "UTF-8")
 
         var coverId: String? = null
         val binaries = mutableMapOf<String, ByteArray>()
@@ -165,21 +180,16 @@ class Fb2InfoParser(
         while (event != XmlPullParser.END_DOCUMENT) {
 
             if (event == XmlPullParser.START_TAG) {
-
                 when (parser.name) {
 
-                    "coverpage" -> {
-                        coverId = readCoverId(parser)
-                    }
+                    "coverpage" -> coverId = readCoverId(parser)
 
                     "binary" -> {
-
                         val id = parser.getAttributeValue(null, "id")
                         val base64 = parser.nextText()
 
                         if (id != null) {
-                            val bytes = Base64.decode(base64, Base64.DEFAULT)
-                            binaries[id] = bytes
+                            binaries[id] = Base64.decode(base64, Base64.DEFAULT)
                         }
                     }
                 }
@@ -188,13 +198,35 @@ class Fb2InfoParser(
             event = parser.next()
         }
 
-        val bytes = coverId?.let { binaries[it] }
+        return coverId?.let { binaries[it] }?.inputStream()
+    }
 
-        return bytes?.inputStream()
+    private fun safeNextText(parser: XmlPullParser): String? {
+        return try {
+            parser.nextText().trim().takeIf { it.isNotEmpty() }
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    private fun readAnnotation(parser: XmlPullParser): String {
+        val result = StringBuilder()
+
+        var event = parser.next()
+
+        while (!(event == XmlPullParser.END_TAG && parser.name == "annotation")) {
+
+            if (event == XmlPullParser.TEXT) {
+                result.append(parser.text)
+            }
+
+            event = parser.next()
+        }
+
+        return result.toString().trim()
     }
 
     private fun readCoverId(parser: XmlPullParser): String? {
-
         var coverId: String? = null
         var event = parser.next()
 
@@ -216,25 +248,5 @@ class Fb2InfoParser(
         }
 
         return coverId
-    }
-
-    private fun openInputStream(file: File): InputStream {
-
-        if (file.extension.lowercase() == "zip") {
-
-            val zip = ZipInputStream(FileInputStream(file))
-            var entry = zip.nextEntry
-
-            while (entry != null) {
-
-                if (entry.name.endsWith(".fb2")) {
-                    return zip
-                }
-
-                entry = zip.nextEntry
-            }
-        }
-
-        return FileInputStream(file)
     }
 }

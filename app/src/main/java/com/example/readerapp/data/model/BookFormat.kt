@@ -8,7 +8,7 @@ enum class BookFormat(
     TXT("txt", "text/plain", "Plain Text"),
     EPUB("epub", "application/epub+zip", "EPUB eBook"),
     PDF("pdf", "application/pdf", "PDF Document"),
-    FB2("fb2.zip", "application/x-zip-compressed", "Fiction Book"),
+    FB2("fb2", "application/octet-stream", "Fiction Book"),
     UNKNOWN("", "", "");
 
     companion object {

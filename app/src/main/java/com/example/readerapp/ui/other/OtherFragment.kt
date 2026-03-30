@@ -12,6 +12,7 @@ import com.example.readerapp.R
 import com.example.readerapp.ui.opds.OpdsFragment
 import com.example.readerapp.ui.readingStats.ReadingTimeFragment
 import com.example.readerapp.ui.settings.SettingsFragment
+import com.example.readerapp.ui.storageinfo.StorageInfoFragment
 import com.google.android.material.card.MaterialCardView
 
 class OtherFragment : Fragment() {
@@ -62,6 +63,15 @@ class OtherFragment : Fragment() {
             parentFragmentManager
                 .beginTransaction()
                 .replace(R.id.fragment_container, OpdsFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+
+        val storageBtn = view.findViewById<MaterialCardView>(R.id.storageInfoBtn)
+        storageBtn.setOnClickListener {
+            parentFragmentManager
+                .beginTransaction()
+                .replace(R.id.fragment_container, StorageInfoFragment())
                 .addToBackStack(null)
                 .commit()
         }

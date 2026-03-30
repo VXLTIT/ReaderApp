@@ -8,6 +8,7 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.example.readerapp.data.model.Book
+import com.example.readerapp.data.model.BookWithSize
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -43,5 +44,13 @@ interface BookDao {
     @Transaction
     @Query("SELECT * FROM Book WHERE title LIKE '%' || :query || '%' ORDER BY title")
     fun searchBooksWithAuthors(query: String): Flow<List<BookWithAuthors>>
+
+    @Query("""
+        SELECT b.bookId, b.title, SUM(f.sizeBytes) as sizeBytes
+        FROM Book b
+        JOIN BookFile f ON b.bookId = f.fileId
+        GROUP BY b.bookId
+    """)
+    fun observeAllBooksWithSize(): Flow<List<BookWithSize>>
 
 }

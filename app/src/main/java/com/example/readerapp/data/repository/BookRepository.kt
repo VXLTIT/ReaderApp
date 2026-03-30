@@ -12,6 +12,7 @@ import com.example.readerapp.data.model.Author
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookAuthor
 import com.example.readerapp.data.model.BookFile
+import com.example.readerapp.data.model.BookWithSize
 import com.example.readerapp.domain.manager.BookManager
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -53,6 +54,8 @@ class BookRepository @Inject constructor(
     suspend fun deleteFilesByBook(bookId: Long) =
         bookFileDao.deleteForBook(bookId)
 
+    fun observeAllBooksWithSize(): Flow<List<BookWithSize>> =
+        bookDao.observeAllBooksWithSize()
 
     suspend fun importBook(uri: Uri): Long? {
         val parsed = bookManager.importBookFromUri(uri)

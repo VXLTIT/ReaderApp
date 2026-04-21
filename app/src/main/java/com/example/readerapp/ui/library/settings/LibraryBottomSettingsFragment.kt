@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.activityViewModels
 import com.example.readerapp.R
+import com.example.readerapp.domain.model.BookSort
 import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.ui.library.LibraryViewModel
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
@@ -37,11 +38,22 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
 
         view.findViewById<View>(R.id.list_mode).setOnClickListener {
             viewModel.setViewMode(LibraryViewMode.LIST)
-            Log.d("RADIOBUTTONCLICK", "hello")
         }
 
         view.findViewById<View>(R.id.grid_mode).setOnClickListener {
             viewModel.setViewMode(LibraryViewMode.GRID)
+        }
+
+        view.findViewById<View>(R.id.sortByNameDESC).setOnClickListener {
+            viewModel.updateSort(BookSort.TITLE_ASC)
+            Log.d("RADIOBUTTONCLICK", "hello DESC")
+
+        }
+
+        view.findViewById<View>(R.id.sortByNameASC).setOnClickListener {
+            viewModel.updateSort(BookSort.TITLE_DESC)
+            Log.d("RADIOBUTTONCLICK", "hello ASC")
+
         }
     }
 

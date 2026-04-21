@@ -4,6 +4,8 @@ import BookListAdapter
 import android.app.AlertDialog
 import android.content.Intent
 import android.os.Bundle
+import android.transition.ChangeBounds
+import android.transition.TransitionManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -134,8 +136,6 @@ class LibraryFragment : Fragment() {
             }
             .setNegativeButton("Отмена", null)
             .show()
-
-
     }
 
     private fun setupSearchField(view: View) {
@@ -146,19 +146,14 @@ class LibraryFragment : Fragment() {
     }
 
     private fun onSearch(text: String, view: View) {
-
         lifecycleScope.launch {
-            if (text == "") {
-                setupAllBooksList(view)
-            } else {
-                setupSearchedBookList(text, view)
-            }
+            setupSearchedBookList(text, view)
         }
     }
 
     suspend fun setupSearchedBookList(text: String, view: View) {
-        val searchedBooks = viewModel.getSearchedBooks(text)
-        searchedBooks.collect { books ->
+        viewModel.updateSearch(text)
+        viewModel.books.collect { books ->
             adapter.submitList(books)
             val tv = view.findViewById<TextView>(R.id.no_books_tv)
             if (books.isEmpty()) {
@@ -192,14 +187,32 @@ class LibraryFragment : Fragment() {
         }
     }
 
-    fun setupListViewMode() {
+    fun setupListViewMode() { // TODO animation mixes with code. Think about it.
         viewModel.viewMode.observe(viewLifecycleOwner) { mode ->
-            adapter.viewMode = mode
 
-            recyclerView.layoutManager = when (mode) {
-                LibraryViewMode.GRID -> GridLayoutManager(requireContext(), 6)
-                LibraryViewMode.LIST -> LinearLayoutManager(requireContext())
+            val transition = ChangeBounds().apply {
+                duration = 300
             }
+
+            recyclerView.animate()
+                .alpha(0f)
+                .setDuration(150)
+                .withEndAction {
+                    TransitionManager.beginDelayedTransition(recyclerView, transition)
+
+                    recyclerView.layoutManager = when (mode) {
+                        LibraryViewMode.GRID -> GridLayoutManager(requireContext(), 6)
+                        LibraryViewMode.LIST -> LinearLayoutManager(requireContext())
+                    }
+                    adapter.viewMode = mode
+
+                    recyclerView.animate()
+                        .alpha(1f)
+                        .setDuration(150)
+                        .start()
+                }
+                .start()
+
         }
     }
 

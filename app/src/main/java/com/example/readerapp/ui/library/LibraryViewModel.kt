@@ -1,11 +1,14 @@
 package com.example.readerapp.ui.library
 
 import android.net.Uri
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.domain.manager.FileSystemManager
+import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.domain.model.UiBookItem
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.Flow
@@ -64,5 +67,12 @@ class LibraryViewModel @Inject constructor(
 
     suspend fun getBookElementIndex(bookId: Long): Int {
         return books.first().indexOfFirst { it.book.bookId == bookId }
+    }
+
+    private val _viewMode = MutableLiveData(LibraryViewMode.LIST)
+    val viewMode: LiveData<LibraryViewMode> = _viewMode
+
+    fun setViewMode(mode: LibraryViewMode) {
+        _viewMode.value = mode
     }
 }

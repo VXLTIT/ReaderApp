@@ -32,7 +32,7 @@
                 android:text="Применить"
                 android:layout_height="wrap_content"
                 android:layout_width="wrap_content"
-                android:layout_gravity="center"/>
+                android:layout_gravity="right"/>
         </LinearLayout>
 
         <TextView
@@ -54,7 +54,7 @@
                 android:layout_width="wrap_content"/>
 
             <RadioButton
-                android:id="@+id/covers_mode"
+                android:id="@+id/grid_mode"
                 android:text="Показывать миниатюрами"
                 android:layout_height="wrap_content"
                 android:layout_width="wrap_content"/>

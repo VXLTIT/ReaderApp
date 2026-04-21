@@ -2,11 +2,15 @@ package com.example.readerapp.ui.library.settings
 
 import androidx.fragment.app.viewModels
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import androidx.fragment.app.activityViewModels
 import com.example.readerapp.R
+import com.example.readerapp.domain.model.LibraryViewMode
+import com.example.readerapp.ui.library.LibraryViewModel
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 
 class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
@@ -15,12 +19,30 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
         fun newInstance() = LibraryBottomSettingsFragment()
     }
 
-    private val viewModel: LibraryBottomSettingsViewModel by viewModels()
+    private val viewModel: LibraryViewModel by activityViewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        // TODO: Use the ViewModel
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        setupRadioButtons(view)
+    }
+
+
+    fun setupRadioButtons(view: View) {
+
+        view.findViewById<View>(R.id.list_mode).setOnClickListener {
+            viewModel.setViewMode(LibraryViewMode.LIST)
+            Log.d("RADIOBUTTONCLICK", "hello")
+        }
+
+        view.findViewById<View>(R.id.grid_mode).setOnClickListener {
+            viewModel.setViewMode(LibraryViewMode.GRID)
+        }
     }
 
     override fun onCreateView(

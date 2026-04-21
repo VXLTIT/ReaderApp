@@ -12,18 +12,22 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
+import androidx.constraintlayout.helper.widget.Grid
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.readerapp.BookUtils
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFormat
+import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.ui.library.settings.LibraryBottomSettingsFragment
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
@@ -35,7 +39,7 @@ class LibraryFragment : Fragment() {
 
     private lateinit var recyclerView: RecyclerView
     private lateinit var adapter: BookListAdapter
-    private val viewModel: LibraryViewModel by viewModels()
+    private val viewModel: LibraryViewModel by activityViewModels()
 
     private lateinit var pickFileLauncher: ActivityResultLauncher<Array<String>>
 
@@ -74,7 +78,7 @@ class LibraryFragment : Fragment() {
         createPickFileButton(view)
         setupSearchField(view)
         setupBtnSettings(view)
-
+        setupListViewMode()
     }
 
 
@@ -187,6 +191,18 @@ class LibraryFragment : Fragment() {
             LibraryBottomSettingsFragment().show(childFragmentManager, "library settings")
         }
     }
+
+    fun setupListViewMode() {
+        viewModel.viewMode.observe(viewLifecycleOwner) { mode ->
+            adapter.viewMode = mode
+
+            recyclerView.layoutManager = when (mode) {
+                LibraryViewMode.GRID -> GridLayoutManager(requireContext(), 6)
+                LibraryViewMode.LIST -> LinearLayoutManager(requireContext())
+            }
+        }
+    }
+
 // TODO you need this to move to some book in scroll
     suspend fun getBookElementIndexByBookId(id: Long): Int {
         return viewModel.getBookElementIndex(id)

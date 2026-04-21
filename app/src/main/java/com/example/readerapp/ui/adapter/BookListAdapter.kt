@@ -10,6 +10,7 @@ import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
+import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.domain.model.UiBookItem
 import java.io.File
 
@@ -19,10 +20,15 @@ class BookListAdapter(
     private val onDelete: (Book) -> Unit
 ) : ListAdapter<UiBookItem, BookListAdapter.BookViewHolder>(BookDiffCallback()) {
 
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BookViewHolder {
-        val view = LayoutInflater.from(parent.context)
-            .inflate(R.layout.item_book, parent, false)
-        return BookViewHolder(view)
+        val inflater = LayoutInflater.from(parent.context)
+        val view = when (viewType) {
+            0 -> inflater.inflate(R.layout.item_book, parent, false)
+            1 -> inflater.inflate(R.layout.item_book_grid, parent, false)
+            else -> inflater.inflate(R.layout.item_book, parent, false)
+        }
+        return BookViewHolder(view, viewType)
     }
 
     override fun onBindViewHolder(holder: BookViewHolder, position: Int) {
@@ -49,26 +55,31 @@ class BookListAdapter(
         }
     }
 
-    class BookViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
-        private val titleTextView: TextView = itemView.findViewById(R.id.textTitle)
-        private val authorTextView: TextView = itemView.findViewById(R.id.textAuthor)
-        private val bookCover: ImageView = itemView.findViewById(R.id.book_cover)
+    class BookViewHolder(itemView: View, private val itemType: Int) : RecyclerView.ViewHolder(itemView) {
 
-        private val descriptionTextView: TextView = itemView.findViewById(R.id.textDescription)
+        val titleTextView: TextView = itemView.findViewById(R.id.textTitle)
+        val bookCover: ImageView = itemView.findViewById(R.id.book_cover)
+
 
         fun bind(item: UiBookItem, onBookClick: (Book) -> Unit) {
+
             val book = item.book
             titleTextView.text = book.title
 
-            if (item.authors.isEmpty()) {
-                authorTextView.text = "Автор: Неизвестно"
-            } else {
-                authorTextView.text = item.authors
+            if (itemType == 0) {
+                val authorTextView: TextView = itemView.findViewById(R.id.textAuthor)
+                val descriptionTextView: TextView = itemView.findViewById(R.id.textDescription)
+
+                if (item.authors.isEmpty()) {
+                    authorTextView.text = "Автор: Неизвестно"
+                } else {
+                    authorTextView.text = item.authors
+                }
+                descriptionTextView.text = book.description
             }
-            descriptionTextView.text = book.description
 
             if (!book.coverPath.isNullOrEmpty()) {
-                val coverFile = File(itemView.context.filesDir, "images/${book.coverPath}") // TODO REDO IT!!!
+                val coverFile = File(itemView.context.filesDir, "images/${book.coverPath}") // TODO REDO IT!!!  P.S. I don't remember what to do with it
                 if (coverFile.exists()) {
                     val bitmap = BitmapFactory.decodeFile(coverFile.absolutePath)
                     bookCover.setImageBitmap(bitmap)
@@ -80,10 +91,24 @@ class BookListAdapter(
             }
             itemView.setOnClickListener { onBookClick(book) }
 
-
-
         }
     }
+
+
+
+    var viewMode: LibraryViewMode = LibraryViewMode.LIST
+        set(value) {
+            field = value
+            notifyItemRangeChanged(0, itemCount)
+        }
+
+    override fun getItemViewType(position: Int): Int {
+        return when (viewMode) {
+            LibraryViewMode.LIST -> 0
+            LibraryViewMode.GRID -> 1
+        }
+    }
+
 }
 
 class BookDiffCallback : DiffUtil.ItemCallback<UiBookItem>() {

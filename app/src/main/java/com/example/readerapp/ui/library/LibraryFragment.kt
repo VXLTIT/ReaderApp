@@ -30,6 +30,7 @@ import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.domain.model.LibraryViewMode
+import com.example.readerapp.ui.book.BookFragment
 import com.example.readerapp.ui.library.settings.LibraryBottomSettingsFragment
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
@@ -68,6 +69,19 @@ class LibraryFragment : Fragment() {
             },
             onDelete = { book ->
                 showDeleteDialog(book)
+            },
+            onOpenBookDetails = { book ->
+
+                val fragment = BookFragment().apply {
+                    arguments = Bundle().apply {
+                        putLong("bookId", book.bookId)
+                    }
+                }
+
+                parentFragmentManager.beginTransaction()
+                    .replace(R.id.fragment_container, fragment)
+                    .addToBackStack(null)
+                    .commit()
             }
         )
 
@@ -220,4 +234,5 @@ class LibraryFragment : Fragment() {
     suspend fun getBookElementIndexByBookId(id: Long): Int {
         return viewModel.getBookElementIndex(id)
     }
+
 }

@@ -6,4 +6,7 @@
     <item
         android:id="@+id/action_delete"
         android:title="Удалить"/>
+    <item
+        android:id="@+id/action_openBookDetails"
+        android:title="Посмотреть детали"/>
 </menu>

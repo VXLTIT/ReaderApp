@@ -1,25 +1,69 @@
 package com.example.readerapp.ui.book
 
+import android.graphics.BitmapFactory
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
+import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
 import com.example.readerapp.R
+import com.example.readerapp.data.repository.BookRepository
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.launch
+import java.io.File
 
+@AndroidEntryPoint
 class BookFragment : Fragment() {
 
     companion object {
         fun newInstance() = BookFragment()
     }
-
     private val viewModel: BookViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
         // TODO: Use the ViewModel
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        val bookId = requireArguments().getLong("bookId")
+
+        val titleTV = view.findViewById<TextView>(R.id.textTitle)
+        val authorsTV = view.findViewById<TextView>(R.id.textAuthors)
+        val descriptionTV = view.findViewById<TextView>(R.id.textDescription)
+        val bookCover = view.findViewById<ImageView>(R.id.imageCover)
+
+        lifecycleScope.launch {
+            val book = viewModel.getBook(bookId)
+
+            titleTV.text = book.title
+
+            authorsTV.text = "Пока без авторов" // TODO implement bookFullInfo
+
+            if (book.description.isNullOrEmpty()) {
+                descriptionTV.text = "Описание отсутствует"
+            } else {
+                descriptionTV.text = book.description
+            }
+
+
+            if (!book.coverPath.isNullOrEmpty()) {
+                val coverFile = viewModel.getCoverFullPath(book.coverPath)
+                val bitmap = BitmapFactory.decodeFile(coverFile) // TODO You need to use Glide here(probably)
+                bookCover.setImageBitmap(bitmap)
+            } else {
+                bookCover.setImageResource(R.drawable.book)
+            }
+        }
+
+
+
+
     }
 
     override fun onCreateView(

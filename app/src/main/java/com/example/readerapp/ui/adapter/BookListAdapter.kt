@@ -9,6 +9,7 @@ import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.example.readerapp.R
+import com.example.readerapp.R.menu.book_item_menu
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.domain.model.UiBookItem
@@ -17,7 +18,8 @@ import java.io.File
 class BookListAdapter(
     private val onClick: (Book) -> Unit,
     private val onRename: (Book) -> Unit,
-    private val onDelete: (Book) -> Unit
+    private val onDelete: (Book) -> Unit,
+    private val onOpenBookDetails: (Book) -> Unit
 ) : ListAdapter<UiBookItem, BookListAdapter.BookViewHolder>(BookDiffCallback()) {
 
 
@@ -36,7 +38,7 @@ class BookListAdapter(
 
         holder.itemView.setOnLongClickListener {
             val popup = PopupMenu(holder.itemView.context, holder.itemView)
-            popup.menuInflater.inflate(R.menu.book_item_menu, popup.menu)
+            popup.menuInflater.inflate(book_item_menu, popup.menu)
             popup.setOnMenuItemClickListener { menuItem ->
                 when (menuItem.itemId) {
                     R.id.action_rename -> {
@@ -45,6 +47,10 @@ class BookListAdapter(
                     }
                     R.id.action_delete -> {
                         onDelete(getItem(position).book)
+                        true
+                    }
+                    R.id.action_openBookDetails -> {
+                        onOpenBookDetails(getItem(position).book)
                         true
                     }
                     else -> false
@@ -79,9 +85,9 @@ class BookListAdapter(
             }
 
             if (!book.coverPath.isNullOrEmpty()) {
-                val coverFile = File(itemView.context.filesDir, "images/${book.coverPath}") // TODO REDO IT!!!  P.S. I don't remember what to do with it
+                val coverFile = File(itemView.context.filesDir, "images/${book.coverPath}") // TODO REDO IT!!!  P.S. You need to use fileSystemManager in viewModel to get full path to image
                 if (coverFile.exists()) {
-                    val bitmap = BitmapFactory.decodeFile(coverFile.absolutePath)
+                    val bitmap = BitmapFactory.decodeFile(coverFile.absolutePath) // TODO You need to use Glide here(probably)
                     bookCover.setImageBitmap(bitmap)
                 } else {
                     bookCover.setImageResource(R.drawable.book)

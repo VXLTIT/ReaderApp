@@ -4,8 +4,12 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.domain.manager.FileSystemManager
+import com.example.readerapp.domain.model.ReaderSettings
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import nl.siegmann.epublib.epub.EpubReader
 import java.io.File
 import java.io.FileInputStream
@@ -66,11 +70,11 @@ class EpubReaderViewModel @Inject constructor(
                 <meta charset="utf-8">
                 <style>
                     body {
-                        font-family: serif;
-                        font-size: 18px;
-                        line-height: 1.6;
+                        margin: 0;
                         padding: 16px;
-                        text-align: justify;
+                        font-size: 16px;
+                        line-height: 1.5;
+                        transition: all 0.2s ease;
                     }
                 </style>
             </head>
@@ -90,4 +94,24 @@ class EpubReaderViewModel @Inject constructor(
             .filePath
         return fileSystem.getBookFile(filePath)
     }
+
+    private val _settings = MutableStateFlow(ReaderSettings())
+    val settings: StateFlow<ReaderSettings> = _settings
+
+    fun updateFontSize(size: Float) {
+        _settings.update { it.copy(fontSize = size) }
+    }
+
+    fun updateFont(font: String) {
+        _settings.update { it.copy(fontFamily = font) }
+    }
+
+    fun updatePaged(paged: Boolean) {
+        _settings.update { it.copy(isPaged = paged) }
+    }
+
+    fun updatePadding(padding: Int) {
+        _settings.update { it.copy(horizontalPadding = padding) }
+    }
+
 }

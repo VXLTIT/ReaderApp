@@ -1,0 +1,83 @@
+package com.example.readerapp.ui.reader
+
+import android.os.Bundle
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.RadioGroup
+import android.widget.Switch
+import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.lifecycleScope
+import com.example.readerapp.R
+import com.example.readerapp.databinding.FragmentReaderSettingsBottomSheetBinding
+import com.example.readerapp.databinding.FragmentSettingsBinding
+import com.example.readerapp.ui.reader.epubReader.EpubReaderViewModel
+import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.google.android.material.slider.Slider
+import java.util.zip.Inflater
+
+class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
+
+    companion object {
+        fun newInstance() = ReaderSettingsBottomSheetFragment()
+    }
+
+    private val viewModel: EpubReaderViewModel by activityViewModels()
+    private var _binding: FragmentReaderSettingsBottomSheetBinding? = null
+    private val binding get() = _binding!!
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+    }
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        setupUI()
+        observeSettings()
+    }
+
+    fun setupUI() {
+        binding.sliderFontSize.addOnChangeListener { _, value, _ ->
+            viewModel.updateFontSize(value)
+        }
+
+        binding.switchPaged.setOnCheckedChangeListener{ _, isChecked ->
+            viewModel.updatePaged(isChecked)
+        }
+
+        binding.sliderPadding.addOnChangeListener { _, value, _ ->
+            viewModel.updatePadding(value.toInt())
+        }
+
+        binding.fontGroup.setOnCheckedChangeListener { _, checkedId ->
+            val font = when (checkedId) {
+                R.id.fontSerif -> "serif"
+                R.id.fontSans -> "sans"
+                R.id.fontMono -> "monospace"
+                else -> "serif"
+            }
+            viewModel.updateFont(font)
+        }
+
+    }
+
+    private fun observeSettings() {
+        lifecycleScope.launchWhenStarted {
+            viewModel.settings.collect { settings ->
+                binding.sliderFontSize.value = settings.fontSize
+                binding.switchPaged.isChecked = settings.isPaged
+                binding.sliderPadding.value = settings.horizontalPadding.toFloat()
+            }
+        }
+    }
+
+    override fun onCreateView(
+        inflater: LayoutInflater, container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        _binding = FragmentReaderSettingsBottomSheetBinding.inflate(inflater, container, false)
+        return binding.root
+    }
+}

@@ -28,9 +28,10 @@ import com.example.readerapp.data.model.Collection
         BookCollection::class,
         Series::class,
         Genre::class,
-        BookGenre::class
+        BookGenre::class,
+        OpdsCatalog::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -51,6 +52,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun readingProgressDao(): ReadingProgressDao
     abstract fun chapterDao(): ChapterDao
     abstract fun highlightColorDao(): HighlightColorDao
+    abstract fun opdsCatalogDao(): OpdsCatalogDao
 
     companion object {
         @Volatile

@@ -1,6 +1,8 @@
 package com.example.readerapp.data.repository
 
 import android.util.Log
+import com.example.readerapp.data.database.OpdsCatalogDao
+import com.example.readerapp.data.model.OpdsCatalog
 import com.example.readerapp.domain.parser.OpdsParser
 import com.example.readerapp.domain.model.OpdsFeed
 import dagger.hilt.android.scopes.ActivityRetainedScoped
@@ -12,7 +14,9 @@ import java.io.IOException
 import javax.inject.Inject
 
 @ActivityRetainedScoped
-class OpdsRepository @Inject constructor() {
+class OpdsRepository @Inject constructor(
+    private val opdsCatalogDao: OpdsCatalogDao
+) {
     private val client = OkHttpClient()
 
     suspend fun loadFeed(url: String): Result<OpdsFeed> = withContext(Dispatchers.IO) {
@@ -40,4 +44,10 @@ class OpdsRepository @Inject constructor() {
 
         return xml
     }
+
+    fun observeOpdsCatalogs() = opdsCatalogDao.getAll()
+    suspend fun getOpdsCatalogById(opdsId: Long) = opdsCatalogDao.getById(opdsId)
+    suspend fun updateOpdsCatalog(opds: OpdsCatalog) = opdsCatalogDao.update(opds)
+    suspend fun deleteOpdsCatalog(opds: OpdsCatalog) = opdsCatalogDao.delete(opds)
+    suspend fun insertOpdsCatalog(opds: OpdsCatalog) = opdsCatalogDao.insert(opds)
 }

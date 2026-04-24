@@ -33,12 +33,19 @@ class OpdsFragment : Fragment() {
 
     private val viewModel: OpdsViewModel by viewModels()
 
+    // url for tests: "https://m.gutenberg.org"
+    private var baseUrl: String? = null
+    private lateinit var adapter: OpdsAdapter
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
+        baseUrl = arguments?.getString("opds_url")
+        if (baseUrl == null) {
+            baseUrl = ""
+        }
     }
 
-    private lateinit var adapter: OpdsAdapter
 
     override fun onCreateView(
         inflater: LayoutInflater,
@@ -55,8 +62,6 @@ class OpdsFragment : Fragment() {
         val errorText = view.findViewById<TextView>(R.id.errorText)
         val recyclerView = view.findViewById<RecyclerView>(R.id.recyclerView)
 
-        val baseUrl = "https://m.gutenberg.org"
-
         adapter = OpdsAdapter { entry ->
             Log.d("log from fragment", "Клик по: ${entry.title}")
             Log.d("log from fragment", "  → navigationLink: ${entry.navigationLink}")
@@ -66,7 +71,7 @@ class OpdsFragment : Fragment() {
                     viewModel.loadCatalog(baseUrl + entry.navigationLink)
                 }
                 entry.downloadLink != null -> {
-                    viewModel.downloadAndImportBook(entry, baseUrl)
+                    viewModel.downloadAndImportBook(entry, baseUrl!!)
                     Toast.makeText(context, "Скачивание: ${entry.title}", Toast.LENGTH_SHORT).show()
 
                     parentFragmentManager.beginTransaction()

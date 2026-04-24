@@ -7,6 +7,7 @@ import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
+import com.example.readerapp.data.database.OpdsCatalogDao
 import com.example.readerapp.data.database.ReadingProgressDao
 import com.example.readerapp.data.database.ReadingSessionDao
 import com.example.readerapp.data.repository.BookRepository
@@ -67,4 +68,8 @@ class DatabaseModule {
     @Provides
     @Singleton
     fun provideReadingSessionDao(db: AppDatabase): ReadingSessionDao = db.readingSessionDao()
+
+    @Provides
+    @Singleton
+    fun provideOpdsCatalogDao(db:AppDatabase): OpdsCatalogDao = db.opdsCatalogDao()
 }

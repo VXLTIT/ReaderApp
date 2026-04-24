@@ -30,17 +30,6 @@ import javax.inject.Inject
 class LibraryViewModel @Inject constructor(
     private val bookRepository: BookRepository,
 ) : ViewModel() {
-//    val books: Flow<List<UiBookItem>> =
-//        bookRepository.observeAllBooksWithAuthors()
-//            .map { list ->
-//                list.map { item ->
-//                    UiBookItem(
-//                        book = item.book,
-//                        authors = item.authors.joinToString { it.fullName }
-//                    )
-//                }
-//            }
-//            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
     private val queryFlow = MutableStateFlow(BookQuery())
 
     val books: Flow<List<UiBookItem>> =
@@ -60,19 +49,6 @@ class LibraryViewModel @Inject constructor(
                 }
         }
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-
-//    suspend fun getSearchedBooks(bookName: String): Flow<List<UiBookItem>> {
-//        return bookRepository.searchBooksWithAuthors(bookName)
-//            .map { list ->
-//                list.map { item ->
-//                    UiBookItem(
-//                        book = item.book,
-//                        authors = item.authors.joinToString { it.fullName }
-//                    )
-//                }
-//            }
-//            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
-//    }
 
     fun importBook(uri: Uri) {
         viewModelScope.launch {

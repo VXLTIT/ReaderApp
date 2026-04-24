@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.isGone
 import com.example.readerapp.R
+import com.example.readerapp.ui.opds.OpdsCatalogFragment
 import com.example.readerapp.ui.opds.OpdsFragment
 import com.example.readerapp.ui.readingStats.ReadingTimeFragment
 import com.example.readerapp.ui.settings.SettingsFragment
@@ -62,7 +63,7 @@ class OtherFragment : Fragment() {
         opdsBtn.setOnClickListener {
             parentFragmentManager
                 .beginTransaction()
-                .replace(R.id.fragment_container, OpdsFragment())
+                .replace(R.id.fragment_container, OpdsCatalogFragment())
                 .addToBackStack(null)
                 .commit()
         }

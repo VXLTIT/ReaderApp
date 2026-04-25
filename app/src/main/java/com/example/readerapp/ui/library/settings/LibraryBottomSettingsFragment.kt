@@ -7,6 +7,7 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.RadioButton
 import androidx.fragment.app.activityViewModels
 import com.example.readerapp.R
 import com.example.readerapp.domain.model.BookSort
@@ -36,6 +37,8 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
 
     fun setupRadioButtons(view: View) {
 
+        // TODO replace radioButton events with radioGroup Event
+
         view.findViewById<View>(R.id.list_mode).setOnClickListener {
             viewModel.setViewMode(LibraryViewMode.LIST)
         }
@@ -46,15 +49,20 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
 
         view.findViewById<View>(R.id.sortByNameDESC).setOnClickListener {
             viewModel.updateSort(BookSort.TITLE_ASC)
-            Log.d("RADIOBUTTONCLICK", "hello DESC")
-
         }
 
         view.findViewById<View>(R.id.sortByNameASC).setOnClickListener {
             viewModel.updateSort(BookSort.TITLE_DESC)
-            Log.d("RADIOBUTTONCLICK", "hello ASC")
-
         }
+
+        view.findViewById<RadioButton>(R.id.sortNewest).setOnClickListener {
+            viewModel.updateSort(BookSort.DATE_DESC)
+        }
+
+        view.findViewById<RadioButton>(R.id.sortOldest).setOnClickListener {
+            viewModel.updateSort(BookSort.DATE_ASC)
+        }
+
     }
 
     override fun onCreateView(

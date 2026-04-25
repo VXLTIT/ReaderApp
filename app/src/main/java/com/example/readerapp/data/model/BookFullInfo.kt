@@ -1,19 +1,8 @@
-package com.example.readerapp.data.database
+package com.example.readerapp.data.model
 
 import androidx.room.Embedded
 import androidx.room.Junction
 import androidx.room.Relation
-import com.example.readerapp.data.model.Author
-import com.example.readerapp.data.model.Book
-import com.example.readerapp.data.model.BookAuthor
-import com.example.readerapp.data.model.BookCollection
-import com.example.readerapp.data.model.Collection
-import com.example.readerapp.data.model.BookFile
-import com.example.readerapp.data.model.BookGenre
-import com.example.readerapp.data.model.BookTag
-import com.example.readerapp.data.model.Chapter
-import com.example.readerapp.data.model.Genre
-import com.example.readerapp.data.model.Tag
 
 data class BookWithAuthors(
     @Embedded val book: Book,

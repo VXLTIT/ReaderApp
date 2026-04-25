@@ -8,6 +8,8 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.example.readerapp.data.model.Book
+import com.example.readerapp.data.model.BookFullInfo
+import com.example.readerapp.data.model.BookWithAuthors
 import com.example.readerapp.data.model.BookWithSize
 import kotlinx.coroutines.flow.Flow
 
@@ -32,6 +34,10 @@ interface BookDao {
     @Transaction
     @Query("SELECT * FROM Book WHERE bookId = :id")
     fun observeFullById(id: Long): Flow<BookFullInfo?>
+
+    @Transaction
+    @Query("SELECT * FROM Book")
+    fun observeAllFullBooks(): Flow<List<BookFullInfo>>
 
     @Transaction
     @Query("SELECT * FROM Book WHERE title LIKE '%' || :query || '%' ORDER BY title")

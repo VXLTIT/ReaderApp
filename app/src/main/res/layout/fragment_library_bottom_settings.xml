@@ -78,6 +78,12 @@
                 android:layout_width="wrap_content"/>
 
             <RadioButton
+                android:id="@+id/sortOldest"
+                android:text="Сначала старые"
+                android:layout_height="wrap_content"
+                android:layout_width="wrap_content"/>
+
+            <RadioButton
                 android:id="@+id/sortByNameASC"
                 android:text="По алфавиту"
                 android:layout_height="wrap_content"

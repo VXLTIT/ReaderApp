@@ -5,10 +5,11 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.readerapp.data.database.BookWithAuthors
+import com.example.readerapp.data.model.BookWithAuthors
 import com.example.readerapp.data.model.Book
+import com.example.readerapp.data.model.BookFullInfo
+import com.example.readerapp.data.model.FullBookWithSession
 import com.example.readerapp.data.repository.BookRepository
-import com.example.readerapp.domain.manager.FileSystemManager
 import com.example.readerapp.domain.model.BookFilter
 import com.example.readerapp.domain.model.BookQuery
 import com.example.readerapp.domain.model.BookSort
@@ -20,7 +21,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -34,7 +34,7 @@ class LibraryViewModel @Inject constructor(
 
     val books: Flow<List<UiBookItem>> =
         combine(
-            bookRepository.observeAllBooksWithAuthors(),
+            bookRepository.observeBooksFullInfoWithLastSession(),
             queryFlow
         ) { books, query ->
             books
@@ -43,8 +43,8 @@ class LibraryViewModel @Inject constructor(
                 .sortedWith(applySort(query.sort))
                 .map { item ->
                     UiBookItem(
-                        book = item.book,
-                        authors = item.authors.joinToString { it.fullName }
+                        book = item.info.book,
+                        authors = item.info.authors.joinToString { it.fullName }
                     )
                 }
         }
@@ -89,25 +89,27 @@ class LibraryViewModel @Inject constructor(
         queryFlow.update { it.copy(sort = sort) }
     }
 
-    private fun applySearch(book: BookWithAuthors, search: String): Boolean {
+    private fun applySearch(item: FullBookWithSession, search: String): Boolean {
         if (search.isBlank()) return true
 
-        return book.book.title.contains(search, ignoreCase = true)
+        return item.info.book.title.contains(search, ignoreCase = true)
                 //book.authors.fullName.contains(search, ignoreCase = true) // TODO implement this check
     }
 
-    private fun applyFilter(book: BookWithAuthors, filter: BookFilter): Boolean {
+    private fun applyFilter(book: FullBookWithSession, filter: BookFilter): Boolean {
         return when (filter) {
             BookFilter.ALL -> true
             BookFilter.FAVORITES -> true // TODO REDO FILTER
         }
     }
 
-    private fun applySort(sort: BookSort): Comparator<BookWithAuthors> {
+    private fun applySort(sort: BookSort): Comparator<FullBookWithSession> {
         return when (sort) {
-            BookSort.TITLE_ASC -> compareBy { it.book.title }
-            BookSort.TITLE_DESC -> compareByDescending { it.book.title }
-            else -> compareBy { it.book.title } // TODO REDO SORT By another variant
+            BookSort.TITLE_ASC -> compareBy { it.info.book.title }
+            BookSort.TITLE_DESC -> compareByDescending { it.info.book.title }
+            BookSort.DATE_ASC -> compareBy {it.info.files.last().addedAt}
+            BookSort.DATE_DESC -> compareByDescending { it.info.files.last().addedAt}
+            else -> compareBy { it.info.book.title } // TODO REDO SORT By another variant
         }
     }
 }

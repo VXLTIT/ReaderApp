@@ -6,15 +6,23 @@ import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
-import com.example.readerapp.data.database.BookWithAuthors
+import com.example.readerapp.data.database.ReadingSessionDao
+import com.example.readerapp.data.model.BookWithAuthors
 
 import com.example.readerapp.data.model.Author
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookAuthor
 import com.example.readerapp.data.model.BookFile
+import com.example.readerapp.data.model.BookFullInfo
 import com.example.readerapp.data.model.BookWithSize
+import com.example.readerapp.data.model.FullBookWithSession
+import com.example.readerapp.data.model.ReadingSession
 import com.example.readerapp.domain.manager.BookManager
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -25,6 +33,7 @@ class BookRepository @Inject constructor(
     private val bookManager: BookManager,
     private val authorDao: AuthorDao,
     private val bookAuthorDao: BookAuthorDao,
+    private val readingSessionDao: ReadingSessionDao,
 ) {
     // book
 
@@ -154,6 +163,23 @@ class BookRepository @Inject constructor(
     fun searchBooksWithAuthors(query: String): Flow<List<BookWithAuthors>> =
         bookDao.searchBooksWithAuthors(query)
 
+    fun observeBooksFullInfoWithLastSession(): Flow<List<FullBookWithSession>> {
+        return bookDao.observeAllFullBooks()
+            .flatMapLatest { books ->
+                if (books.isEmpty()) {
+                    return@flatMapLatest flowOf(emptyList())
+                }
+                val flows = books.map { book ->
+                    readingSessionDao.getLastSession(book.book.bookId)
+                        .map { session ->
+                            FullBookWithSession(book, session)
+                        }
+                }
+
+                combine(flows) { it.toList() }
+
+            }
+    }
     // bookmarks
 
 //    fun observeBookmarks(bookId: Long) =

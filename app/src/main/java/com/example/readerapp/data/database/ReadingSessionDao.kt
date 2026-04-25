@@ -43,4 +43,12 @@ interface ReadingSessionDao {
     ORDER BY totalTimeMilliseconds DESC
 """)
     fun getReadingTimeByBooks(): Flow<List<ReadingTimeEntry>>
+
+    @Query("""
+        SELECT * FROM ReadingSession
+        WHERE bookId = :bookId
+        ORDER BY endTime DESC
+        LIMIT 1
+    """)
+    fun getLastSession(bookId: Long): Flow<ReadingSession?>
 }

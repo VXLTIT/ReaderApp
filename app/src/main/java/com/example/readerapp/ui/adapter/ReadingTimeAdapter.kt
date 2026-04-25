@@ -9,6 +9,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.readerapp.R
 import com.example.readerapp.data.model.ReadingTimeEntry
 import java.io.File
@@ -26,13 +27,12 @@ class ReadingTimeAdapter : ListAdapter<ReadingTimeEntry, ReadingTimeAdapter.View
 
             bookCover.setImageResource(R.drawable.book)
 
-            entry.coverPath?.let { coverPath ->
-                val coverFile = File(itemView.context.filesDir, "images/$coverPath")
-                if (coverFile.exists()) {
-                    val bitmap = BitmapFactory.decodeFile(coverFile.absolutePath)
-                    bookCover.setImageBitmap(bitmap)
-                }
-            }
+            Glide.with(itemView)
+                .load("${itemView.context.filesDir}/images/${entry.coverPath}") // TODO you need to form path in the viewModel
+                .placeholder(R.drawable.book)
+                .error(R.drawable.book)
+                .centerCrop()
+                .into(bookCover)
         }
 
         private fun formatTime(milliseconds: Long): String {

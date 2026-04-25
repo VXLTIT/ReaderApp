@@ -53,4 +53,18 @@ interface BookDao {
     """)
     fun observeAllBooksWithSize(): Flow<List<BookWithSize>>
 
+
+    @Query("""
+        SELECT b.*
+        FROM Book b
+        INNER JOIN (
+            SELECT bookId, MAX(endTime) as lastRead
+            FROM ReadingSession
+            WHERE bookId IS NOT NULL
+            GROUP BY bookId
+        ) rs ON b.bookId = rs.bookId
+        ORDER BY rs.lastRead DESC
+        LIMIT :limit
+    """)
+    fun getRecentBooks(limit: Int = 10): Flow<List<Book>>
 }

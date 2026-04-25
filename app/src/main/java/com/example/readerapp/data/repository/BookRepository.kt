@@ -143,6 +143,10 @@ class BookRepository @Inject constructor(
     suspend fun unlinkAuthor(bookId: Long) =
         bookAuthorDao.deleteForBook(bookId)
 
+    fun getRecentBooks(): Flow<List<Book>> {
+        return bookDao.getRecentBooks()
+    }
+
 
     fun observeAllBooksWithAuthors(): Flow<List<BookWithAuthors>> =
         bookDao.observeAllBooksWithAuthors()

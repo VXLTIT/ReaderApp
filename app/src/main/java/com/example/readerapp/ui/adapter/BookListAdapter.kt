@@ -8,6 +8,7 @@ import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
+import com.bumptech.glide.Glide
 import com.example.readerapp.R
 import com.example.readerapp.R.menu.book_item_menu
 import com.example.readerapp.data.model.Book
@@ -84,17 +85,12 @@ class BookListAdapter(
                 descriptionTextView.text = book.description
             }
 
-            if (!book.coverPath.isNullOrEmpty()) {
-                val coverFile = File(itemView.context.filesDir, "images/${book.coverPath}") // TODO REDO IT!!!  P.S. You need to use fileSystemManager in viewModel to get full path to image
-                if (coverFile.exists()) {
-                    val bitmap = BitmapFactory.decodeFile(coverFile.absolutePath) // TODO You need to use Glide here(probably)
-                    bookCover.setImageBitmap(bitmap)
-                } else {
-                    bookCover.setImageResource(R.drawable.book)
-                }
-            } else {
-                bookCover.setImageResource(R.drawable.book)
-            }
+            Glide.with(itemView)
+                .load("${itemView.context.filesDir}/images/${book.coverPath}") // TODO you need to form path in the viewModel
+                .placeholder(R.drawable.book)
+                .error(R.drawable.opened_book_2)
+                .centerCrop()
+                .into(bookCover)
             itemView.setOnClickListener { onBookClick(book) }
 
         }

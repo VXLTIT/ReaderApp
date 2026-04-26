@@ -4,6 +4,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
@@ -13,7 +14,8 @@ import com.example.readerapp.data.model.OpdsCatalog
 
 class OpdsCatalogAdapter(
     private val onClick: (OpdsCatalog) -> Unit,
-    private val onDelete: (OpdsCatalog) -> Unit
+    private val onDelete: (OpdsCatalog) -> Unit,
+    private val onEdit: (OpdsCatalog) -> Unit
 ) : ListAdapter<OpdsCatalog, OpdsCatalogAdapter.OpdsCatalogViewHolder>(DiffCallback()) {
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): OpdsCatalogViewHolder {
         val view = LayoutInflater.from(parent.context)
@@ -29,7 +31,8 @@ class OpdsCatalogAdapter(
 
         private val title: TextView = itemView.findViewById(R.id.title)
         private val url: TextView = itemView.findViewById(R.id.url)
-        private val deleteBtn: ImageButton = itemView.findViewById(R.id.deleteBtn)
+        private val deleteBtn: ImageView = itemView.findViewById(R.id.deleteBtn)
+        private val editBtn: ImageView = itemView.findViewById(R.id.editBtn)
 
         fun bind(item: OpdsCatalog) {
             title.text = item.title
@@ -42,6 +45,11 @@ class OpdsCatalogAdapter(
             deleteBtn.setOnClickListener {
                 onDelete(item)
             }
+
+            editBtn.setOnClickListener {
+                onEdit(item)
+            }
+
         }
     }
 

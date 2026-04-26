@@ -29,4 +29,10 @@ class OpdsCatalogViewModel @Inject constructor(
             opdsRepository.deleteOpdsCatalog(opds)
         }
     }
+
+    fun updateCatalog(catalog: OpdsCatalog) {
+        viewModelScope.launch {
+            opdsRepository.updateOpdsCatalog(catalog)
+        }
+    }
 }

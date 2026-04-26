@@ -44,6 +44,7 @@ class OpdsFragment : Fragment() {
         if (baseUrl == null) {
             baseUrl = ""
         }
+        Log.d("base url: ", baseUrl!!)
     }
 
 

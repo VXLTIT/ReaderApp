@@ -3,17 +3,20 @@ package com.example.readerapp.ui.opds
 import android.app.AlertDialog
 import androidx.fragment.app.viewModels
 import android.os.Bundle
+import android.util.Log
 import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.example.readerapp.R
+import com.example.readerapp.data.model.OpdsCatalog
 import com.example.readerapp.ui.adapter.OpdsCatalogAdapter
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -43,6 +46,7 @@ class OpdsCatalogFragment : Fragment() {
                         putString("opds_url", catalog.url)
                     }
                 }
+                Log.d("Catalog url:", catalog.url)
                 parentFragmentManager.beginTransaction()
                     .replace(R.id.fragment_container, fragment)
                     .addToBackStack(null)
@@ -50,6 +54,9 @@ class OpdsCatalogFragment : Fragment() {
             },
             onDelete = { catalog ->
                 viewModel.deleteCatalog(catalog)
+            },
+            onEdit = { catalog ->
+                showCatalogDialog(catalog)
             }
         )
         val emptyView = view.findViewById<LinearLayout>(R.id.emptyView)
@@ -71,22 +78,39 @@ class OpdsCatalogFragment : Fragment() {
 
         val btnAdd = view.findViewById<Button>(R.id.btnAdd)
         btnAdd.setOnClickListener {
-            showAddDialog()
+            showCatalogDialog(null)
         }
 
     }
 
-    private fun showAddDialog() {
+    private fun showCatalogDialog(catalog: OpdsCatalog? = null) {
         val dialogView = layoutInflater.inflate(R.layout.dialog_add_opds, null)
 
+        val etTitle = dialogView.findViewById<EditText>(R.id.etTitle)
+        val etUrl = dialogView.findViewById<EditText>(R.id.etUrl)
+
+        if (catalog != null) {
+            etTitle.setText(catalog.title)
+            etUrl.setText(catalog.url)
+        }
+
         AlertDialog.Builder(requireContext())
-            .setTitle("Добавить каталог")
+            .setTitle(if (catalog == null) "Добавление каталога" else "Редактирование каталога")
             .setView(dialogView)
             .setPositiveButton("Добавить") { _, _ ->
-                val title = dialogView.findViewById<EditText>(R.id.etTitle).text.toString()
-                val url = dialogView.findViewById<EditText>(R.id.etUrl).text.toString()
+                val title = etTitle.text.toString()
+                val url = etUrl.text.toString()
 
-                viewModel.addCatalog(title, url)
+                if (catalog == null) {
+                    viewModel.addCatalog(title, url)
+                } else {
+                    viewModel.updateCatalog(
+                        catalog.copy(
+                            title = title,
+                            url = url
+                        )
+                    )
+                }
             }
             .setNegativeButton("Отмена", null)
             .show()

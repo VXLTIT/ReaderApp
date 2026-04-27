@@ -64,6 +64,26 @@
                 android:maxLines="1"/>
         </com.google.android.material.textfield.TextInputLayout>
 
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginTop="10dp">
+            <com.google.android.material.tabs.TabLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:id="@+id/tabLayout"
+                app:tabMode="scrollable"/>
+            <ImageView
+                android:layout_width="30dp"
+                android:layout_height="match_parent"
+                android:id="@+id/addCollectionBtn"
+                android:src="@drawable/edit_icon"
+                android:layout_gravity="end"
+                />
+
+        </LinearLayout>
+
     </LinearLayout>
 
     <!-- Список -->

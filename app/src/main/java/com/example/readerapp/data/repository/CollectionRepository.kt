@@ -4,8 +4,13 @@ import com.example.readerapp.data.database.BookCollectionDao
 import com.example.readerapp.data.database.CollectionDao
 import com.example.readerapp.data.model.BookCollection
 import com.example.readerapp.data.model.Collection
+import kotlinx.coroutines.flow.count
+import kotlinx.coroutines.flow.first
+import javax.inject.Inject
+import javax.inject.Singleton
 
-class CollectionRepository(
+@Singleton
+class CollectionRepository @Inject constructor(
     private val collectionDao: CollectionDao,
     private val bookCollectionDao: BookCollectionDao
 ) {
@@ -23,4 +28,14 @@ class CollectionRepository(
 
     suspend fun removeBookFromCollection(bookId: Long) =
         bookCollectionDao.deleteForBook(bookId)
+
+    suspend fun setBookCollection(bookId: Long, collectionId: Long) {
+        val list = observeCollectionsOfBook(bookId).first()
+
+        if (list.isNotEmpty()) {
+            removeBookFromCollection(bookId)
+        }
+
+        addBookToCollection(bookId, collectionId, null)
+    }
 }

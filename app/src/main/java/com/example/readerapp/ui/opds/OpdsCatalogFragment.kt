@@ -10,7 +10,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
-import android.widget.ImageView
 import android.widget.LinearLayout
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -19,7 +18,6 @@ import com.example.readerapp.R
 import com.example.readerapp.data.model.OpdsCatalog
 import com.example.readerapp.ui.adapter.OpdsCatalogAdapter
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
 class OpdsCatalogFragment : Fragment() {
@@ -84,10 +82,10 @@ class OpdsCatalogFragment : Fragment() {
     }
 
     private fun showCatalogDialog(catalog: OpdsCatalog? = null) {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_add_opds, null)
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_update_two_parameters, null)
 
-        val etTitle = dialogView.findViewById<EditText>(R.id.etTitle)
-        val etUrl = dialogView.findViewById<EditText>(R.id.etUrl)
+        val etTitle = dialogView.findViewById<EditText>(R.id.etFirstArg)
+        val etUrl = dialogView.findViewById<EditText>(R.id.etSecondArg)
 
         if (catalog != null) {
             etTitle.setText(catalog.title)

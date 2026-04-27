@@ -4,6 +4,7 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Update
 import com.example.readerapp.data.model.BookCollection
 
 @Dao
@@ -13,4 +14,5 @@ interface BookCollectionDao {
 
     @Query("DELETE FROM BookCollection WHERE bookId = :bookId")
     suspend fun deleteForBook(bookId: Long)
+
 }

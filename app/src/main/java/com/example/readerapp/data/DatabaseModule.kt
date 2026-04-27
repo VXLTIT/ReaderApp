@@ -5,8 +5,10 @@ import androidx.room.Room
 import com.example.readerapp.data.database.AppDatabase
 import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
+import com.example.readerapp.data.database.BookCollectionDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
+import com.example.readerapp.data.database.CollectionDao
 import com.example.readerapp.data.database.OpdsCatalogDao
 import com.example.readerapp.data.database.ReadingProgressDao
 import com.example.readerapp.data.database.ReadingSessionDao
@@ -72,4 +74,14 @@ class DatabaseModule {
     @Provides
     @Singleton
     fun provideOpdsCatalogDao(db:AppDatabase): OpdsCatalogDao = db.opdsCatalogDao()
+
+    @Provides
+    @Singleton
+    fun provideBookCollectionDao(db:AppDatabase): BookCollectionDao = db.bookCollectionDao()
+
+    @Provides
+    @Singleton
+    fun provideCollectionDao(db:AppDatabase): CollectionDao = db.collectionDao()
+
+
 }

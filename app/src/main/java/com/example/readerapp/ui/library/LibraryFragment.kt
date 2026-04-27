@@ -2,23 +2,19 @@ package com.example.readerapp.ui.library
 
 import BookListAdapter
 import android.app.AlertDialog
-import android.content.Intent
 import android.os.Bundle
 import android.transition.ChangeBounds
 import android.transition.TransitionManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
-import androidx.constraintlayout.helper.widget.Grid
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -32,9 +28,10 @@ import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.ui.book.BookFragment
 import com.example.readerapp.ui.library.settings.LibraryBottomSettingsFragment
+import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.firstOrNull
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -95,6 +92,7 @@ class LibraryFragment : Fragment() {
         setupSearchField(view)
         setupBtnSettings(view)
         setupListViewMode()
+        setupCollectionsField(view)
     }
 
 
@@ -228,11 +226,84 @@ class LibraryFragment : Fragment() {
                 .start()
 
         }
+
+    }
+    private fun setupCollectionsField(view: View) {
+        val tabLayout = view.findViewById<TabLayout>(R.id.tabLayout)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.collections.collect { collections ->
+                setupTabs(collections, view, tabLayout)
+
+                val selectedId = viewModel.selectedCollectionId.firstOrNull()
+                val index = collections.indexOfFirst { it.collectionId == selectedId }
+                tabLayout.getTabAt(if (index == -1) 0 else index + 1)?.select()
+            }
+        }
+        setupAddCollectionBtn(view)
+    }
+
+    fun setupTabs(collections: List<com.example.readerapp.data.model.Collection>,
+                  view: View,
+                  tabLayout: TabLayout) {
+
+        tabLayout.clearOnTabSelectedListeners()
+        tabLayout.removeAllTabs()
+
+        tabLayout.addTab(tabLayout.newTab().setText("Все"))
+
+        collections.forEach { collection ->
+            tabLayout.addTab(
+                tabLayout.newTab().setText(collection.name)
+            )
+        }
+
+        tabLayout.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
+            override fun onTabSelected(tab: TabLayout.Tab) {
+                if (tab.position == 0) {
+                    viewModel.selectCollection(null)
+                } else {
+                    val collection = collections[tab.position - 1]
+                    viewModel.selectCollection((collection.collectionId))
+                }
+            }
+
+            override fun onTabReselected(p0: TabLayout.Tab?) {}
+            override fun onTabUnselected(p0: TabLayout.Tab?) {}
+        })
+    }
+
+    private fun setupAddCollectionBtn(view: View) {
+        val addCollectionBtn = view.findViewById<ImageView>(R.id.addCollectionBtn)
+        addCollectionBtn.setOnClickListener {
+            showCollectionDialog()
+        }
+    }
+
+    // TODO implement update collection code if you need
+    private fun showCollectionDialog() {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_update_two_parameters, null)
+
+        val etTitle = dialogView.findViewById<EditText>(R.id.etFirstArg)
+        val etDescription = dialogView.findViewById<EditText>(R.id.etSecondArg)
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Добавление коллекции:")
+            .setView(dialogView)
+            .setPositiveButton("Добавить") { _, _ ->
+                val title = etTitle.text.toString()
+                val description = etDescription.text.toString()
+                lifecycleScope.launch {
+                    viewModel.addCollection(title, description)
+                }
+            }
+            .setNegativeButton("Отмена", null)
+            .show()
+
     }
 
 // TODO you need this to move to some book in scroll
     suspend fun getBookElementIndexByBookId(id: Long): Int {
         return viewModel.getBookElementIndex(id)
     }
-
 }

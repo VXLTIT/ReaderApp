@@ -8,8 +8,10 @@ import androidx.lifecycle.viewModelScope
 import com.example.readerapp.data.model.BookWithAuthors
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFullInfo
+import com.example.readerapp.data.model.Collection
 import com.example.readerapp.data.model.FullBookWithSession
 import com.example.readerapp.data.repository.BookRepository
+import com.example.readerapp.data.repository.CollectionRepository
 import com.example.readerapp.domain.model.BookFilter
 import com.example.readerapp.domain.model.BookQuery
 import com.example.readerapp.domain.model.BookSort
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -29,6 +32,7 @@ import javax.inject.Inject
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
     private val bookRepository: BookRepository,
+    private val collectionRepository: CollectionRepository
 ) : ViewModel() {
     private val queryFlow = MutableStateFlow(BookQuery())
 
@@ -40,6 +44,7 @@ class LibraryViewModel @Inject constructor(
             books
                 .filter { book -> applySearch(book, query.search)}
                 .filter { book -> applyFilter(book, query.filter)}
+                .filter { book -> applyCollection(book, query.collectionId) }
                 .sortedWith(applySort(query.sort))
                 .map { item ->
                     UiBookItem(
@@ -50,6 +55,11 @@ class LibraryViewModel @Inject constructor(
         }
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
+    val collections: Flow<List<Collection>> =
+        collectionRepository.observeCollections()
+            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    val selectedCollectionId = queryFlow.map { it.collectionId }
     fun importBook(uri: Uri) {
         viewModelScope.launch {
             bookRepository.importBook(uri)
@@ -89,6 +99,10 @@ class LibraryViewModel @Inject constructor(
         queryFlow.update { it.copy(sort = sort) }
     }
 
+    fun selectCollection(collectionId: Long?) {
+        queryFlow.update { it.copy(collectionId = collectionId) }
+    }
+
     private fun applySearch(item: FullBookWithSession, search: String): Boolean {
         if (search.isBlank()) return true
 
@@ -103,6 +117,15 @@ class LibraryViewModel @Inject constructor(
         }
     }
 
+    private fun applyCollection(
+        book: FullBookWithSession,
+        collectionId: Long?
+    ): Boolean {
+        if (collectionId == null) return true
+
+        return book.info.collections.any { it.collectionId == collectionId }
+    }
+
     private fun applySort(sort: BookSort): Comparator<FullBookWithSession> {
         return when (sort) {
             BookSort.TITLE_ASC -> compareBy { it.info.book.title }
@@ -111,5 +134,12 @@ class LibraryViewModel @Inject constructor(
             BookSort.DATE_DESC -> compareByDescending { it.info.files.last().addedAt}
             else -> compareBy { it.info.book.title } // TODO REDO SORT By another variant
         }
+    }
+
+    suspend fun addCollection(title: String, description: String?) {
+        collectionRepository.addCollection(com.example.readerapp.data.model.Collection(
+            name = title,
+            description = description
+        ))
     }
 }

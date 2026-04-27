@@ -56,6 +56,22 @@
                 android:gravity="center"
                 android:textColor="@android:color/darker_gray"/>
 
+            <com.google.android.material.textfield.TextInputLayout
+                android:id="@+id/collectionDropdownLayout"
+                style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.ExposedDropdownMenu"
+                android:layout_width="180dp"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="12dp"
+                android:hint="Collection">
+
+                <AutoCompleteTextView
+                    android:id="@+id/dropdownCollections"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:inputType="none"/>
+
+            </com.google.android.material.textfield.TextInputLayout>
             <TextView
                 android:id="@+id/textDescription"
                 android:layout_width="match_parent"

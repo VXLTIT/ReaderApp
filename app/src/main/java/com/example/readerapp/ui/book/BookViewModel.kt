@@ -1,16 +1,26 @@
 package com.example.readerapp.ui.book
 
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.readerapp.data.model.Book
+import com.example.readerapp.data.model.Collection
 import com.example.readerapp.data.repository.BookRepository
+import com.example.readerapp.data.repository.CollectionRepository
 import com.example.readerapp.domain.manager.FileSystemManager
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.any
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 @HiltViewModel
 class BookViewModel @Inject constructor(
     private val bookRepository: BookRepository,
-    private val fileSystemManager: FileSystemManager
+    private val fileSystemManager: FileSystemManager,
+    private val collectionRepository: CollectionRepository,
 ) : ViewModel() {
     private var bookId: Long = 0L
 
@@ -20,12 +30,29 @@ class BookViewModel @Inject constructor(
         return book!!
     }
 
+    val collections: Flow<List<Collection>> =
+        collectionRepository.observeCollections()
+            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+
+    fun updateBookCollection(bookId: Long, collectionId: Long) {
+        viewModelScope.launch {
+            collectionRepository.setBookCollection(bookId, collectionId)
+        }
+    }
+
+    suspend fun getCollectionIdByBookId(bookId: Long): Long {
+        val collectionPair = collectionRepository.observeCollectionsOfBook(bookId).first().firstOrNull()
+        return collectionPair?.collectionId ?: -1
+    }
+
+    fun removeBookFromCollection(bookId: Long) {
+        viewModelScope.launch {
+            collectionRepository.removeBookFromCollection(bookId)
+        }
+    }
+
     fun getCoverFullPath(coverPath: String): String {
         val coverFullPath = fileSystemManager.getFullImagePath(coverPath)
         return coverFullPath
     }
-
-
-
-
 }

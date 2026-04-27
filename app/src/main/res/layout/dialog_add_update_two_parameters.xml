@@ -6,14 +6,14 @@
     android:padding="16dp">
 
     <EditText
-        android:id="@+id/etTitle"
-        android:hint="Название"
+        android:id="@+id/etFirstArg"
+        android:hint="firstArg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
 
     <EditText
-        android:id="@+id/etUrl"
-        android:hint="URL"
+        android:id="@+id/etSecondArg"
+        android:hint="secondArg"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"/>
 </LinearLayout>

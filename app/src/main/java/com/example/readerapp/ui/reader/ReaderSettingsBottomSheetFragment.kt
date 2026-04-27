@@ -43,6 +43,8 @@ class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
             viewModel.updateFontSize(value)
         }
 
+        binding.switchPaged.isChecked = false
+
         binding.switchPaged.setOnCheckedChangeListener{ _, isChecked ->
             viewModel.updatePaged(isChecked)
         }

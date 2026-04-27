@@ -76,6 +76,16 @@ class EpubReaderViewModel @Inject constructor(
                         line-height: 1.5;
                         transition: all 0.2s ease;
                     }
+                    
+                    img {
+                        max-width: 100%;
+                        height: auto;
+                        break-inside: avoid;
+                    }
+
+                    p {
+                        text-align: justify;
+                    }
                 </style>
             </head>
             <body>

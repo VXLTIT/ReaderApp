@@ -23,6 +23,7 @@ import com.example.readerapp.ui.reader.ReaderSettingsBottomSheetFragment
 import com.example.readerapp.ui.reader.ReaderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import kotlin.math.abs
 
 private const val ARG_BOOK_ID = "bookId"
 
@@ -70,27 +71,23 @@ class EpubReaderFragment : Fragment() {
         webView.isVerticalScrollBarEnabled = false
         webView.isHorizontalScrollBarEnabled = false
 
-        var downX = 0f
-        webView.setOnTouchListener { _, event ->
-            when (event.action) {
-                MotionEvent.ACTION_DOWN -> {
-                    downX = event.x
-                }
 
-                MotionEvent.ACTION_UP -> {
-                    val diffX = event.x - downX
+        val gestureDetector = GestureDetector(requireContext(), SwipeGestureListener(webView))
+        webView.setOnTouchListener { v, event ->
+            val handled = gestureDetector.onTouchEvent(event)
 
-                    if (viewModel.settings.value.isPaged) {
-                        if (kotlin.math.abs(diffX) > 100) {
-                            if (diffX < 0) nextPage()
-                            else prevPage()
-                        }
-                        return@setOnTouchListener true
+            val isPaged = viewModel.settings.value.isPaged
+
+            if (isPaged) {
+                when (event.action) {
+                    MotionEvent.ACTION_DOWN -> {
+                        v.parent.requestDisallowInterceptTouchEvent(true)
                     }
+                    MotionEvent.ACTION_MOVE -> return@setOnTouchListener true
                 }
             }
 
-            false
+            handled
         }
 
         webView.evaluateJavascript("document.body.scrollWidth") {
@@ -119,6 +116,9 @@ class EpubReaderFragment : Fragment() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 isPageLoaded = true
+                lifecycleScope.launch {
+                    applySettings(viewModel.settings.value)
+                }
             }
         }
 
@@ -138,7 +138,6 @@ class EpubReaderFragment : Fragment() {
             (function() {
                 const body = document.body;
             
-                // базовые настройки
                 body.style.fontSize = '${settings.fontSize}px';
 //                body.style.paddingLeft = '${settings.horizontalPadding}px';
 //                body.style.paddingRight = '${settings.horizontalPadding}px';
@@ -147,26 +146,30 @@ class EpubReaderFragment : Fragment() {
            
             
                 if (${settings.isPaged}) {
-                    body.style.margin = '0';
-                    body.style.height = '100vh';
-                    body.style.overflowX = 'scroll';
-                    body.style.overflowY = 'hidden';
-                    
-                    body.style.display = 'block';
-                    body.style.width = '100vw';
-                    body.style.maxWidth = '100vw';
-                    
-            
-                    body.style.webkitColumnWidth = window.innerWidth + 'px';
-                    body.style.webkitColumnGap = '0px';
-                    
-                    body.style.columnWidth = window.innerWidth + 'px';
-                    body.style.columnGap = '0px';
-            
+                    document.documentElement.style.height = '100%';
                     document.documentElement.style.overflow = 'hidden';
+                
+                    document.documentElement.style.scrollBehavior = 'auto';
+                    body.style.scrollBehavior = 'auto';
+                
+                    body.style.margin = '0';
+                    body.style.padding = '0';
+                    body.style.height = '100vh';
+                    body.style.width = '100vw';
+                    
+                    body.style.columnWidth = '100vw';
+                    body.style.columnGap = '0px';
+                    body.style.webkitColumnWidth = '100vw';
+                    body.style.webkitColumnGap = '0px';
+                
+                    body.style.overflowY = 'hidden';
+                    body.style.overflowX = 'scroll';
+                    body.style.touchAction = 'none'
+                    
                 } else {
                     body.style.height = 'auto';
-                    body.style.overflow = 'auto';
+                    
+                    body.style.touchAction = 'auto';
             
                     body.style.columnWidth = 'auto';
                     body.style.columnGap = 'normal';
@@ -183,70 +186,68 @@ class EpubReaderFragment : Fragment() {
         ) {
             Log.d("PAGES", it)
         }
+        webView.evaluateJavascript("""
+            console.log("Window Width: " + window.innerWidth);
+            console.log("Body ScrollWidth: " + document.body.scrollWidth);
+            console.log("Doc ScrollWidth: " + document.documentElement.scrollWidth);
+            """,
+            null)
     }
 
-    private val gestureDetector by lazy {
-        GestureDetector(requireContext(), object : GestureDetector.SimpleOnGestureListener() {
-            override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
-                return true
-            }
-            override fun onFling(
-                e1: MotionEvent?,
-                e2: MotionEvent,
-                velocityX: Float,
-                velocityY: Float
-            ): Boolean {
-                if (e1 == null) return false
+    class SwipeGestureListener(private val webView: WebView) :
+        GestureDetector.SimpleOnGestureListener() {
+            private val SWIPE_THRESHOLD = 100
+            private val SWIPE_VELOCITY_THRESHOLD = 100
 
-                val diffX = e2.x - e1.x
+        override fun onFling(
+            e1: MotionEvent?,
+            e2: MotionEvent,
+            velocityX: Float,
+            velocityY: Float
+        ): Boolean {
+            if (e1 == null) return false
 
-                if (kotlin.math.abs(diffX) > 1) {
-                    if (diffX < 0) {
-                        nextPage()
-                    } else {
+            val diffX = e2.x - e1.x
+            val diffY = e2.y - e1.y
+
+            if (abs(diffX) > abs(diffY)) {
+                if (abs(diffX) > SWIPE_THRESHOLD &&
+                    abs(velocityX) > SWIPE_VELOCITY_THRESHOLD
+                ) {
+                    if (diffX > 0) {
                         prevPage()
+                    } else {
+                        nextPage()
                     }
                     return true
                 }
-                return false
             }
-        })
-    }
+            return false
+        }
+        private fun nextPage() {
+            Log.d("PAGE", "NEXT")
+            webView.evaluateJavascript("""
+        (function() {
+            const step = window.innerWidth;
+            document.body.scrollLeft += step;
+        })();
+    """.trimIndent()) {
+                webView.evaluateJavascript("document.body.scrollLeft") { scroll ->
+                    Log.d("SCROLL_POS", "New scroll: $scroll")
+                }
+            }
+        }
 
-    private fun nextPage() {
-        Log.d("PAGE", "NEXT")
-        webView.evaluateJavascript(
-            """
-            (function() {
-                const pageWidth = window.innerWidth;
-                const currentPage = Math.round(window.scrollX / pageWidth);
-                const nextPage = currentPage + 1;
-    
-                window.scrollTo({
-                    left: nextPage * pageWidth,
-                    behavior: 'auto'
-                });
+        private fun prevPage() {
+            Log.d("PAGE", "PREV")
+            webView.evaluateJavascript("""
+                (function() {
+                const step = window.innerWidth;
+                document.body.scrollLeft -= step;
             })();
-            """.trimIndent(),
-            null
-        )
-    }
-
-    private fun prevPage() {
-        webView.evaluateJavascript(
-            """
-            (function() {
-                const pageWidth = window.innerWidth;
-                const currentPage = Math.round(window.scrollX / pageWidth);
-                const prevPage = currentPage - 1;
-                window.scrollTo({
-                    left: prevPage * pageWidth,
-                    behavior: 'instant'
-                });
-            })();
-            """.trimIndent(),
-            null
-        )
+            """.trimIndent(), null)
+        }
     }
 
 }
+

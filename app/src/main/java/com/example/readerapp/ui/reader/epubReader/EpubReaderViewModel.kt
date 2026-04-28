@@ -75,6 +75,7 @@ class EpubReaderViewModel @Inject constructor(
                         font-size: 16px;
                         line-height: 1.5;
                         transition: all 0.2s ease;
+                        scroll-behavior: smooth;
                     }
                     
                     img {
@@ -86,6 +87,7 @@ class EpubReaderViewModel @Inject constructor(
                     p {
                         text-align: justify;
                     }
+                   
                 </style>
             </head>
             <body>

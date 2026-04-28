@@ -60,9 +60,13 @@ class EpubReaderViewModel @Inject constructor(
                     append(content)
 
                 }
+
             }
 
             Log.d("COUNT REFERENCES", "${spine.spineReferences.count()}")
+
+            val imageMap = getResourcesFromBook(book)
+            val htmlWithImages = insertImageToHtml(imageMap, rawHtml)
 
             return """
             <html>
@@ -71,7 +75,6 @@ class EpubReaderViewModel @Inject constructor(
                 <style>
                     body {
                         margin: 0;
-                        padding: 16px;
                         font-size: 16px;
                         line-height: 1.5;
                         transition: all 0.2s ease;
@@ -91,7 +94,7 @@ class EpubReaderViewModel @Inject constructor(
                 </style>
             </head>
             <body>
-                $rawHtml
+                $htmlWithImages
             </body>
             </html>
         """.trimIndent()
@@ -125,5 +128,48 @@ class EpubReaderViewModel @Inject constructor(
     fun updatePadding(padding: Int) {
         _settings.update { it.copy(horizontalPadding = padding) }
     }
+
+    fun getResourcesFromBook(book: nl.siegmann.epublib.domain.Book): Map<String?, String> {
+        val resources = book.resources.all
+
+        val imageMap = resources
+            .filter { it.mediaType.name.startsWith("image") }
+            .associate { res ->
+                val base64 = android.util.Base64.encodeToString(res.data, android.util.Base64.NO_WRAP)
+                val mime = res.mediaType.name
+                val fileName = res.href
+
+                fileName to "data:$mime;base64,$base64"
+            }
+
+        return imageMap
+    }
+
+    fun insertImageToHtml(imageMap: Map<String?, String>, html: String): String {
+        val imgRegex = Regex("""(?:<img[^>]+src=|<image[^>]+xlink:href=)["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+
+        return imgRegex.replace(html) { matchResult ->
+            val fullTag = matchResult.value
+            val srcPath = matchResult.groups[1]?.value ?: return@replace fullTag
+
+            val normalizedPath = srcPath.replace("../", "").replace("./", "")
+
+            val base64Data = imageMap[srcPath]
+                ?: imageMap[normalizedPath]
+                ?: imageMap.entries.find { it.key?.endsWith(normalizedPath) == true }?.value
+
+            if (base64Data != null) {
+                fullTag.replace(srcPath, base64Data)
+            } else {
+                Log.w(
+                    "EPUB_IMAGE",
+                    "Could not find image for path: $srcPath (normalized: $normalizedPath)"
+                )
+                fullTag
+            }
+        }
+
+    }
+
 
 }

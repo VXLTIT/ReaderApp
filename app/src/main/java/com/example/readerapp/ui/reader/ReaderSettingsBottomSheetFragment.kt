@@ -7,13 +7,16 @@ import android.view.ViewGroup
 import android.widget.RadioGroup
 import android.widget.Switch
 import androidx.fragment.app.activityViewModels
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
 import com.example.readerapp.R
 import com.example.readerapp.databinding.FragmentReaderSettingsBottomSheetBinding
 import com.example.readerapp.databinding.FragmentSettingsBinding
 import com.example.readerapp.ui.reader.epubReader.EpubReaderViewModel
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.slider.Slider
+import kotlinx.coroutines.launch
 import java.util.zip.Inflater
 
 class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
@@ -66,11 +69,13 @@ class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
     }
 
     private fun observeSettings() {
-        lifecycleScope.launchWhenStarted {
-            viewModel.settings.collect { settings ->
-                binding.sliderFontSize.value = settings.fontSize
-                binding.switchPaged.isChecked = settings.isPaged
-                binding.sliderPadding.value = settings.horizontalPadding.toFloat()
+        viewLifecycleOwner.lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.settings.collect { settings ->
+                    binding.sliderFontSize.value = settings.fontSize
+                    binding.switchPaged.isChecked = settings.isPaged
+                    binding.sliderPadding.value = settings.horizontalPadding.toFloat()
+                }
             }
         }
     }

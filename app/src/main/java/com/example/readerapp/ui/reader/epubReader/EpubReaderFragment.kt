@@ -116,9 +116,7 @@ class EpubReaderFragment : Fragment() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 isPageLoaded = true
-                lifecycleScope.launch {
-                    applySettings(viewModel.settings.value)
-                }
+                applySettings(viewModel.settings.value)
             }
         }
 
@@ -132,66 +130,60 @@ class EpubReaderFragment : Fragment() {
     }
 
     private fun applySettings(settings: ReaderSettings) {
-        if (!isPageLoaded) return
+        if (webView.progress < 100 && !isPageLoaded) return
 
         val js = """
-            (function() {
-                const body = document.body;
+        (function() {
+            const body = document.body;
+            const html = document.documentElement;
+        
+            body.style.fontSize = '${settings.fontSize}px';
+            body.style.lineHeight = '${settings.lineSpacing}';
+            body.style.fontFamily = '${settings.fontFamily}';
             
-                body.style.fontSize = '${settings.fontSize}px';
-//                body.style.paddingLeft = '${settings.horizontalPadding}px';
-//                body.style.paddingRight = '${settings.horizontalPadding}px';
-                body.style.lineHeight = '${settings.lineSpacing}';
-                body.style.fontFamily = '${settings.fontFamily}';
-           
+            body.style.margin = '0';
+            body.style.padding = '0';
+       
+            if (${settings.isPaged}) {
+                html.style.height = '100%';
+                html.style.width = '100%';
+                html.style.overflow = 'hidden';
             
-                if (${settings.isPaged}) {
-                    document.documentElement.style.height = '100%';
-                    document.documentElement.style.overflow = 'hidden';
-                
-                    document.documentElement.style.scrollBehavior = 'auto';
-                    body.style.scrollBehavior = 'auto';
-                
-                    body.style.margin = '0';
-                    body.style.padding = '0';
-                    body.style.height = '100vh';
-                    body.style.width = '100vw';
-                    
-                    body.style.columnWidth = '100vw';
-                    body.style.columnGap = '0px';
-                    body.style.webkitColumnWidth = '100vw';
-                    body.style.webkitColumnGap = '0px';
-                
-                    body.style.overflowY = 'hidden';
-                    body.style.overflowX = 'scroll';
-                    body.style.touchAction = 'none'
-                    
-                } else {
-                    body.style.height = 'auto';
-                    
-                    body.style.touchAction = 'auto';
+                body.style.height = '100vh';
+                body.style.width = '100vw';
+                body.style.columnWidth = '100vw';
+                body.style.columnGap = '0px';
+                body.style.webkitColumnWidth = '100vw';
+                body.style.webkitColumnGap = '0px';
             
-                    body.style.columnWidth = 'auto';
-                    body.style.columnGap = 'normal';
-                    
-                    body.style.scrollSnapType = 'none';
-                    document.documentElement.style.overflow = 'auto';
-                }
+                body.style.overflowY = 'hidden';
+                body.style.overflowX = 'scroll';
+                
+                body.style.display = 'block'; 
+            } else {
+                html.style.height = 'auto';
+                html.style.width = 'auto';
+                html.style.overflow = 'visible';
+                
+                body.style.height = 'auto';
+                body.style.width = 'auto';
+                body.style.columnWidth = 'auto';
+                body.style.webkitColumnWidth = 'auto';
+                body.style.overflowX = 'visible';
+                body.style.overflowY = 'visible';
+                
+                body.scrollLeft = 0;
+                html.scrollLeft = 0;
+            }
+            
+            void body.offsetHeight;
             })();
-            """.trimIndent()
-
-        webView.evaluateJavascript(js, null)
-        webView.evaluateJavascript(
-            "document.body.scrollWidth / window.innerWidth"
-        ) {
-            Log.d("PAGES", it)
+        """.trimIndent()
+        webView.evaluateJavascript(js) {
+            webView.postDelayed({
+                webView.evaluateJavascript("document.body.scrollWidth", null)
+            }, 100)
         }
-        webView.evaluateJavascript("""
-            console.log("Window Width: " + window.innerWidth);
-            console.log("Body ScrollWidth: " + document.body.scrollWidth);
-            console.log("Doc ScrollWidth: " + document.documentElement.scrollWidth);
-            """,
-            null)
     }
 
     class SwipeGestureListener(private val webView: WebView) :

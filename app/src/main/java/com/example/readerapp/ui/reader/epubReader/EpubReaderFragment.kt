@@ -136,14 +136,26 @@ class EpubReaderFragment : Fragment() {
         (function() {
             const body = document.body;
             const html = document.documentElement;
+            
+            let progress = 0;
+            const isCurrentlyPaged = html.style.overflow === 'hidden';
+            
+            if (isCurrentlyPaged) {
+                const totalWidth = body.scrollWidth - window.innerWidth;
+                progress = totalWidth > 0 ? body.scrollLeft / totalWidth : 0;
+            } else {
+                const totalHeight = (html.scrollHeight || body.scrollHeight) - window.innerHeight;
+                progress = totalHeight > 0 ? window.pageYOffset / totalHeight : 0;
+            }
         
             body.style.fontSize = '${settings.fontSize}px';
             body.style.lineHeight = '${settings.lineSpacing}';
             body.style.fontFamily = '${settings.fontFamily}';
+            body.style.textAlign = '${settings.alignment.name.lowercase()}';
             
             body.style.margin = '0';
-            body.style.padding = '0';
-       
+            body.style.boxSizing = 'border-box';
+    
             if (${settings.isPaged}) {
                 html.style.height = '100%';
                 html.style.width = '100%';
@@ -151,19 +163,28 @@ class EpubReaderFragment : Fragment() {
             
                 body.style.height = '100vh';
                 body.style.width = '100vw';
+                
+                body.style.paddingLeft = '${settings.horizontalPadding}px';
+                body.style.paddingRight = '${settings.horizontalPadding}px';
+                body.style.paddingTop = '20px'; 
+                body.style.paddingBottom = '20px';
+    
                 body.style.columnWidth = '100vw';
-                body.style.columnGap = '0px';
+                body.style.columnGap = '${settings.horizontalPadding * 2}px';
                 body.style.webkitColumnWidth = '100vw';
-                body.style.webkitColumnGap = '0px';
+                body.style.webkitColumnGap = '${settings.horizontalPadding * 2}px';
             
                 body.style.overflowY = 'hidden';
                 body.style.overflowX = 'scroll';
-                
                 body.style.display = 'block'; 
             } else {
                 html.style.height = 'auto';
                 html.style.width = 'auto';
                 html.style.overflow = 'visible';
+                
+                body.style.paddingLeft = '${settings.horizontalPadding}px';
+                body.style.paddingRight = '${settings.horizontalPadding}px';
+                body.style.paddingTop = '20px';
                 
                 body.style.height = 'auto';
                 body.style.width = 'auto';
@@ -177,6 +198,17 @@ class EpubReaderFragment : Fragment() {
             }
             
             void body.offsetHeight;
+            
+            
+
+            if (${settings.isPaged}) {
+                const newTotalWidth = body.scrollWidth - window.innerWidth;
+                const targetScroll = progress * newTotalWidth;
+                body.scrollLeft = Math.round(targetScroll / window.innerWidth) * window.innerWidth;
+            } else {
+                const newTotalHeight = (html.scrollHeight || body.scrollHeight) - window.innerHeight;
+                window.scrollTo(0, progress * newTotalHeight);
+            }
             })();
         """.trimIndent()
         webView.evaluateJavascript(js) {
@@ -219,11 +251,11 @@ class EpubReaderFragment : Fragment() {
         private fun nextPage() {
             Log.d("PAGE", "NEXT")
             webView.evaluateJavascript("""
-        (function() {
-            const step = window.innerWidth;
-            document.body.scrollLeft += step;
-        })();
-    """.trimIndent()) {
+                (function() {
+                    const step = window.innerWidth;
+                    document.body.scrollLeft += step;
+                })();
+                """.trimIndent()) {
                 webView.evaluateJavascript("document.body.scrollLeft") { scroll ->
                     Log.d("SCROLL_POS", "New scroll: $scroll")
                 }

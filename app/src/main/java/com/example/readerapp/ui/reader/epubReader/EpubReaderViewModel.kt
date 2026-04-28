@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.domain.manager.FileSystemManager
 import com.example.readerapp.domain.model.ReaderSettings
+import com.example.readerapp.domain.model.TextAlignment
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -67,16 +68,13 @@ class EpubReaderViewModel @Inject constructor(
 
             val imageMap = getResourcesFromBook(book)
             val htmlWithImages = insertImageToHtml(imageMap, rawHtml)
-
+            // TODO make that you can change scroll-behavior
             return """
             <html>
             <head>
                 <meta charset="utf-8">
                 <style>
                     body {
-                        margin: 0;
-                        font-size: 16px;
-                        line-height: 1.5;
                         transition: all 0.2s ease;
                         scroll-behavior: smooth;
                     }
@@ -127,6 +125,10 @@ class EpubReaderViewModel @Inject constructor(
 
     fun updatePadding(padding: Int) {
         _settings.update { it.copy(horizontalPadding = padding) }
+    }
+
+    fun updateAlignment(alignment: TextAlignment) {
+        _settings.update { it.copy(alignment = alignment) }
     }
 
     fun getResourcesFromBook(book: nl.siegmann.epublib.domain.Book): Map<String?, String> {

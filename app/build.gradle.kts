@@ -76,6 +76,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
     implementation("com.github.bumptech.glide:glide:4.16.0")
+    implementation("com.google.android.material:material:1.9.0")
     ksp("com.github.bumptech.glide:compiler:4.16.0")
     ksp("com.google.dagger:hilt-android-compiler:2.57.1")
     ksp(libs.androidx.room.compiler)

@@ -13,6 +13,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.readerapp.R
 import com.example.readerapp.databinding.FragmentReaderSettingsBottomSheetBinding
 import com.example.readerapp.databinding.FragmentSettingsBinding
+import com.example.readerapp.domain.model.TextAlignment
 import com.example.readerapp.ui.reader.epubReader.EpubReaderViewModel
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.google.android.material.slider.Slider
@@ -66,6 +67,19 @@ class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
             viewModel.updateFont(font)
         }
 
+        binding.toggleGroupAlignment.addOnButtonCheckedListener { _, checkedId, isChecked ->
+            if (isChecked) {
+                val alignment = when (checkedId) {
+                    R.id.btnAlignLeft -> TextAlignment.LEFT
+                    R.id.btnAlignCenter -> TextAlignment.CENTER
+                    R.id.btnAlignRight -> TextAlignment.RIGHT
+                    R.id.btnAlignJustify -> TextAlignment.JUSTIFY
+                    else -> TextAlignment.LEFT
+                }
+                viewModel.updateAlignment(alignment)
+            }
+        }
+
     }
 
     private fun observeSettings() {
@@ -75,6 +89,15 @@ class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
                     binding.sliderFontSize.value = settings.fontSize
                     binding.switchPaged.isChecked = settings.isPaged
                     binding.sliderPadding.value = settings.horizontalPadding.toFloat()
+                    val checkedId = when (settings.alignment) {
+                        TextAlignment.LEFT -> R.id.btnAlignLeft
+                        TextAlignment.CENTER -> R.id.btnAlignCenter
+                        TextAlignment.RIGHT -> R.id.btnAlignRight
+                        TextAlignment.JUSTIFY -> R.id.btnAlignJustify
+                    }
+                    binding.toggleGroupAlignment.check(checkedId)
+
+
                 }
             }
         }

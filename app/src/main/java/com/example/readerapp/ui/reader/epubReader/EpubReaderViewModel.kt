@@ -2,7 +2,9 @@ package com.example.readerapp.ui.reader.epubReader
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import com.example.readerapp.data.repository.AiRepository
 import com.example.readerapp.data.repository.BookRepository
+import com.example.readerapp.domain.ai.GeminiAiService
 import com.example.readerapp.domain.manager.FileSystemManager
 import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.domain.model.TextAlignment
@@ -20,7 +22,8 @@ import javax.inject.Inject
 @HiltViewModel
 class EpubReaderViewModel @Inject constructor(
     private val bookRepository: BookRepository,
-    private val fileSystem: FileSystemManager
+    private val fileSystem: FileSystemManager,
+    private val aiRepository: AiRepository
 ) : ViewModel() {
 
     suspend fun getEpubHtmlByBookId(bookId: Long): String {
@@ -33,7 +36,7 @@ class EpubReaderViewModel @Inject constructor(
 
             val spine = book.spine
             if (spine.spineReferences.isEmpty()) return ""
-            var rawHtml = buildString {
+            val rawHtml = buildString {
                 for ((index, spineRef) in spine.spineReferences.withIndex()) {
                     val resource = spineRef.resource
                     if (resource == null) {
@@ -68,6 +71,7 @@ class EpubReaderViewModel @Inject constructor(
 
             val imageMap = getResourcesFromBook(book)
             val htmlWithImages = insertImageToHtml(imageMap, rawHtml)
+            setRawHtml(htmlWithImages)
             // TODO make that you can change scroll-behavior
             return """
             <html>
@@ -171,6 +175,29 @@ class EpubReaderViewModel @Inject constructor(
             }
         }
 
+    }
+
+    private var plainTextCache: String = ""
+
+    fun setRawHtml(html: String) {
+        plainTextCache = android.text.Html.fromHtml(html, android.text.Html.FROM_HTML_MODE_LEGACY).toString()
+    }
+
+    fun getTextForSummary(currentProgress: Float, pagesToBack: Int = 5): String {
+        if (plainTextCache.isEmpty()) return ""
+
+        val totalChars = plainTextCache.length
+        val currentPos = (totalChars * currentProgress).toInt()
+
+        val charsToExtract = pagesToBack * 600
+        val startPos = (currentPos - charsToExtract).coerceAtLeast(0)
+
+        return plainTextCache.substring(startPos, currentPos)
+    }
+
+    suspend fun getAiSummaryRecent(text: String): String? {
+        val summary = aiRepository.summarize(text)
+        return summary
     }
 
 

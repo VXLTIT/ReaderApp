@@ -10,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -71,6 +72,22 @@ class EpubReaderFragment : Fragment() {
         webView.isVerticalScrollBarEnabled = false
         webView.isHorizontalScrollBarEnabled = false
 
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url.toString()
+
+                if (url.startsWith("https://appassets.androidplatform.net")) {
+                    return false
+                }
+
+                return true
+            }
+        }
+
+        val webSettings = webView.settings
+        webSettings.blockNetworkLoads = true
+        webSettings.allowContentAccess = false
+        webSettings.allowFileAccess = false
 
         val gestureDetector = GestureDetector(requireContext(), SwipeGestureListener(webView))
         webView.setOnTouchListener { v, event ->
@@ -95,6 +112,7 @@ class EpubReaderFragment : Fragment() {
         }
 
         setupReaderSettings(view)
+        setupAiSummary(view)
     }
 
     private fun showText(view: View) {
@@ -272,6 +290,38 @@ class EpubReaderFragment : Fragment() {
             """.trimIndent(), null)
         }
     }
+
+    fun getReadingProgress(callback: (Float) -> Unit) {
+        val js = """
+        (function() {
+            const body = document.body;
+            const html = document.documentElement;
+            if (html.style.overflow === 'hidden') { // Paged mode
+                const totalWidth = body.scrollWidth - window.innerWidth;
+                return totalWidth > 0 ? body.scrollLeft / totalWidth : 0;
+            } else { // Scrolling mode
+                const totalHeight = (html.scrollHeight || body.scrollHeight) - window.innerHeight;
+                return totalHeight > 0 ? window.pageYOffset / totalHeight : 0;
+            }
+        })();
+    """.trimIndent()
+
+        webView.evaluateJavascript(js) { result ->
+            val progress = result?.toFloatOrNull() ?: 0f
+            callback(progress)
+        }
+    }
+
+    fun setupAiSummary(view: View) {
+        view.findViewById<Button>(R.id.summaryBtn).setOnClickListener {
+            getReadingProgress { progress ->
+                val bottomSheet = SummaryBottomSheet.newInstance(progress)
+                bottomSheet.show(parentFragmentManager, "SummaryBottomSheet")
+            }
+        }
+    }
+
+
 
 }
 

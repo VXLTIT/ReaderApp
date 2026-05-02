@@ -8,5 +8,6 @@ import androidx.room.PrimaryKey
 data class Collection(
     @PrimaryKey(autoGenerate = true) val collectionId: Long = 0,
     val name: String,
-    val description: String?
+    val description: String?,
+    val order: Int
 )

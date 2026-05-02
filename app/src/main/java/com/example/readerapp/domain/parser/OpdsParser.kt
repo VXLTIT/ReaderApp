@@ -10,7 +10,10 @@ object OpdsParser {
     fun parse(xml: String): OpdsFeed {
         val factory = XmlPullParserFactory.newInstance()
         val parser = factory.newPullParser()
-        parser.setInput(xml.byteInputStream(), "UTF-8")
+        val fixedXml = xml
+            .replace(Regex("[‘’]"), "\"")
+            .replace(Regex("style=([^\"']\\S*)"), "style=\"$1\"")
+        parser.setInput(fixedXml.byteInputStream(), "UTF-8")
 
         var eventType = parser.eventType
         var feedTitle = "Каталог"
@@ -47,14 +50,17 @@ object OpdsParser {
                                             currentEntry = currentEntry?.copy(downloadLink = href)
                                         }
                                     }
-                                    (rel == "subsection" ||
+
+                                    rel == "subsection" ||
                                             rel == "collection" ||
                                             rel == "http://opds-spec.org/subsection" ||
                                             type == "application/atom+xml;profile=opds-catalog" ||
                                             type == "application/atom+xml" ||
-                                            type == "text/html") &&
-                                            currentEntry?.downloadLink == null -> {
-                                        currentEntry = currentEntry?.copy(navigationLink = href)
+                                            type == "text/html" -> {
+
+                                        if (currentEntry?.navigationLink == null) {
+                                            currentEntry = currentEntry?.copy(navigationLink = href)
+                                        }
                                     }
                                     else -> {
                                     }
@@ -117,7 +123,7 @@ object OpdsParser {
                     currentTag = ""
                 }
             }
-            eventType = parser.nextToken()
+            eventType = parser.next()
         }
 
         return OpdsFeed(

@@ -27,6 +27,7 @@ import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.ui.book.BookFragment
+import com.example.readerapp.ui.library.settings.CollectionsBottomSheet
 import com.example.readerapp.ui.library.settings.LibraryBottomSettingsFragment
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
@@ -280,26 +281,8 @@ class LibraryFragment : Fragment() {
         }
     }
 
-    // TODO implement update collection code if you need
     private fun showCollectionDialog() {
-        val dialogView = layoutInflater.inflate(R.layout.dialog_add_update_two_parameters, null)
-
-        val etTitle = dialogView.findViewById<EditText>(R.id.etFirstArg)
-        val etDescription = dialogView.findViewById<EditText>(R.id.etSecondArg)
-
-        AlertDialog.Builder(requireContext())
-            .setTitle("Добавление коллекции:")
-            .setView(dialogView)
-            .setPositiveButton("Добавить") { _, _ ->
-                val title = etTitle.text.toString()
-                val description = etDescription.text.toString()
-                lifecycleScope.launch {
-                    viewModel.addCollection(title, description)
-                }
-            }
-            .setNegativeButton("Отмена", null)
-            .show()
-
+        CollectionsBottomSheet().show(parentFragmentManager, "collections")
     }
 
 // TODO you need this to move to some book in scroll

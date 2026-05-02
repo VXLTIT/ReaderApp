@@ -139,7 +139,24 @@ class LibraryViewModel @Inject constructor(
     suspend fun addCollection(title: String, description: String?) {
         collectionRepository.addCollection(com.example.readerapp.data.model.Collection(
             name = title,
-            description = description
+            description = description,
+            order = 0
         ))
+    }
+
+    suspend fun deleteCollection(collection: Collection) {
+        collectionRepository.deleteCollection(collection)
+    }
+
+    suspend fun updateCollection(collection: Collection) {
+        collectionRepository.updateCollection(collection)
+    }
+
+    fun updateCollectionsOrder(list: List<Collection>) {
+        viewModelScope.launch {
+            list.forEachIndexed { index, collection ->
+                collectionRepository.updateCollectionsOrder(collection.collectionId.toInt(), index)
+            }
+        }
     }
 }

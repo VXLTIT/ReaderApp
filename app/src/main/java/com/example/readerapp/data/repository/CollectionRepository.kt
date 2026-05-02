@@ -23,6 +23,12 @@ class CollectionRepository @Inject constructor(
     suspend fun addCollection(c: Collection): Long =
         collectionDao.insert(c)
 
+    suspend fun deleteCollection(c: Collection) =
+        collectionDao.deleteCollection(c)
+
+    suspend fun updateCollection(c: Collection) =
+        collectionDao.updateCollection(c)
+
     suspend fun addBookToCollection(bookId: Long, collectionId: Long, sortOrder: Int?) =
         bookCollectionDao.insert(BookCollection(bookId, collectionId, sortOrder))
 
@@ -38,4 +44,8 @@ class CollectionRepository @Inject constructor(
 
         addBookToCollection(bookId, collectionId, null)
     }
+    suspend fun updateCollectionsOrder(id: Int, order: Int) {
+        collectionDao.updateCollectionOrder(id.toLong(), order)
+    }
+
 }

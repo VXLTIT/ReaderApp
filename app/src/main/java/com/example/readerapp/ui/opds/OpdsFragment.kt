@@ -59,6 +59,13 @@ class OpdsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        if (savedInstanceState == null) { // Загружаем только при первом запуске фрагмента
+            val startUrl = arguments?.getString("opds_url") ?: ""
+            if (startUrl.isNotEmpty()) {
+                Log.d("URL_DEBUG", startUrl)
+            }
+        }
+
         val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
         val errorText = view.findViewById<TextView>(R.id.errorText)
         val recyclerView = view.findViewById<RecyclerView>(R.id.recyclerView)
@@ -69,7 +76,29 @@ class OpdsFragment : Fragment() {
             Log.d("log from fragment", "  → downloadLink:   ${entry.downloadLink}")
             when {
                 entry.navigationLink != null -> {
-                    viewModel.loadCatalog(baseUrl + entry.navigationLink)
+                    val rawLink = entry.navigationLink
+
+                    val nextUrl = when {
+                        rawLink.startsWith("http") -> rawLink
+
+                        else -> {
+                            val uri = java.net.URI(baseUrl!!)
+                            val host = "${uri.scheme}://${uri.host}${if (uri.port != -1) ":${uri.port}" else ""}"
+
+                            if (rawLink.startsWith("/")) {
+                                "$host$rawLink"
+                            } else {
+                                "$host/$rawLink"
+                            }
+                        }
+                    }
+
+                    Log.d("Navigation", "Переход по ссылке: $nextUrl")
+                    viewModel.loadCatalog(nextUrl)
+
+
+                    Log.d("Navigation", "Переход по ссылке: $nextUrl")
+                    viewModel.loadCatalog(nextUrl)
                 }
                 entry.downloadLink != null -> {
                     viewModel.downloadAndImportBook(entry, baseUrl!!)

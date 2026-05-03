@@ -6,6 +6,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.EditText
+import android.widget.TextView
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.ItemTouchHelper
@@ -96,10 +97,10 @@ class CollectionsBottomSheet : BottomSheetDialogFragment() {
                 target: RecyclerView.ViewHolder
             ): Boolean {
 
-                val from = vh.adapterPosition
-                val to = target.adapterPosition
+                val from = vh.bindingAdapterPosition
+                val to = target.bindingAdapterPosition
 
-                adapter.onMove?.invoke(from, to)
+                adapter.onMove.invoke(from, to)
                 return true
             }
 
@@ -114,6 +115,7 @@ class CollectionsBottomSheet : BottomSheetDialogFragment() {
 
         val etTitle = dialogView.findViewById<EditText>(R.id.etFirstArg)
         val etDescription = dialogView.findViewById<EditText>(R.id.etSecondArg)
+        val errText = dialogView.findViewById<TextView>(R.id.errorText)
 
         if (collection != null) {
             etTitle.setText(collection.name)
@@ -127,21 +129,29 @@ class CollectionsBottomSheet : BottomSheetDialogFragment() {
                 val name = etTitle.text.toString()
                 val description = etDescription.text.toString()
                 lifecycleScope.launch {
-                    if (collection == null) {
-                        viewModel.addCollection(name, description)
-                    } else {
-                        if (!name.isEmpty()) {
-                            viewModel.updateCollection(
-                                collection.copy(
-                                    name = name,
-                                    description = description,
-                                    order = collection.order
-                                )
-                            )
+                    try {
+                        if (collection == null) {
+                            viewModel.addCollection(name, description)
                         } else {
-                            // TODO Can't you write here another AlerDialog???
+                            if (!name.isEmpty()) {
+                                viewModel.updateCollection(
+                                    collection.copy(
+                                        name = name,
+                                        description = description,
+                                        order = collection.order
+                                    )
+                                )
+                            } else {
+                                errText.visibility = View.VISIBLE
+                                errText.text = "Название не может быть пустым"
+                            }
                         }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        errText.visibility = View.VISIBLE
+                        errText.text = "Коллекция с таким именем уже существует"
                     }
+
                 }
             }
             .setNegativeButton("Отмена", null)

@@ -43,7 +43,6 @@ class EpubReaderFragment : Fragment() {
 
     private var isPageLoaded = false
 
-
     private val viewModel: EpubReaderViewModel by activityViewModels()
     private lateinit var webView: WebView
     private var bookId: Long = -1
@@ -76,11 +75,7 @@ class EpubReaderFragment : Fragment() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url.toString()
 
-                if (url.startsWith("https://appassets.androidplatform.net")) {
-                    return false
-                }
-
-                return true
+                return !url.startsWith("https://appassets.androidplatform.net")
             }
         }
 
@@ -240,6 +235,7 @@ class EpubReaderFragment : Fragment() {
         GestureDetector.SimpleOnGestureListener() {
             private val SWIPE_THRESHOLD = 100
             private val SWIPE_VELOCITY_THRESHOLD = 100
+            private var isAnimating = false
 
         override fun onFling(
             e1: MotionEvent?,
@@ -268,26 +264,39 @@ class EpubReaderFragment : Fragment() {
         }
         private fun nextPage() {
             Log.d("PAGE", "NEXT")
+            if (isAnimating) return
+            isAnimating = true
+
             webView.evaluateJavascript("""
                 (function() {
-                    const step = window.innerWidth;
-                    document.body.scrollLeft += step;
+                    const pageWidth = window.innerWidth;
+                    const current = document.body.scrollLeft;
+                    const nextPage = Math.round(current / pageWidth) + 1;
+                    document.body.scrollLeft = nextPage * pageWidth;
                 })();
                 """.trimIndent()) {
                 webView.evaluateJavascript("document.body.scrollLeft") { scroll ->
                     Log.d("SCROLL_POS", "New scroll: $scroll")
+                    webView.postDelayed({ isAnimating = false }, 300)
                 }
             }
         }
 
         private fun prevPage() {
             Log.d("PAGE", "PREV")
+            if (isAnimating) return
+            isAnimating = true
+
             webView.evaluateJavascript("""
                 (function() {
-                const step = window.innerWidth;
-                document.body.scrollLeft -= step;
+                const pageWidth = window.innerWidth;
+                const current = document.body.scrollLeft;
+                const prevPage = Math.round(current / pageWidth) - 1;
+                document.body.scrollLeft = Math.max(0, prevPage * pageWidth);
             })();
-            """.trimIndent(), null)
+            """.trimIndent()) {
+                webView.postDelayed({ isAnimating = false }, 300)
+            }
         }
     }
 

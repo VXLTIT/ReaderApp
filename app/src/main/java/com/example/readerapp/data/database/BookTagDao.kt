@@ -13,4 +13,7 @@ interface BookTagDao {
 
     @Query("DELETE FROM BookTag WHERE bookId = :bookId")
     suspend fun deleteForBook(bookId: Long)
+
+    @Query("DELETE FROM BookTag WHERE bookId = :bookId AND tagId = :tagId")
+    suspend fun deleteTagFromBook(bookId: Long, tagId: Long)
 }

@@ -1,6 +1,7 @@
 package com.example.readerapp.data.database
 
 import androidx.room.Dao
+import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
@@ -11,11 +12,13 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface TagDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun insert(tag: Tag): Long
+    suspend fun insertTag(tag: Tag): Long
 
     @Query("SELECT * FROM Tag ORDER BY name")
-    fun observeAll(): Flow<List<Tag>>
+    fun observeAllTags(): Flow<List<Tag>>
 
+    @Delete()
+    suspend fun deleteTag(tag: Tag)
 
     @Transaction
     @Query("""

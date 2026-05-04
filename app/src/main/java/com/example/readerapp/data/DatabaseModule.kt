@@ -8,10 +8,12 @@ import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookCollectionDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
+import com.example.readerapp.data.database.BookTagDao
 import com.example.readerapp.data.database.CollectionDao
 import com.example.readerapp.data.database.OpdsCatalogDao
 import com.example.readerapp.data.database.ReadingProgressDao
 import com.example.readerapp.data.database.ReadingSessionDao
+import com.example.readerapp.data.database.TagDao
 import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.domain.manager.BookManager
 import com.example.readerapp.domain.manager.FileSystemManager
@@ -82,6 +84,14 @@ class DatabaseModule {
     @Provides
     @Singleton
     fun provideCollectionDao(db:AppDatabase): CollectionDao = db.collectionDao()
+
+    @Provides
+    @Singleton
+    fun provideTagDao(db: AppDatabase): TagDao = db.tagDao()
+
+    @Provides
+    @Singleton
+    fun provideBookTagDao(db: AppDatabase): BookTagDao = db.bookTagDao()
 
 
 }

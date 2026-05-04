@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ArrayAdapter
 import android.widget.AutoCompleteTextView
+import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
@@ -16,7 +17,11 @@ import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.FullBookWithSession
 import com.example.readerapp.data.repository.BookRepository
+import com.google.android.material.chip.Chip
+import com.google.android.material.chip.ChipGroup
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import java.io.File
 
@@ -64,10 +69,8 @@ class BookFragment : Fragment() {
             }
 
             setupCollectionsDropDown(view, book)
+            setupTags(view, bookId)
         }
-
-
-
     }
 
     override fun onCreateView(
@@ -117,5 +120,108 @@ class BookFragment : Fragment() {
 
             }
         }
+    }
+
+    private fun setupTags(view: View, bookId: Long) {
+        val chipGroup = view.findViewById<ChipGroup>(R.id.chipTags)
+
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewModel.observeBookTags(bookId).collect { tags ->
+                chipGroup.removeAllViews()
+
+                tags.forEach { tag ->
+                    val chip = Chip(requireContext()).apply {
+                        text = tag.name
+                        isCloseIconVisible = true
+                        setOnCloseIconClickListener {
+                            viewModel.removeTagFromBook(bookId, tag.tagId)
+                        }
+                    }
+                    chipGroup.addView(chip)
+                }
+
+                val addChip = Chip(requireContext()).apply {
+                    text = "+"
+                    setOnClickListener {
+                        showAddTagDialog(bookId)
+                    }
+                }
+                chipGroup.addView(addChip)
+            }
+        }
+    }
+
+    private fun showAddTagDialog(bookId: Long) {
+        viewLifecycleOwner.lifecycleScope.launch {
+            combine(
+                viewModel.allTags,
+                viewModel.observeBookTags(bookId)
+            ) { all, current ->
+                all to current
+            }.first { (all, _) ->
+                true
+            }.let { (allTags, currentTags) ->
+                val currentTagIds = currentTags.map { it.tagId }.toSet()
+                val availableTags = allTags.filter { it.tagId !in currentTagIds }
+                val tagNames = availableTags.map { it.name }.toMutableList()
+
+                tagNames.add(0, "+")
+
+                androidx.appcompat.app.AlertDialog.Builder(requireContext())
+                    .setTitle("Добавить тег")
+                    .setItems(tagNames.toTypedArray()) { _, which ->
+                        if (which == 0) {
+                            showCreateNewTagDialog(bookId)
+                        } else {
+                            val selectedTag = availableTags[which - 1]
+                            viewModel.addTagToBook(bookId, selectedTag.tagId)
+                        }
+                    }
+                    .setNegativeButton("Отмена", null)
+                    .show()
+            }
+        }
+    }
+
+    private fun showCreateNewTagDialog(bookId: Long) {
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_update_two_parameters, null)
+
+        val etTitle = dialogView.findViewById<EditText>(R.id.etFirstArg)
+        val etDescription = dialogView.findViewById<EditText>(R.id.etSecondArg)
+        val errText = dialogView.findViewById<TextView>(R.id.errorText)
+
+        etTitle.hint = "Название тега"
+
+        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+            .setTitle("Новый тег")
+            .setView(dialogView)
+            .setPositiveButton("Добавить", null)
+            .setNegativeButton("Отмена", null)
+            .create()
+
+        dialog.show()
+
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val name = etTitle.text.toString()
+            val description = etDescription.text.toString()
+
+            if (name.isEmpty()) {
+                errText.visibility = View.VISIBLE
+                errText.text = "Название не может быть пустым"
+                return@setOnClickListener
+            }
+
+            lifecycleScope.launch {
+                try {
+                    val tagId = viewModel.createTag(name, description)
+                    viewModel.addTagToBook(bookId, tagId)
+                    dialog.dismiss()
+                } catch (e: Exception) {
+                    errText.visibility = View.VISIBLE
+                    errText.text = "Тег с таким названием уже существует"
+                }
+            }
+        }
+
     }
 }

@@ -10,8 +10,10 @@ import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFullInfo
 import com.example.readerapp.data.model.Collection
 import com.example.readerapp.data.model.FullBookWithSession
+import com.example.readerapp.data.model.Tag
 import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.data.repository.CollectionRepository
+import com.example.readerapp.data.repository.TagRepository
 import com.example.readerapp.domain.model.BookFilter
 import com.example.readerapp.domain.model.BookQuery
 import com.example.readerapp.domain.model.BookSort
@@ -32,7 +34,8 @@ import javax.inject.Inject
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
     private val bookRepository: BookRepository,
-    private val collectionRepository: CollectionRepository
+    private val collectionRepository: CollectionRepository,
+    private val tagRepository: TagRepository
 ) : ViewModel() {
     private val queryFlow = MutableStateFlow(BookQuery())
 
@@ -45,6 +48,7 @@ class LibraryViewModel @Inject constructor(
                 .filter { book -> applySearch(book, query.search)}
                 .filter { book -> applyFilter(book, query.filter)}
                 .filter { book -> applyCollection(book, query.collectionId) }
+                .filter { applyTags(it, query.selectedTags) }
                 .sortedWith(applySort(query.sort))
                 .map { item ->
                     UiBookItem(
@@ -65,6 +69,10 @@ class LibraryViewModel @Inject constructor(
             bookRepository.importBook(uri)
         }
     }
+
+    val tags: Flow<List<Tag>> = tagRepository.observeAllTags()
+
+    val selectedTagsTemp = MutableStateFlow<Set<Long>>(emptySet())
 
     suspend fun renameBook(book: Book, title: String) {
         bookRepository.updateBook(book.copy(
@@ -159,4 +167,37 @@ class LibraryViewModel @Inject constructor(
             }
         }
     }
+
+    fun prepareTagSelection() {
+        selectedTagsTemp.value = queryFlow.value.selectedTags
+    }
+
+    fun toggleTag(tagId: Long) {
+        selectedTagsTemp.update { current ->
+            if (tagId in current) current - tagId
+            else current + tagId
+        }
+    }
+
+    fun applySelectedTags() {
+        queryFlow.update {
+            it.copy(selectedTags = selectedTagsTemp.value)
+        }
+    }
+
+    fun applyTags(book: FullBookWithSession, selectedTags: Set<Long>): Boolean {
+        if (selectedTags.isEmpty()) return true
+
+        return book.info.tags.any { it.tagId in selectedTags }
+    }
+
+    fun clearTags() {
+        selectedTagsTemp.value = emptySet()
+        queryFlow.update { it.copy(selectedTags = emptySet()) }
+    }
+
+    val hasTagChanges: Flow<Boolean> =
+        combine(queryFlow, selectedTagsTemp) { query, temp ->
+            query.selectedTags != temp
+        }
 }

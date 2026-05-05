@@ -5,6 +5,7 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import com.example.readerapp.data.model.DailyStat
 import com.example.readerapp.data.model.ReadingDateStatSession
 import com.example.readerapp.data.model.ReadingSession
 import com.example.readerapp.data.model.ReadingTimeEntry
@@ -51,4 +52,26 @@ interface ReadingSessionDao {
         LIMIT 1
     """)
     fun getLastSession(bookId: Long): Flow<ReadingSession?>
+
+    @Query("""
+        SELECT 
+            B.bookId AS bookId, 
+            B.title AS bookTitle, 
+            B.coverPath AS coverPath, 
+            SUM(S.endTime - S.startTime) AS totalTimeMilliseconds
+        FROM ReadingSession S
+        JOIN Book B ON S.bookId = B.bookId
+        WHERE S.startTime >= :fromTime AND S.endTime <= :toTime
+        GROUP BY B.bookId
+        ORDER BY totalTimeMilliseconds DESC
+    """)
+    fun getReadingTimeByBooksForPeriod(fromTime: Long, toTime: Long): Flow<List<ReadingTimeEntry>>
+
+    @Query("""
+        SELECT (CAST(startTime / 86400000 AS INT) * 86400000) as dayTimestamp, SUM(endTime - startTime) as dailyTotal
+        FROM ReadingSession
+        WHERE startTime >= :fromTime AND endTime <= :toTime
+        GROUP BY dayTimestamp
+    """)
+    fun getDailyStatsForChart(fromTime: Long, toTime: Long): Flow<List<DailyStat>>
 }

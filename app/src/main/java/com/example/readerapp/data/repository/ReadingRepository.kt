@@ -2,6 +2,7 @@ package com.example.readerapp.data.repository
 
 import com.example.readerapp.data.database.ReadingProgressDao
 import com.example.readerapp.data.database.ReadingSessionDao
+import com.example.readerapp.data.model.DailyStat
 import com.example.readerapp.data.model.ReadingProgress
 import com.example.readerapp.data.model.ReadingSession
 import com.example.readerapp.data.model.ReadingTimeEntry
@@ -35,4 +36,11 @@ class ReadingRepository @Inject constructor (
 
     suspend fun deleteSessionByBook(bookId: Long) =
         readingSessionDao.deleteByBookId(bookId)
+
+    fun getAllReadingTimeByBooksForPeriod(fromTime: Long, toTime: Long): Flow<List<ReadingTimeEntry>> =
+        readingSessionDao.getReadingTimeByBooksForPeriod(fromTime, toTime)
+
+    fun getDailyStats(start: Long, end: Long): Flow<List<DailyStat>> {
+        return readingSessionDao.getDailyStatsForChart(start, end)
+    }
 }

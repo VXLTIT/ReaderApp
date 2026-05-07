@@ -163,6 +163,10 @@ class BookRepository @Inject constructor(
     fun searchBooksWithAuthors(query: String): Flow<List<BookWithAuthors>> =
         bookDao.searchBooksWithAuthors(query)
 
+    fun observeBooksFullInfo(): Flow<List<BookFullInfo>> {
+        return bookDao.observeAllFullBooks()
+    }
+
     fun observeBooksFullInfoWithLastSession(): Flow<List<FullBookWithSession>> {
         return bookDao.observeAllFullBooks()
             .flatMapLatest { books ->

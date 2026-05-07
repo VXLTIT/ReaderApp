@@ -6,10 +6,13 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.provider.OpenableColumns
 import android.webkit.MimeTypeMap
+import androidx.core.content.FileProvider
 import com.example.readerapp.data.model.BookFormat
 import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 
 class FileSystemManager(
     private val context: Context,
@@ -181,6 +184,32 @@ class FileSystemManager(
 
     fun deleteCover(path: String) {
         File(imagesDirPath, path).delete()
+    }
+
+    fun createZipAndGetUri(fileNames: List<String>, zipName: String): Uri? {
+        val tempZipFile = File(context.cacheDir, "$zipName.zip")
+
+        return try {
+            ZipOutputStream(FileOutputStream(tempZipFile)).use { zos ->
+                fileNames.forEach { fileName ->
+                    val file = File(booksDirPath, fileName)
+                    if (file.exists()) {
+                        zos.putNextEntry(ZipEntry(fileName))
+                        file.inputStream().use { it.copyTo(zos) }
+                        zos.closeEntry()
+                    }
+                }
+            }
+
+            FileProvider.getUriForFile(
+                context,
+                "${context.packageName}.fileprovider",
+                tempZipFile
+            )
+        } catch (e: Exception) {
+            e.printStackTrace()
+            null
+        }
     }
 
 

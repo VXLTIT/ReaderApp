@@ -9,6 +9,7 @@ import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.isGone
 import com.example.readerapp.R
+import com.example.readerapp.ui.export.ExportFragment
 import com.example.readerapp.ui.opds.OpdsCatalogFragment
 import com.example.readerapp.ui.opds.OpdsFragment
 import com.example.readerapp.ui.readingStats.ReadingTimeFragment
@@ -26,8 +27,6 @@ class OtherFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // TODO: Use the ViewModel
     }
 
     override fun onCreateView(
@@ -73,6 +72,15 @@ class OtherFragment : Fragment() {
             parentFragmentManager
                 .beginTransaction()
                 .replace(R.id.fragment_container, StorageInfoFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+
+        val exportBtn = view.findViewById<MaterialCardView>(R.id.exportBtn)
+        exportBtn.setOnClickListener {
+            parentFragmentManager
+                .beginTransaction()
+                .replace(R.id.fragment_container, ExportFragment())
                 .addToBackStack(null)
                 .commit()
         }

@@ -1,6 +1,8 @@
 package com.example.readerapp.ui.book
 
+import android.content.Intent
 import android.graphics.BitmapFactory
+import android.net.Uri
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import androidx.fragment.app.Fragment
@@ -12,6 +14,7 @@ import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
@@ -70,7 +73,9 @@ class BookFragment : Fragment() {
 
             setupCollectionsDropDown(view, book)
             setupTags(view, bookId)
+            setupShareBtn(view, bookId)
         }
+
     }
 
     override fun onCreateView(
@@ -223,5 +228,29 @@ class BookFragment : Fragment() {
             }
         }
 
+    }
+
+    private fun setupShareBtn(view: View, bookId: Long) {
+        val shareBtn = view.findViewById<ImageView>(R.id.btnShare)
+
+        shareBtn.setOnClickListener {
+            lifecycleScope.launch {
+                val bookFile = viewModel.getBookFile(bookId)
+
+                val uri: Uri = FileProvider.getUriForFile(
+                    requireContext(),
+                    "${requireContext().packageName}.fileprovider",
+                    bookFile
+                )
+
+                val intent = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/octet-stream"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+
+                startActivity(Intent.createChooser(intent, "Отправить книгу через..."))
+            }
+        }
     }
 }

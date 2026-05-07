@@ -3,6 +3,7 @@ package com.example.readerapp.ui.book
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.readerapp.data.model.Book
+import com.example.readerapp.data.model.BookFile
 import com.example.readerapp.data.model.Collection
 import com.example.readerapp.data.model.Tag
 import com.example.readerapp.data.repository.BookRepository
@@ -16,6 +17,7 @@ import kotlinx.coroutines.flow.any
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
 import javax.inject.Inject
 
 @HiltViewModel
@@ -84,5 +86,14 @@ class BookViewModel @Inject constructor(
 
     fun observeBookTags(bookId: Long): Flow<List<Tag>> {
         return tagRepository.observeTagsOfBook(bookId)
+    }
+
+    suspend fun getBookFile(bookId: Long): File {
+        val bookFiles = bookRepository.observeFiles(bookId).first()
+
+        val bookFile = bookFiles.first()
+
+        return fileSystemManager.getBookFile(bookFile.filePath)
+
     }
 }

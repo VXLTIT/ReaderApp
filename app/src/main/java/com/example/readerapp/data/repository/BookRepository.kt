@@ -2,6 +2,7 @@ package com.example.readerapp.data.repository
 
 import android.net.Uri
 import android.util.Log
+import androidx.documentfile.provider.DocumentFile
 import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookDao
@@ -13,6 +14,7 @@ import com.example.readerapp.data.model.Author
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookAuthor
 import com.example.readerapp.data.model.BookFile
+import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.model.BookFullInfo
 import com.example.readerapp.data.model.BookWithSize
 import com.example.readerapp.data.model.FullBookWithSession
@@ -23,6 +25,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import java.io.File
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -111,26 +114,47 @@ class BookRepository @Inject constructor(
         return bookId
     }
 
-    suspend fun deleteBookFull(bookId: Long) {
+    suspend fun importFromFolder(folderUri: Uri) {
+        val root = DocumentFile.fromTreeUri(bookManager.getContext(), folderUri) ?: return
+        scanDirectory(root)
+    }
 
+    private suspend fun scanDirectory(directory: DocumentFile) {
+        directory.listFiles().forEach { file ->
+            if (file.isDirectory) {
+                scanDirectory(file)
+            } else {
+                val extension = file.name?.substringAfterLast(".", "")?.lowercase()
+                if (BookFormat.supportedExtensions.contains(extension) && extension != "zip") {
+                    importBook(file.uri)
+                }
+            }
+        }
+    }
+
+    suspend fun importZip(uri: Uri) {
+        val extractedUris = bookManager.getFileSystemManager().extractBooksFromZip(uri)
+
+        extractedUris.forEach { tempUri ->
+            importBook(tempUri)
+            tempUri.path?.let { File(it).delete() }
+        }
+    }
+
+    suspend fun deleteBookFull(bookId: Long) {
+        val book = getBookById(bookId) ?: return
         unlinkAuthor(bookId)
 
         val files = bookFileDao.getFilesByBookId(bookId)
         files.forEach { file ->
             bookManager.deleteBookFileByPath(file.filePath)
-
-            val cover = file.coverPath
-            if (cover != null) {
-                bookManager.deleteCoverByPath(file.coverPath)
-            }
+            file.coverPath?.let { bookManager.deleteCoverByPath(it) }
         }
 
         deleteFilesByBook(bookId)
+        book.coverPath?.let { bookManager.deleteCoverByPath(it) }
 
-        val bookCover = getBookById(bookId)?.coverPath
-        if (bookCover != null) {
-            bookManager.deleteCoverByPath(bookCover)
-        }
+        deleteBook(book)
 
         deleteBook(getBookById(bookId)!!)
 

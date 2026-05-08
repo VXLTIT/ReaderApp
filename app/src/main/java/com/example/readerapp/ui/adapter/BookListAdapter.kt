@@ -41,21 +41,25 @@ class BookListAdapter(
             val popup = PopupMenu(holder.itemView.context, holder.itemView)
             popup.menuInflater.inflate(book_item_menu, popup.menu)
             popup.setOnMenuItemClickListener { menuItem ->
-                when (menuItem.itemId) {
-                    R.id.action_rename -> {
-                        onRename(getItem(position).book)
-                        true
+                val currentPos = holder.bindingAdapterPosition
+                if (currentPos != RecyclerView.NO_POSITION) {
+                    val book = getItem(currentPos).book
+                    when (menuItem.itemId) {
+                        R.id.action_rename -> {
+                            onRename(book)
+                            true
+                        }
+                        R.id.action_delete -> {
+                            onDelete(book)
+                            true
+                        }
+                        R.id.action_openBookDetails -> {
+                            onOpenBookDetails(book)
+                            true
+                        }
+                        else -> false
                     }
-                    R.id.action_delete -> {
-                        onDelete(getItem(position).book)
-                        true
-                    }
-                    R.id.action_openBookDetails -> {
-                        onOpenBookDetails(getItem(position).book)
-                        true
-                    }
-                    else -> false
-                }
+                } else false
             }
             popup.show()
             true

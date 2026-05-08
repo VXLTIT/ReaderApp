@@ -2,6 +2,7 @@ package com.example.readerapp.ui.library
 
 import BookListAdapter
 import android.app.AlertDialog
+import android.net.Uri
 import android.os.Bundle
 import android.transition.ChangeBounds
 import android.transition.TransitionManager
@@ -12,6 +13,7 @@ import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
 import androidx.activity.result.ActivityResultLauncher
+import androidx.activity.result.registerForActivityResult
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
@@ -42,7 +44,8 @@ class LibraryFragment : Fragment() {
     private lateinit var adapter: BookListAdapter
     private val viewModel: LibraryViewModel by activityViewModels()
 
-    private lateinit var pickFileLauncher: ActivityResultLauncher<Array<String>>
+    private lateinit var pickFolderLauncher: ActivityResultLauncher<Uri?>
+    private lateinit var pickMultipleFilesLauncher: ActivityResultLauncher<Array<String>>
 
 
     override fun onCreateView(
@@ -66,7 +69,7 @@ class LibraryFragment : Fragment() {
                 showRenameDialog(book)
             },
             onDelete = { book ->
-                showDeleteDialog(book)
+                showDeleteDialog(book.bookId, book.title)
             },
             onOpenBookDetails = { book ->
 
@@ -88,8 +91,8 @@ class LibraryFragment : Fragment() {
             adapter = this@LibraryFragment.adapter
         }
 
-        setupBookList(view)
-        createPickFileButton(view)
+        setupBookListObserver(view)
+        setupAddButton(view)
         setupSearchField(view)
         setupBtnSettings(view)
         setupListViewMode()
@@ -97,41 +100,75 @@ class LibraryFragment : Fragment() {
     }
 
 
-    private fun showDeleteDialog(book: Book) {
+    private fun showDeleteDialog(bookId: Long, title: String) {
 
         AlertDialog.Builder(requireContext())
             .setTitle("Удалить книгу")
-            .setMessage("Вы уверены, что хотите удалить эту книгу?")
+            .setMessage("Вы уверены, что хотите удалить книгу \"$title\"?")
             .setPositiveButton("Удалить") { _, _ ->
                 lifecycleScope.launch {
-                    viewModel.deleteBook(book)
+                    viewModel.deleteBookById(bookId)
                 }
             }
             .setNegativeButton("Отмена", null)
             .show()
     }
 
-    private fun createPickFileButton(view: View) {
-        pickFileLauncher = registerForActivityResult(
-            androidx.activity.result.contract.ActivityResultContracts.OpenDocument()
-        ) { uri ->
-            if (uri != null) {
-                viewModel.importBook(uri)
+    private fun setupAddButton(view: View) {
+        pickMultipleFilesLauncher = registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.OpenMultipleDocuments()
+        ) { uris ->
+            if (uris.isNotEmpty()) {
+                viewModel.importBooks(uris)
             }
+        }
+
+        pickFolderLauncher = registerForActivityResult(
+            androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree()
+        ) { uri ->
+            uri?.let { viewModel.importFolder(it) }
         }
 
         val addBookButton = view.findViewById<ImageView>(R.id.addBookBtn)
         addBookButton.setOnClickListener {
-            pickFileLauncher.launch(BookFormat.getAllMimeTypes())
+            showImportOptionsDialog()
         }
     }
 
-    private fun setupBookList(view: View) { // TODO why this fun called like that
+    private fun setupBookListObserver(view: View) {
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
-                setupAllBooksList(view)
+                viewModel.books.collect { books ->
+                    adapter.submitList(books)
+
+                    val tv = view.findViewById<TextView>(R.id.no_books_tv)
+                    if (books.isEmpty()) {
+                        tv.visibility = View.VISIBLE
+                        recyclerView.visibility = View.GONE
+                    } else {
+                        tv.visibility = View.GONE
+                        recyclerView.visibility = View.VISIBLE
+                    }
+                }
             }
         }
+    }
+
+    private fun showImportOptionsDialog() {
+        val options = arrayOf("Выбрать файлы(или ZIP)", "Выбрать папку")
+
+        AlertDialog.Builder(requireContext())
+            .setTitle("Добавить книги")
+            .setItems(options) { _, which ->
+                when (which) {
+                    0 -> {
+                        val mimeTypes = BookFormat.getAllMimeTypes()
+                        pickMultipleFilesLauncher.launch(mimeTypes)
+                    }
+                    1 -> pickFolderLauncher.launch(null)
+                }
+            }
+            .show()
     }
 
     private fun showRenameDialog(book: Book) {
@@ -154,42 +191,7 @@ class LibraryFragment : Fragment() {
     private fun setupSearchField(view: View) {
         val editText = view.findViewById<TextInputEditText>(R.id.searchEditText)
         editText.doOnTextChanged { text, _, _, _ ->
-            onSearch(text.toString(), view)
-        }
-    }
-
-    private fun onSearch(text: String, view: View) {
-        lifecycleScope.launch {
-            setupSearchedBookList(text, view)
-        }
-    }
-
-    suspend fun setupSearchedBookList(text: String, view: View) {
-        viewModel.updateSearch(text)
-        viewModel.books.collect { books ->
-            adapter.submitList(books)
-            val tv = view.findViewById<TextView>(R.id.no_books_tv)
-            if (books.isEmpty()) {
-                tv.visibility = View.VISIBLE
-                recyclerView.visibility = View.GONE
-            } else {
-                tv.visibility = View.GONE
-                recyclerView.visibility = View.VISIBLE
-            }
-        }
-    }
-
-    suspend fun setupAllBooksList(view: View) {
-        viewModel.books.collect { books ->
-            adapter.submitList(books)
-            val tv = view.findViewById<TextView>(R.id.no_books_tv)
-            if (books.isEmpty()) {
-                tv.visibility = View.VISIBLE
-                recyclerView.visibility = View.GONE
-            } else {
-                tv.visibility = View.GONE
-                recyclerView.visibility = View.VISIBLE
-            }
+            viewModel.updateSearch(text.toString())
         }
     }
 

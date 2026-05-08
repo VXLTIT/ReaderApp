@@ -22,6 +22,9 @@ class BookManager(
     private val context: Context
 ) {
 
+    fun getContext(): Context = context
+    fun getFileSystemManager(): FileSystemManager = fileSystem
+
     fun importBookFromUri(uri: Uri): ParsedBookInfo? {
         val originalFileName = fileSystem.getFileNameFromUri(uri) ?: "unknown"
 
@@ -46,6 +49,7 @@ class BookManager(
             BookFormat.PDF -> parsePdfInfo(bookFile, originalFileName, fileSize)
             BookFormat.TXT -> parseTxtInfo(bookFile, originalFileName, fileSize)
             BookFormat.FB2 -> parseFb2Info(bookFile, originalFileName, fileSize)
+            BookFormat.ZIP -> null
             BookFormat.UNKNOWN -> null
         }
     }

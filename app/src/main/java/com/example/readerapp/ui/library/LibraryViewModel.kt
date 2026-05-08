@@ -1,6 +1,8 @@
 package com.example.readerapp.ui.library
 
+import android.content.Context
 import android.net.Uri
+import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
@@ -20,9 +22,11 @@ import com.example.readerapp.domain.model.BookSort
 import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.domain.model.UiBookItem
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -35,7 +39,8 @@ import javax.inject.Inject
 class LibraryViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val collectionRepository: CollectionRepository,
-    private val tagRepository: TagRepository
+    private val tagRepository: TagRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
     private val queryFlow = MutableStateFlow(BookQuery())
 
@@ -57,17 +62,43 @@ class LibraryViewModel @Inject constructor(
                     )
                 }
         }
-            .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val collections: Flow<List<Collection>> =
         collectionRepository.observeCollections()
             .stateIn(viewModelScope, SharingStarted.Lazily, emptyList())
 
     val selectedCollectionId = queryFlow.map { it.collectionId }
+
     fun importBook(uri: Uri) {
         viewModelScope.launch {
             bookRepository.importBook(uri)
         }
+    }
+
+    fun importBooks(uris: List<Uri>) {
+        viewModelScope.launch {
+            uris.forEach { uri ->
+                if (isZipFile(uri)) {
+                    bookRepository.importZip(uri)
+                } else {
+                    bookRepository.importBook(uri)
+                }
+            }
+        }
+    }
+
+    fun importFolder(folderUri: Uri) {
+        viewModelScope.launch {
+            bookRepository.importFromFolder(folderUri)
+        }
+    }
+
+    private fun isZipFile(uri: Uri): Boolean {
+        val type = context.contentResolver.getType(uri)
+        return type == "application/zip" ||
+                type == "application/x-zip-compressed" ||
+                uri.path?.endsWith(".zip", true) == true
     }
 
     val tags: Flow<List<Tag>> = tagRepository.observeAllTags()
@@ -136,10 +167,10 @@ class LibraryViewModel @Inject constructor(
 
     private fun applySort(sort: BookSort): Comparator<FullBookWithSession> {
         return when (sort) {
-            BookSort.TITLE_ASC -> compareBy { it.info.book.title }
-            BookSort.TITLE_DESC -> compareByDescending { it.info.book.title }
-            BookSort.DATE_ASC -> compareBy {it.info.files.last().addedAt}
-            BookSort.DATE_DESC -> compareByDescending { it.info.files.last().addedAt}
+            BookSort.TITLE_ASC -> compareBy<FullBookWithSession> { it.info.book.title }.thenBy { it.info.book.bookId }
+            BookSort.TITLE_DESC -> compareByDescending<FullBookWithSession> { it.info.book.title }.thenBy { it.info.book.bookId }
+            BookSort.DATE_ASC -> compareBy<FullBookWithSession> { it.info.files.lastOrNull()?.addedAt ?: 0L }.thenBy { it.info.book.bookId }
+            BookSort.DATE_DESC -> compareByDescending<FullBookWithSession> { it.info.files.lastOrNull()?.addedAt ?: 0L }.thenBy { it.info.book.bookId }
             else -> compareBy { it.info.book.title } // TODO REDO SORT By another variant
         }
     }
@@ -200,4 +231,10 @@ class LibraryViewModel @Inject constructor(
         combine(queryFlow, selectedTagsTemp) { query, temp ->
             query.selectedTags != temp
         }
+
+    fun deleteBookById(bookId: Long) {
+        viewModelScope.launch {
+            bookRepository.deleteBook(bookRepository.getBookById(bookId)!!)
+        }
+    }
 }

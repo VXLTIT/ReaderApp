@@ -12,6 +12,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.util.UUID
 import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 class FileSystemManager(
@@ -210,6 +211,34 @@ class FileSystemManager(
             e.printStackTrace()
             null
         }
+    }
+
+    fun extractBooksFromZip(zipUri: Uri): List<Uri> {
+        val extractedUris = mutableListOf<Uri>()
+        val tempDir = File(context.cacheDir, "zip_extract_${UUID.randomUUID()}")
+        tempDir.mkdirs()
+
+        context.contentResolver.openInputStream(zipUri)?.use { inputStream ->
+            ZipInputStream(inputStream).use { zis ->
+                var entry = zis.nextEntry
+                while (entry != null) {
+                    if (!entry.isDirectory) {
+                        val fileName = entry.name.substringAfterLast("/")
+                        val extension = fileName.substringAfterLast(".", "")
+
+                        if (BookFormat.supportedExtensions.contains(extension)) {
+                            val outFile = File(tempDir, fileName)
+                            FileOutputStream(outFile).use { outputStream ->
+                                zis.copyTo(outputStream)
+                            }
+                            extractedUris.add(Uri.fromFile(outFile))
+                        }
+                    }
+                    entry = zis.nextEntry
+                }
+            }
+        }
+        return extractedUris
     }
 
 

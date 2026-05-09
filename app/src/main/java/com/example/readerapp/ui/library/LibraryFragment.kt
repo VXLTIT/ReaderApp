@@ -47,7 +47,6 @@ class LibraryFragment : Fragment() {
     private lateinit var pickFolderLauncher: ActivityResultLauncher<Uri?>
     private lateinit var pickMultipleFilesLauncher: ActivityResultLauncher<Array<String>>
 
-
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,

@@ -71,9 +71,16 @@ class BookRepository @Inject constructor(
 
     suspend fun importBook(uri: Uri): Long? {
         val parsed = bookManager.importBookFromUri(uri)
-        if (parsed == null) {
-            Log.d("Here", "фром букманагер")
-            return null;
+        if (parsed == null || parsed.fileHash == null) {
+            Log.d("BookRepository", "Не удалось распарсить файл или получить хэш")
+            return null
+        }
+
+        if (bookFileDao.existsByHash(parsed.fileHash)) {
+            Log.d("BookRepository", "Файл уже существует")
+            bookManager.deleteBookFileByPath(parsed.fileName)
+            parsed.coverImage?.let { bookManager.deleteCoverByPath(it) }
+            return null
         }
 
         val bookId = insertBook(Book(
@@ -83,35 +90,38 @@ class BookRepository @Inject constructor(
             description = parsed.description,
             seriesId = null
         ))
+        try {
+            insertBookFile(BookFile(
+                bookId = bookId,
+                filePath = parsed.fileName,
+                coverPath = null,
+                format = parsed.format!!.name,
+                isPrimary = false,
+                fileHash = parsed.fileHash,
+                sizeBytes = parsed.fileSize,
+                addedAt = System.currentTimeMillis()
+            ))
 
-
-        insertBookFile(BookFile(
-            bookId = bookId,
-            filePath = parsed.fileName,
-            coverPath = null,
-            format = parsed.format!!.name,
-            isPrimary = false,
-            fileHash = parsed.fileHash,
-            sizeBytes = parsed.fileSize,
-            addedAt = System.currentTimeMillis()
-        ))
-
-        if (parsed.authors!!.isNotEmpty()) {
-            for(author in parsed.authors) {
-                var authorId = getAuthorByFullName(author)?.authorId
-                if (authorId == null) {
-                    authorId = addAuthor(Author(
-                        fullName = author,
-                        firstName = null,
-                        lastName = null,
-                        patronymic = null
-                    ))
+            if (parsed.authors!!.isNotEmpty()) {
+                for(author in parsed.authors) {
+                    var authorId = getAuthorByFullName(author)?.authorId
+                    if (authorId == null) {
+                        authorId = addAuthor(Author(
+                            fullName = author,
+                            firstName = null,
+                            lastName = null,
+                            patronymic = null
+                        ))
+                    }
+                    linkAuthorToBook(bookId, authorId)
                 }
-                linkAuthorToBook(bookId, authorId)
             }
+            return bookId
+        } catch (e: Exception) {
+            Log.e("BookRepository", "Ошибка сохранения данных(файла или авторов)")
+            deleteBook(getBookById(bookId)!!)
+            return null
         }
-
-        return bookId
     }
 
     suspend fun importFromFolder(folderUri: Uri) {

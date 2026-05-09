@@ -70,12 +70,6 @@ class LibraryViewModel @Inject constructor(
 
     val selectedCollectionId = queryFlow.map { it.collectionId }
 
-    fun importBook(uri: Uri) {
-        viewModelScope.launch {
-            bookRepository.importBook(uri)
-        }
-    }
-
     fun importBooks(uris: List<Uri>) {
         viewModelScope.launch {
             uris.forEach { uri ->

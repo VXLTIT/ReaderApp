@@ -38,4 +38,8 @@ interface BookFileDao {
 
     @Query("SELECT * FROM BookFile WHERE fileHash = :hash")
     suspend fun findByHash(hash: String): BookFile?
+
+    @Query("SELECT EXISTS(SELECT 1 FROM BookFile WHERE fileHash = :hash)")
+    suspend fun existsByHash(hash: String): Boolean
+
 }

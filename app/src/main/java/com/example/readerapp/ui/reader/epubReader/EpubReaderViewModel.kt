@@ -200,5 +200,16 @@ class EpubReaderViewModel @Inject constructor(
         return summary
     }
 
+    private val _currentPage = MutableStateFlow(1)
+    val currentPage: StateFlow<Int> = _currentPage
+
+    private val _totalPages = MutableStateFlow(1)
+    val totalPages: StateFlow<Int> = _totalPages
+
+    fun updatePageInfo(current: Int, total: Int) {
+        _currentPage.value = current
+        _totalPages.value = total
+    }
+
 
 }

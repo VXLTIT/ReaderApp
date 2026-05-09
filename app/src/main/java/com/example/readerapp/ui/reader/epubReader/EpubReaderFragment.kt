@@ -14,6 +14,7 @@ import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
+import android.widget.TextView
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -84,7 +85,10 @@ class EpubReaderFragment : Fragment() {
         webSettings.allowContentAccess = false
         webSettings.allowFileAccess = false
 
-        val gestureDetector = GestureDetector(requireContext(), SwipeGestureListener(webView))
+        val gestureDetector = GestureDetector(
+            requireContext(),
+            SwipeGestureListener(webView) { updatePagesFromWebView() }
+        )
         webView.setOnTouchListener { v, event ->
             val handled = gestureDetector.onTouchEvent(event)
 
@@ -102,12 +106,19 @@ class EpubReaderFragment : Fragment() {
             handled
         }
 
+        webView.setOnScrollChangeListener { _, _, _, _, _ ->
+            if (!viewModel.settings.value.isPaged) {
+                updatePagesFromWebView()
+            }
+        }
+
         webView.evaluateJavascript("document.body.scrollWidth") {
             Log.d("WIDTH", it)
         }
 
         setupReaderSettings(view)
         setupAiSummary(view)
+        setupPageCounter(view)
     }
 
     private fun showText(view: View) {
@@ -228,11 +239,14 @@ class EpubReaderFragment : Fragment() {
             webView.postDelayed({
                 webView.evaluateJavascript("document.body.scrollWidth", null)
             }, 100)
+            updatePagesFromWebView()
         }
     }
 
-    class SwipeGestureListener(private val webView: WebView) :
-        GestureDetector.SimpleOnGestureListener() {
+    class SwipeGestureListener(
+        private val webView: WebView,
+        private val onPageChanged: () -> Unit
+    ) : GestureDetector.SimpleOnGestureListener() {
             private val SWIPE_THRESHOLD = 100
             private val SWIPE_VELOCITY_THRESHOLD = 100
             private var isAnimating = false
@@ -276,8 +290,10 @@ class EpubReaderFragment : Fragment() {
                 })();
                 """.trimIndent()) {
                 webView.evaluateJavascript("document.body.scrollLeft") { scroll ->
-                    Log.d("SCROLL_POS", "New scroll: $scroll")
-                    webView.postDelayed({ isAnimating = false }, 300)
+                    webView.postDelayed({
+                        isAnimating = false
+                        onPageChanged()
+                    }, 300)
                 }
             }
         }
@@ -295,7 +311,10 @@ class EpubReaderFragment : Fragment() {
                 document.body.scrollLeft = Math.max(0, prevPage * pageWidth);
             })();
             """.trimIndent()) {
-                webView.postDelayed({ isAnimating = false }, 300)
+                webView.postDelayed({
+                    isAnimating = false
+                    onPageChanged()
+                }, 300)
             }
         }
     }
@@ -330,6 +349,62 @@ class EpubReaderFragment : Fragment() {
         }
     }
 
+    fun setupPageCounter(view: View) {
+        val pageCounterTv = view.findViewById<TextView>(R.id.pageCounterTv)
+
+        lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                launch {
+                    viewModel.currentPage.collect { current ->
+                        updateCounterText(pageCounterTv)
+                    }
+                }
+                launch {
+                    viewModel.totalPages.collect { total ->
+                        updateCounterText(pageCounterTv)
+                    }
+                }
+            }
+        }
+
+    }
+
+    private fun updateCounterText(textView: TextView) {
+        textView.text = "${viewModel.currentPage.value} / ${viewModel.totalPages.value}"
+    }
+
+    private fun updatePagesFromWebView() {
+        val js = """
+            (function() {
+                const body = document.body;
+                const html = document.documentElement;
+                let current = 0;
+                let total = 0;
+                
+                if (html.style.overflow === 'hidden') { // Paged mode
+                    const pageWidth = window.innerWidth;
+                    const totalWidth = body.scrollWidth;
+                    current = Math.round(body.scrollLeft / pageWidth) + 1;
+                    total = Math.max(1, Math.round(totalWidth / pageWidth));
+                } else { // Scroll mode
+                    const viewHeight = window.innerHeight;
+                    const totalHeight = body.scrollHeight;
+                    current = Math.round(window.pageYOffset / viewHeight) + 1;
+                    total = Math.max(1, Math.round(totalHeight / viewHeight));
+                }
+                return current + "," + total;
+            })();
+        """.trimIndent()
+
+        webView.evaluateJavascript(js) { result ->
+            val parts = result?.replace("\"", "")?.split(",")
+            if (parts?.size == 2) {
+                val current = parts[0].toIntOrNull() ?: 1
+                val total = parts[1].toIntOrNull() ?: 1
+                viewModel.updatePageInfo(current, total)
+            }
+        }
+    }
 
 
 }

@@ -23,7 +23,6 @@ class BookListAdapter(
     private val onOpenBookDetails: (Book) -> Unit
 ) : ListAdapter<UiBookItem, BookListAdapter.BookViewHolder>(BookDiffCallback()) {
 
-
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): BookViewHolder {
         val inflater = LayoutInflater.from(parent.context)
         val view = when (viewType) {

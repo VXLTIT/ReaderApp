@@ -80,6 +80,10 @@ class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
             }
         }
 
+        binding.resetBtn.setOnClickListener {
+            viewModel.resetToDefaultSettings()
+        }
+
     }
 
     private fun observeSettings() {

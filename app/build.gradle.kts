@@ -71,6 +71,7 @@ dependencies {
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.room.ktx)
     implementation(libs.androidx.room.runtime)
+    implementation("androidx.datastore:datastore-preferences:1.2.1")
     implementation("com.github.psiegman:epublib:69ac6b0")
     implementation("com.google.dagger:hilt-android:2.57.1")
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")

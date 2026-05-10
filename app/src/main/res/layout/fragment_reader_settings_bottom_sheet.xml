@@ -15,7 +15,8 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Размер шрифта"/>
+            android:text="Размер шрифта"
+            android:textStyle="bold" />
 
         <com.google.android.material.slider.Slider
             android:id="@+id/sliderFontSize"
@@ -55,7 +56,8 @@
         <TextView
             android:text="Режим чтения"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
+            android:layout_height="wrap_content"
+            android:textStyle="bold" />
 
         <androidx.appcompat.widget.SwitchCompat
             android:id="@+id/switchPaged"
@@ -67,7 +69,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="Выравнивание"
-            android:layout_marginTop="16dp"
+            android:layout_marginTop="10dp"
             android:textStyle="bold" />
 
         <com.google.android.material.button.MaterialButtonToggleGroup
@@ -115,7 +117,10 @@
         <TextView
             android:text="Поля"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:textStyle="bold"
+            android:layout_marginBottom="5dp"
+            android:layout_marginTop="10dp"/>
 
         <com.google.android.material.slider.Slider
             android:layout_height="wrap_content"
@@ -125,5 +130,19 @@
             android:valueTo="180"
             android:stepSize="1.0"/>
 
+        <TextView
+            android:text="Настройки по умолчанию"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:textStyle="bold"
+            android:layout_marginBottom="5dp"/>
+
+        <Button
+            android:id="@+id/resetBtn"
+            style="@style/Widget.MaterialComponents.Button.TextButton"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Вернуть настройки по умолчанию"/>
     </LinearLayout>
 </FrameLayout>

@@ -2,17 +2,22 @@ package com.example.readerapp.ui.reader.epubReader
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.readerapp.data.repository.AiRepository
 import com.example.readerapp.data.repository.BookRepository
+import com.example.readerapp.data.repository.SettingsRepository
 import com.example.readerapp.domain.ai.GeminiAiService
 import com.example.readerapp.domain.manager.FileSystemManager
 import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.domain.model.TextAlignment
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import nl.siegmann.epublib.epub.EpubReader
 import java.io.File
 import java.io.FileInputStream
@@ -23,7 +28,8 @@ import javax.inject.Inject
 class EpubReaderViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val fileSystem: FileSystemManager,
-    private val aiRepository: AiRepository
+    private val aiRepository: AiRepository,
+    private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
     suspend fun getEpubHtmlByBookId(bookId: Long): String {
@@ -112,27 +118,47 @@ class EpubReaderViewModel @Inject constructor(
         return fileSystem.getBookFile(filePath)
     }
 
-    private val _settings = MutableStateFlow(ReaderSettings())
-    val settings: StateFlow<ReaderSettings> = _settings
+    val settings: StateFlow<ReaderSettings> = settingsRepository.readerSettings
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = ReaderSettings()
+        )
 
     fun updateFontSize(size: Float) {
-        _settings.update { it.copy(fontSize = size) }
+        viewModelScope.launch {
+            settingsRepository.updateSettings { it.copy(fontSize = size) }
+        }
     }
 
     fun updateFont(font: String) {
-        _settings.update { it.copy(fontFamily = font) }
+        viewModelScope.launch {
+            settingsRepository.updateSettings { it.copy(fontFamily = font) }
+        }
     }
 
     fun updatePaged(paged: Boolean) {
-        _settings.update { it.copy(isPaged = paged) }
+        viewModelScope.launch {
+            settingsRepository.updateSettings { it.copy(isPaged = paged) }
+        }
     }
 
     fun updatePadding(padding: Int) {
-        _settings.update { it.copy(horizontalPadding = padding) }
+        viewModelScope.launch {
+            settingsRepository.updateSettings { it.copy(horizontalPadding = padding) }
+        }
     }
 
     fun updateAlignment(alignment: TextAlignment) {
-        _settings.update { it.copy(alignment = alignment) }
+        viewModelScope.launch {
+            settingsRepository.updateSettings { it.copy(alignment = alignment) }
+        }
+    }
+
+    fun resetToDefaultSettings() {
+        viewModelScope.launch {
+            settingsRepository.updateSettings { ReaderSettings() }
+        }
     }
 
     fun getResourcesFromBook(book: nl.siegmann.epublib.domain.Book): Map<String?, String> {

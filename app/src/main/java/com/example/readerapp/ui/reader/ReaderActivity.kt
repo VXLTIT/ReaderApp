@@ -69,11 +69,9 @@ class ReaderActivity : AppCompatActivity() {
             val format: BookFormat = viewModel.getFormatByBookId(bookId)
 
             val readerFragment: Fragment = when (format) {
-                BookFormat.TXT -> TxtReaderFragment.newInstance(bookId)
-                BookFormat.EPUB -> EpubReaderFragment.newInstance(bookId)
                 BookFormat.PDF -> PdfReaderFragment.newInstance(bookId)
                 else -> {
-                    TxtReaderFragment.newInstance(bookId) // fallback или обработка ошибки
+                    EpubReaderFragment.newInstance(bookId)
                 }
             }
 

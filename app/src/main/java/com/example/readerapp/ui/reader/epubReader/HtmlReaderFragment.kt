@@ -1,7 +1,6 @@
 package com.example.readerapp.ui.reader.epubReader
 
 import android.annotation.SuppressLint
-import androidx.fragment.app.viewModels
 import android.os.Bundle
 import android.util.Log
 import android.view.GestureDetector
@@ -22,7 +21,6 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.example.readerapp.R
 import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.ui.reader.ReaderSettingsBottomSheetFragment
-import com.example.readerapp.ui.reader.ReaderViewModel
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import kotlin.math.abs
@@ -44,7 +42,7 @@ class EpubReaderFragment : Fragment() {
 
     private var isPageLoaded = false
 
-    private val viewModel: EpubReaderViewModel by activityViewModels()
+    private val viewModel: HtmlReaderViewModel by activityViewModels()
     private lateinit var webView: WebView
     private var bookId: Long = -1
 
@@ -57,14 +55,16 @@ class EpubReaderFragment : Fragment() {
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                               savedInstanceState: Bundle?): View {
-        return inflater.inflate(R.layout.fragment_epub_reader, container, false)
+        return inflater.inflate(R.layout.fragment_html_reader, container, false)
     }
 
     @SuppressLint("ClickableViewAccessibility")
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        showText(view)
+        viewModel.initLoad(bookId)
+
+        observeBookContent()
 
         webView = view.findViewById(R.id.bookWebView)
         webView.settings.javaScriptEnabled = true
@@ -75,9 +75,9 @@ class EpubReaderFragment : Fragment() {
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                 val url = request.url.toString()
-
                 return !url.startsWith("https://appassets.androidplatform.net")
             }
+
         }
 
         val webSettings = webView.settings
@@ -121,11 +121,15 @@ class EpubReaderFragment : Fragment() {
         setupPageCounter(view)
     }
 
-    private fun showText(view: View) {
+    private fun observeBookContent() {
         lifecycleScope.launch {
-            val html = viewModel.getEpubHtmlByBookId(bookId)
-
-            view.findViewById<WebView>(R.id.bookWebView).loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.bookHtml.collect { html ->
+                    if (html != null) {
+                        webView.loadDataWithBaseURL(null, html, "text/html", "utf-8", null)
+                    }
+                }
+            }
         }
     }
 

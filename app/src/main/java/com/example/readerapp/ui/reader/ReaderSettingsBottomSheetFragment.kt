@@ -4,21 +4,16 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.RadioGroup
-import android.widget.Switch
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.readerapp.R
 import com.example.readerapp.databinding.FragmentReaderSettingsBottomSheetBinding
-import com.example.readerapp.databinding.FragmentSettingsBinding
 import com.example.readerapp.domain.model.TextAlignment
-import com.example.readerapp.ui.reader.epubReader.EpubReaderViewModel
+import com.example.readerapp.ui.reader.epubReader.HtmlReaderViewModel
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
-import com.google.android.material.slider.Slider
 import kotlinx.coroutines.launch
-import java.util.zip.Inflater
 
 class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
 
@@ -26,7 +21,7 @@ class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
         fun newInstance() = ReaderSettingsBottomSheetFragment()
     }
 
-    private val viewModel: EpubReaderViewModel by activityViewModels()
+    private val viewModel: HtmlReaderViewModel by activityViewModels()
     private var _binding: FragmentReaderSettingsBottomSheetBinding? = null
     private val binding get() = _binding!!
 

@@ -3,10 +3,10 @@ package com.example.readerapp.ui.reader.epubReader
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.repository.AiRepository
 import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.data.repository.SettingsRepository
-import com.example.readerapp.domain.ai.GeminiAiService
 import com.example.readerapp.domain.manager.FileSystemManager
 import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.domain.model.TextAlignment
@@ -16,7 +16,6 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import nl.siegmann.epublib.epub.EpubReader
 import java.io.File
@@ -25,18 +24,54 @@ import java.nio.charset.Charset
 import javax.inject.Inject
 
 @HiltViewModel
-class EpubReaderViewModel @Inject constructor(
+class HtmlReaderViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val fileSystem: FileSystemManager,
     private val aiRepository: AiRepository,
     private val settingsRepository: SettingsRepository
 ) : ViewModel() {
 
-    suspend fun getEpubHtmlByBookId(bookId: Long): String {
+    private val _bookHtml = MutableStateFlow<String?>(null)
+    val bookHtml: StateFlow<String?> = _bookHtml
 
+    fun initLoad(bookId: Long) {
+        if (_bookHtml.value == null) {
+            loadBook(bookId)
+        }
+    }
+
+    private fun loadBook(bookId: Long) {
+        viewModelScope.launch {
+            try {
+                val format = getFormatByBookId(bookId)
+                val file = getFileByBookId(bookId)
+
+                val rawContent = when (format) {
+                    BookFormat.EPUB -> loadEpubHtml(file)
+                    BookFormat.TXT -> loadTxtHtml(file)
+                    BookFormat.FB2 -> loadFb2Html(file)
+                    else -> loadTxtHtml(file)
+                }
+                _bookHtml.value = wrapInHtmlTemplate(rawContent)
+            } catch (e: Exception) {
+                Log.e("ReaderViewModel", "Error loading book", e)
+                _bookHtml.value = "<html><body>Error: ${e.message}</body></html>"
+            }
+        }
+    }
+
+
+    suspend fun getFileByBookId(bookId: Long): File {
+        val filePath = bookRepository.observeFiles(bookId)
+            .first()
+            .first()
+            .filePath
+        return fileSystem.getBookFile(filePath)
+    }
+
+    suspend fun loadEpubHtml(file: File): String {
         // TODO write great code (now you load the whole text in the book)
 
-        val file = getFileByBookId(bookId)
         FileInputStream(file).use { inputStream ->
             val book = EpubReader().readEpub(inputStream)
 
@@ -79,7 +114,23 @@ class EpubReaderViewModel @Inject constructor(
             val htmlWithImages = insertImageToHtml(imageMap, rawHtml)
             setRawHtml(htmlWithImages)
             // TODO make that you can change scroll-behavior
-            return """
+            return htmlWithImages
+        }
+    }
+
+    private fun loadTxtHtml(file: File): String {
+        return file.readText().replace("\n", "<br>")
+    }
+
+    private fun loadFb2Html(file: File): String {
+        // TODO Implement fb2 reader
+        return "hello, it's not implemented yet"
+    }
+
+    private fun wrapInHtmlTemplate(content: String): String {
+        if (content.trim().startsWith("<html", ignoreCase = true)) return content
+
+        return """
             <html>
             <head>
                 <meta charset="utf-8">
@@ -88,34 +139,21 @@ class EpubReaderViewModel @Inject constructor(
                         transition: all 0.2s ease;
                         scroll-behavior: smooth;
                     }
-                    
                     img {
                         max-width: 100%;
                         height: auto;
                         break-inside: avoid;
                     }
-
                     p {
                         text-align: justify;
                     }
-                   
                 </style>
             </head>
             <body>
-                $htmlWithImages
+                $content
             </body>
             </html>
         """.trimIndent()
-        }
-    }
-
-
-    suspend fun getFileByBookId(bookId: Long): File {
-        val filePath = bookRepository.observeFiles(bookId)
-            .first()
-            .first()
-            .filePath
-        return fileSystem.getBookFile(filePath)
     }
 
     val settings: StateFlow<ReaderSettings> = settingsRepository.readerSettings
@@ -235,6 +273,15 @@ class EpubReaderViewModel @Inject constructor(
     fun updatePageInfo(current: Int, total: Int) {
         _currentPage.value = current
         _totalPages.value = total
+    }
+
+    suspend fun getFormatByBookId(bookId: Long): BookFormat {
+        val format = bookRepository.observeFiles(bookId)
+            .first()
+            .first()
+            .format
+
+        return BookFormat.fromExtension(format)!!
     }
 
 

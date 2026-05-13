@@ -19,6 +19,9 @@ class ReadingRepository @Inject constructor (
     fun observeProgress(bookId: Long): Flow<ReadingProgress?> =
         readingProgressDao.observeProgressForBook(bookId)
 
+    suspend fun getProgressForBook(bookId: Long): ReadingProgress? =
+        readingProgressDao.getProgressForBook(bookId)
+
     suspend fun setProgress(progress: ReadingProgress) =
         readingProgressDao.insert(progress)
 

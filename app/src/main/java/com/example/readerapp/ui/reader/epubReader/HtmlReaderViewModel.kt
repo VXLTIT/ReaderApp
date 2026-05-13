@@ -15,12 +15,15 @@ import com.example.readerapp.domain.manager.FileSystemManager
 import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.domain.model.TextAlignment
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import nl.siegmann.epublib.epub.EpubReader
@@ -46,33 +49,34 @@ class HtmlReaderViewModel @Inject constructor(
     val bookHtml: StateFlow<String?> = _bookHtml
 
     fun initLoad(bookId: Long) {
-        if (_bookHtml.value == null) {
-            loadBook(bookId)
+        if (_bookHtml.value != null) return
+
+        viewModelScope.launch {
             loadSavedProgress(bookId)
+            loadBook(bookId)
         }
     }
 
-    private fun loadBook(bookId: Long) {
-        viewModelScope.launch {
-            try {
-                val format = getFormatByBookId(bookId)
-                val file = getFileByBookId(bookId)
+    private suspend fun loadBook(bookId: Long) {
+        try {
+            val format = getFormatByBookId(bookId)
+            val file = getFileByBookId(bookId)
 
-                val rawContent = when (format) {
-                    BookFormat.EPUB -> loadEpubHtml(file)
-                    BookFormat.TXT -> loadTxtHtml(file)
-                    BookFormat.FB2 -> loadFb2Html(file)
-                    else -> loadTxtHtml(file)
-                }
-
-                setRawHtml(rawContent)
-
-                _bookHtml.value = wrapInHtmlTemplate(rawContent)
-            } catch (e: Exception) {
-                Log.e("ReaderViewModel", "Error loading book", e)
-                _bookHtml.value = "<html><body>Error: ${e.message}</body></html>"
+            val rawContent = when (format) {
+                BookFormat.EPUB -> loadEpubHtml(file)
+                BookFormat.TXT -> loadTxtHtml(file)
+                BookFormat.FB2 -> loadFb2Html(file)
+                else -> loadTxtHtml(file)
             }
+
+            setRawHtml(rawContent)
+
+            _bookHtml.value = wrapInHtmlTemplate(rawContent)
+        } catch (e: Exception) {
+            Log.e("ReaderViewModel", "Error loading book", e)
+            _bookHtml.value = "<html><body>Error: ${e.message}</body></html>"
         }
+
     }
 
 
@@ -408,12 +412,16 @@ class HtmlReaderViewModel @Inject constructor(
         _savedPercent.value = percent
     }
 
-    fun loadSavedProgress(bookId: Long) {
-        viewModelScope.launch {
-            val progress = readingRepository.observeProgress(bookId).first()
-            _savedParagraphIndex.value = progress?.position?.toInt() ?: 0
-            _savedPercent.value = progress?.percentage ?: 0f
-        }
+    suspend fun loadSavedProgress(bookId: Long) {
+        val progress = readingRepository.getProgressForBook(bookId)
+
+        _savedParagraphIndex.value =
+            progress?.position?.toIntOrNull() ?: 0
+
+        _savedPercent.value =
+            progress?.percentage ?: 0f
+
+        _progressLoaded.value = true
     }
 
     fun saveProgress(bookId: Long, paragraphIndex: Int, percentage: Float) {
@@ -430,19 +438,24 @@ class HtmlReaderViewModel @Inject constructor(
         }
     }
 
+    private var lastPendingIndex: Int = -1
+    private var lastPendingPercent: Float = 0f
+
+    private val _progressLoaded = MutableStateFlow(false)
+    val progressLoaded: StateFlow<Boolean> = _progressLoaded
+
     private var debounceSaveJob: Job? = null
     fun onProgressChanged(bookId: Long, index: Int, percent: Float) {
-        debounceSaveJob?.cancel()
+        lastPendingIndex = index
+        lastPendingPercent = percent
 
+        updateCurrentIndex(index, percent)
+
+        debounceSaveJob?.cancel()
         debounceSaveJob = viewModelScope.launch {
-            delay(2000)
-            try {
-                saveProgress(bookId, index, percent)
-            } catch (e: Exception) {
-                Log.e("ReaderViewModel", "Error saving progress", e)
-            }
+            delay(30000)
+            saveProgress(bookId, index, percent)
         }
     }
-
 
 }

@@ -46,9 +46,9 @@ class BookManager(
         Log.d("LOG", "i'm before when(bookManager)")
         return when (format) {
             BookFormat.EPUB -> parseEpubInfo(bookFile, localFileName, fileSize)
+            BookFormat.FB2 -> parseFb2Info(bookFile, localFileName, fileSize)
             BookFormat.PDF -> parsePdfInfo(bookFile, originalFileName, fileSize)
             BookFormat.TXT -> parseTxtInfo(bookFile, originalFileName, fileSize)
-            BookFormat.FB2 -> parseFb2Info(bookFile, originalFileName, fileSize)
             BookFormat.ZIP -> null
             BookFormat.UNKNOWN -> null
         }
@@ -132,7 +132,8 @@ class BookManager(
                 publishDate = null,
                 identifier = null,
                 subject = null,
-                fileName = fileName,                format = BookFormat.FB2,
+                fileName = fileName,
+                format = BookFormat.FB2,
                 fileSize = fileSize,
                 coverImage = null,
                 fileHash = fileHash

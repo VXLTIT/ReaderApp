@@ -18,10 +18,14 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import nl.siegmann.epublib.epub.EpubReader
+import org.w3c.dom.Element
+import org.w3c.dom.Node
 import java.io.File
 import java.io.FileInputStream
 import java.nio.charset.Charset
 import javax.inject.Inject
+import javax.xml.parsers.DocumentBuilderFactory
+import kotlin.io.path.getAttribute
 
 @HiltViewModel
 class HtmlReaderViewModel @Inject constructor(
@@ -113,7 +117,7 @@ class HtmlReaderViewModel @Inject constructor(
             val imageMap = getResourcesFromBook(book)
             val htmlWithImages = insertImageToHtml(imageMap, rawHtml)
             setRawHtml(htmlWithImages)
-            // TODO make that you can change scroll-behavior
+
             return htmlWithImages
         }
     }
@@ -123,8 +127,35 @@ class HtmlReaderViewModel @Inject constructor(
     }
 
     private fun loadFb2Html(file: File): String {
-        // TODO Implement fb2 reader
-        return "hello, it's not implemented yet"
+        return try {
+            val factory = DocumentBuilderFactory.newInstance()
+            val builder = factory.newDocumentBuilder()
+            val doc = builder.parse(file)
+
+            val imageMap = mutableMapOf<String?, String>()
+            val binaries = doc.getElementsByTagName("binary")
+            for (i in 0 until binaries.length) {
+                val binary = binaries.item(i) as Element
+                val id = binary.getAttribute("id")
+                val contentType = binary.getAttribute("content-type")
+                val base64Data = binary.textContent.trim().replace("\n", "").replace("\r", "")
+                imageMap[id] = "data:$contentType;base64, $base64Data"
+            }
+
+            val bodyList = doc.getElementsByTagName("body")
+            val htmlResult = StringBuilder()
+
+            for (i in 0 until bodyList.length) {
+                val body = bodyList.item(i)
+                htmlResult.append(convertNodeToHtml(body, imageMap))
+            }
+            htmlResult.toString()
+        } catch (e: Exception) {
+            Log.e("FB2_parser", "Error parsing Fb2", e)
+            "Error parsing Fb2: ${e.message}"
+        }
+
+
     }
 
     private fun wrapInHtmlTemplate(content: String): String {
@@ -205,7 +236,8 @@ class HtmlReaderViewModel @Inject constructor(
         val imageMap = resources
             .filter { it.mediaType.name.startsWith("image") }
             .associate { res ->
-                val base64 = android.util.Base64.encodeToString(res.data, android.util.Base64.NO_WRAP)
+                val base64 =
+                    android.util.Base64.encodeToString(res.data, android.util.Base64.NO_WRAP)
                 val mime = res.mediaType.name
                 val fileName = res.href
 
@@ -216,7 +248,10 @@ class HtmlReaderViewModel @Inject constructor(
     }
 
     fun insertImageToHtml(imageMap: Map<String?, String>, html: String): String {
-        val imgRegex = Regex("""(?:<img[^>]+src=|<image[^>]+xlink:href=)["']([^"']+)["']""", RegexOption.IGNORE_CASE)
+        val imgRegex = Regex(
+            """(?:<img[^>]+src=|<image[^>]+xlink:href=)["']([^"']+)["']""",
+            RegexOption.IGNORE_CASE
+        )
 
         return imgRegex.replace(html) { matchResult ->
             val fullTag = matchResult.value
@@ -244,7 +279,8 @@ class HtmlReaderViewModel @Inject constructor(
     private var plainTextCache: String = ""
 
     fun setRawHtml(html: String) {
-        plainTextCache = android.text.Html.fromHtml(html, android.text.Html.FROM_HTML_MODE_LEGACY).toString()
+        plainTextCache =
+            android.text.Html.fromHtml(html, android.text.Html.FROM_HTML_MODE_LEGACY).toString()
     }
 
     fun getTextForSummary(currentProgress: Float, pagesToBack: Int = 5): String {
@@ -283,6 +319,71 @@ class HtmlReaderViewModel @Inject constructor(
 
         return BookFormat.fromExtension(format)!!
     }
+
+    private fun convertNodeToHtml(node: Node, imageMap: Map<String?, String>): String {
+        val sb = StringBuilder()
+
+        val children = node.childNodes
+        for (i in 0 until children.length) {
+            val child = children.item(i)
+
+            when (child.nodeName) {
+                "section" -> {
+                    sb.append("<section>").append(convertNodeToHtml(child, imageMap))
+                        .append("</section>")
+                }
+
+                "title" -> {
+                    sb.append("<h2 style='text-align:center;'>")
+                        .append(convertNodeToHtml(child, imageMap)).append("</h2>")
+                }
+
+                "p" -> {
+                    sb.append("<p>").append(convertNodeToHtml(child, imageMap)).append("</p>")
+                }
+
+                "strong" -> {
+                    sb.append("<b>").append(convertNodeToHtml(child, imageMap)).append("</b>")
+                }
+
+                "emphasis" -> {
+                    sb.append("<i>").append(convertNodeToHtml(child, imageMap)).append("</i>")
+                }
+
+                "empty-line" -> {
+                    sb.append("<br/>")
+                }
+
+                "image" -> {
+                    val href = (child as Element).getAttribute("l:href")
+                        ?: child.getAttribute("xlink:href")
+                    val cleanHref = href.replace("#", "")
+                    val base64 = imageMap[cleanHref]
+                    if (base64 != null) {
+                        sb.append("<img src=\"$base64\" />")
+                    }
+                }
+
+                "cite" -> {
+                    sb.append("<blockquote style='font-style: italic; border-left: 2px solid #ccc; padding-left: 10px;'>")
+                        .append(convertNodeToHtml(child, imageMap))
+                        .append("</blockquote>")
+                }
+
+                "#text" -> {
+                    sb.append(child.nodeValue)
+                }
+
+                else -> {
+                    if (child.hasChildNodes()) {
+                        sb.append(convertNodeToHtml(child, imageMap))
+                    }
+                }
+            }
+        }
+        return sb.toString()
+    }
+
 
 
 }

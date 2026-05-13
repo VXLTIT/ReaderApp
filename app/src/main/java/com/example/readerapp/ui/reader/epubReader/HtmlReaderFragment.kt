@@ -63,9 +63,6 @@ class EpubReaderFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         viewModel.initLoad(bookId)
-
-        observeBookContent()
-
         webView = view.findViewById(R.id.bookWebView)
         webView.settings.javaScriptEnabled = true
 
@@ -77,7 +74,17 @@ class EpubReaderFragment : Fragment() {
                 val url = request.url.toString()
                 return !url.startsWith("https://appassets.androidplatform.net")
             }
+            override fun onPageFinished(view: WebView?, url: String?) {
+                isPageLoaded = true
+                applySettings(viewModel.settings.value)
 
+                val savedIdx = viewModel.savedParagraphIndex.value
+                if (savedIdx > 0) {
+                    webView.postDelayed({
+                        waitForPaginationAndScroll(savedIdx)
+                    }, 100)
+                }
+            }
         }
 
         val webSettings = webView.settings
@@ -115,6 +122,7 @@ class EpubReaderFragment : Fragment() {
         webView.evaluateJavascript("document.body.scrollWidth") {
             Log.d("WIDTH", it)
         }
+        observeBookContent()
 
         setupReaderSettings(view)
         setupAiSummary(view)
@@ -139,13 +147,6 @@ class EpubReaderFragment : Fragment() {
                 parentFragmentManager,
                 "ReaderSettings"
             )
-        }
-
-        webView.webViewClient = object : WebViewClient() {
-            override fun onPageFinished(view: WebView?, url: String?) {
-                isPageLoaded = true
-                applySettings(viewModel.settings.value)
-            }
         }
 
         lifecycleScope.launch {
@@ -251,9 +252,9 @@ class EpubReaderFragment : Fragment() {
         private val webView: WebView,
         private val onPageChanged: () -> Unit
     ) : GestureDetector.SimpleOnGestureListener() {
-            private val SWIPE_THRESHOLD = 100
-            private val SWIPE_VELOCITY_THRESHOLD = 100
-            private var isAnimating = false
+        private val SWIPE_THRESHOLD = 100
+        private val SWIPE_VELOCITY_THRESHOLD = 100
+        private var isAnimating = false
 
         override fun onFling(
             e1: MotionEvent?,
@@ -384,7 +385,22 @@ class EpubReaderFragment : Fragment() {
                 const html = document.documentElement;
                 let current = 0;
                 let total = 0;
+                let percent = 0;
                 
+                
+                const ps = document.querySelectorAll('p[data-idx]');
+                let topParagraph = ps[0];
+                
+                for (let p of ps) {
+                    const rect = p.getBoundingClientRect();
+                    // Находим первый параграф, который виден на экране
+                    if (rect.bottom > 0 && rect.right > 0) {
+                        topParagraph = p;
+                        break;
+                    }
+                }
+                const index = topParagraph ? parseInt(topParagraph.getAttribute('data-idx')) : 0;
+                        
                 if (html.style.overflow === 'hidden') { // Paged mode
                     const pageWidth = window.innerWidth;
                     const totalWidth = body.scrollWidth;
@@ -396,19 +412,110 @@ class EpubReaderFragment : Fragment() {
                     current = Math.round(window.pageYOffset / viewHeight) + 1;
                     total = Math.max(1, Math.round(totalHeight / viewHeight));
                 }
-                return current + "," + total;
+                percent = current / total;
+                
+                return JSON.stringify({index: index, percent: percent});
             })();
         """.trimIndent()
 
         webView.evaluateJavascript(js) { result ->
-            val parts = result?.replace("\"", "")?.split(",")
-            if (parts?.size == 2) {
-                val current = parts[0].toIntOrNull() ?: 1
-                val total = parts[1].toIntOrNull() ?: 1
-                viewModel.updatePageInfo(current, total)
+            try {
+                val json = org.json.JSONObject(result.removeSurrounding("\"").replace("\\", ""))
+                val index = json.getInt("index")
+                val percent = json.getDouble("percent").toFloat()
+
+                viewModel.onProgressChanged(bookId, index, percent)
+
+            } catch (e: Exception) {
+                Log.e("Progress", "Error parsing progress", e)
             }
         }
     }
+
+    private fun waitForPaginationAndScroll(index: Int) {
+
+        val js = """
+    (function() {
+
+        return new Promise((resolve) => {
+
+            const body = document.body;
+
+            let lastWidth = 0;
+            let stableCount = 0;
+
+            function check() {
+
+                const width = body.scrollWidth;
+
+                if (width === lastWidth) {
+                    stableCount++;
+                } else {
+                    stableCount = 0;
+                }
+
+                lastWidth = width;
+
+                if (stableCount >= 5) {
+                    resolve(true);
+                    return;
+                }
+
+                requestAnimationFrame(check);
+            }
+
+            check();
+        });
+
+    })();
+    """.trimIndent()
+
+        webView.evaluateJavascript(js) {
+            scrollToParagraph(index)
+        }
+    }
+
+
+    private fun scrollToParagraph(index: Int) {
+        val js = """
+        (function() {
+    
+            const target = document.querySelector('p[data-idx="$index"]');
+    
+            if (!target) {
+                return;
+            }
+    
+            const body = document.body;
+            const html = document.documentElement;
+    
+            const isPaged = html.style.overflow === 'hidden';
+    
+            if (isPaged) {
+    
+                const targetLeft = target.offsetLeft;
+    
+                const pageWidth = window.innerWidth;
+    
+                const page = Math.floor(targetLeft / pageWidth);
+    
+                body.scrollLeft = page * pageWidth;
+    
+            } else {
+    
+                target.scrollIntoView({
+                    block: 'start'
+                });
+    
+            }
+    
+        })();
+        """.trimIndent()
+
+        webView.evaluateJavascript(js, null)
+    }
+
+
 
 
 }

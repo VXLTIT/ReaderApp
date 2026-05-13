@@ -5,5 +5,6 @@ enum class PositionType {
     ABSOLUTE,          // абсолютная позиция в тексте
     CHAPTER_OFFSET,    // позиция внутри главы
     WEBVIEW_SCROLL_Y,  // позиция скролла
-    EPUB_CFI           // EPUB CFI позиция
+    EPUB_CFI,           // EPUB CFI позиция
+    PARAGRAPH_ID
 }

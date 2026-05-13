@@ -1,16 +1,22 @@
 package com.example.readerapp.ui.reader.epubReader
 
+import android.health.connect.datatypes.units.Percentage
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.readerapp.data.model.BookFormat
+import com.example.readerapp.data.model.PositionType
+import com.example.readerapp.data.model.ReadingProgress
 import com.example.readerapp.data.repository.AiRepository
 import com.example.readerapp.data.repository.BookRepository
+import com.example.readerapp.data.repository.ReadingRepository
 import com.example.readerapp.data.repository.SettingsRepository
 import com.example.readerapp.domain.manager.FileSystemManager
 import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.domain.model.TextAlignment
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,7 +38,8 @@ class HtmlReaderViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val fileSystem: FileSystemManager,
     private val aiRepository: AiRepository,
-    private val settingsRepository: SettingsRepository
+    private val settingsRepository: SettingsRepository,
+    private val readingRepository: ReadingRepository
 ) : ViewModel() {
 
     private val _bookHtml = MutableStateFlow<String?>(null)
@@ -41,6 +48,7 @@ class HtmlReaderViewModel @Inject constructor(
     fun initLoad(bookId: Long) {
         if (_bookHtml.value == null) {
             loadBook(bookId)
+            loadSavedProgress(bookId)
         }
     }
 
@@ -56,6 +64,9 @@ class HtmlReaderViewModel @Inject constructor(
                     BookFormat.FB2 -> loadFb2Html(file)
                     else -> loadTxtHtml(file)
                 }
+
+                setRawHtml(rawContent)
+
                 _bookHtml.value = wrapInHtmlTemplate(rawContent)
             } catch (e: Exception) {
                 Log.e("ReaderViewModel", "Error loading book", e)
@@ -159,8 +170,10 @@ class HtmlReaderViewModel @Inject constructor(
     }
 
     private fun wrapInHtmlTemplate(content: String): String {
-        if (content.trim().startsWith("<html", ignoreCase = true)) return content
-
+        var index = 0
+        val indexedContent = content.replace(Regex("<p(>|\\s+[^>]*>)")) {
+            "<p data-idx=\"${index++}\"${it.groupValues[1]}"
+        }
         return """
             <html>
             <head>
@@ -181,7 +194,7 @@ class HtmlReaderViewModel @Inject constructor(
                 </style>
             </head>
             <body>
-                $content
+                $indexedContent
             </body>
             </html>
         """.trimIndent()
@@ -384,6 +397,52 @@ class HtmlReaderViewModel @Inject constructor(
         return sb.toString()
     }
 
+    private val _savedParagraphIndex = MutableStateFlow(0)
+    val savedParagraphIndex: StateFlow<Int> = _savedParagraphIndex
+
+    private val _savedPercent = MutableStateFlow(0f)
+    val savedPercent: StateFlow<Float> = _savedPercent
+
+    fun updateCurrentIndex(index: Int, percent: Float) {
+        _savedParagraphIndex.value = index
+        _savedPercent.value = percent
+    }
+
+    fun loadSavedProgress(bookId: Long) {
+        viewModelScope.launch {
+            val progress = readingRepository.observeProgress(bookId).first()
+            _savedParagraphIndex.value = progress?.position?.toInt() ?: 0
+            _savedPercent.value = progress?.percentage ?: 0f
+        }
+    }
+
+    fun saveProgress(bookId: Long, paragraphIndex: Int, percentage: Float) {
+        viewModelScope.launch {
+            val progress = ReadingProgress(
+                bookId = bookId,
+                chapterId = null,
+                position = paragraphIndex.toString(),
+                positionType = PositionType.PARAGRAPH_ID,
+                percentage = percentage,
+                updatedAt = System.currentTimeMillis()
+            )
+            readingRepository.setProgress(progress)
+        }
+    }
+
+    private var debounceSaveJob: Job? = null
+    fun onProgressChanged(bookId: Long, index: Int, percent: Float) {
+        debounceSaveJob?.cancel()
+
+        debounceSaveJob = viewModelScope.launch {
+            delay(2000)
+            try {
+                saveProgress(bookId, index, percent)
+            } catch (e: Exception) {
+                Log.e("ReaderViewModel", "Error saving progress", e)
+            }
+        }
+    }
 
 
 }

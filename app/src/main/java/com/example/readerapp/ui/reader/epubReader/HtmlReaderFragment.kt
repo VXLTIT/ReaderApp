@@ -23,8 +23,12 @@ import com.example.readerapp.R
 import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.ui.reader.ReaderSettingsBottomSheetFragment
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import org.json.JSONObject
 import kotlin.math.abs
 
 private const val ARG_BOOK_ID = "bookId"
@@ -120,6 +124,11 @@ class EpubReaderFragment : Fragment() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 isPageLoaded = true
                 applySettings(viewModel.settings.value)
+
+                val index = viewModel.savedParagraphIndex.value
+                if (index > 0) {
+                    scrollToParagraph(index)
+                }
             }
         }
 
@@ -435,7 +444,177 @@ class EpubReaderFragment : Fragment() {
     }
 
 
+//    private fun tryScrollWithRetry(index: Int, attempts: Int = 0) {
+//        if (attempts > 15) {
+//            Log.e("ScrollDebug", "FAILED: Max attempts reached. Index $index not found or layout not ready.")
+//            isFirstLoad = false
+//            isRestoringProgress = false
+//            return
+//        }
+//
+//        val jsCheck = """
+//            (function() {
+//                const target =
+//                    document.querySelector('p[data-idx="$index"]');
+//
+//                return !!target;
+//        })()
+//        """.trimIndent()
+//
+//        webView.evaluateJavascript(jsCheck) { ready ->
+//            if (ready == "true") {
+//
+//                webView.postDelayed({
+//                    scrollToParagraph(index)
+//
+//                    webView.postDelayed({
+//                        isFirstLoad = false
+//                        isRestoringProgress = false
+//                    }, 300)
+//
+//                }, 200)
+//
+//            } else {
+//                webView.postDelayed({
+//                    tryScrollWithRetry(index, attempts + 1)
+//                }, 200)
+//            }
+//        }
+//    }
 
+
+    private fun scrollToParagraph(index: Int) {
+        val js = """
+        (function() {
+            const target = document.querySelector('p[data-idx="$index"]');
+            if (!target) return "Element not found";
+
+            const isPaged = document.documentElement.style.overflow === 'hidden';
+
+            if (isPaged) {
+                const body = document.body;
+                const pageWidth = window.innerWidth;
+
+                const rect = target.getBoundingClientRect();
+                const absoluteLeft = rect.left + body.scrollLeft;
+
+                const pageIndex = Math.floor(absoluteLeft / pageWidth);
+                body.scrollLeft = pageIndex * pageWidth;
+                return "Scrolled to page " + pageIndex;
+            } else {
+                target.scrollIntoView({ block: 'start' });
+                return "Scrolled in flow mode";
+            }
+        })();
+        """.trimIndent()
+
+        webView.evaluateJavascript(js) { result ->
+            Log.d("ScrollDebug", "Result: $result")
+        }
+    }
+
+//    private fun restoreProgressOnce() {
+//        val index = viewModel.savedParagraphIndex.value
+//        Log.d("IDX", "IDX: $index")
+//        if (index <= 0) {
+//            applySettings(viewModel.settings.value)
+//            isFirstLoad = false
+//            return
+//        }
+//
+//        isRestoringProgress = true
+//
+//        applySettings(viewModel.settings.value)
+//
+//        tryScrollWithRetry(index)
+//    }
+
+    fun saveProgressIndex() {
+        Log.d("Progress", "saveProgressIndex called")
+        val js = """
+        (function() {
+        
+            const body = document.body;
+            const html = document.documentElement;
+            const ps = document.querySelectorAll('p[data-idx]');
+            let topParagraph = ps[0];
+
+            for (let p of ps) {
+                const rect = p.getBoundingClientRect();
+
+                if (rect.bottom > 0 && rect.top < window.innerHeight) {
+                    topParagraph = p;
+                    break;
+                }
+            }
+
+            const index = topParagraph
+                ? parseInt(topParagraph.getAttribute('data-idx'))
+                : 0;
+
+            return JSON.stringify({
+                index: index,
+                percent: 0
+            });
+        })()
+        """.trimIndent()
+
+        webView.evaluateJavascript(js) { result ->
+            Log.d("Progress", "RAW RESULT = $result")
+
+            if (result.isNullOrEmpty() || result == "null") {
+                Log.d("Progress", "Result is null")
+                return@evaluateJavascript
+            }
+
+            try {
+                val cleanedJson =
+                    if (result.startsWith("\"") && result.endsWith("\"")) {
+                        result.substring(1, result.length - 1)
+                            .replace("\\\"", "\"")
+                    } else {
+                        result
+                    }
+
+                Log.d("Progress", "CLEANED = $cleanedJson")
+
+                val json = JSONObject(cleanedJson)
+
+                val index = json.getInt("index")
+                val percent = json.getDouble("percent").toFloat()
+
+                Log.d("Progress", "index=$index")
+
+                viewModel.saveProgress(bookId, index, percent)
+            } catch (e: Exception) {
+                Log.e("Progress", "Error parsing progress. Raw result: $result", e)
+            }
+        }
+    }
+
+    private var progressJob: Job? = null
+
+    override fun onResume() {
+        super.onResume()
+
+        progressJob = viewLifecycleOwner.lifecycleScope.launch {
+            while (isActive) {
+                delay(10000)
+                saveProgressIndex()
+            }
+        }
+    }
+
+    override fun onDestroyView() {
+        progressJob?.cancel()
+        super.onDestroyView()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        Log.d("Progress", "OnPause")
+        saveProgressIndex()
+    }
 
 }
 

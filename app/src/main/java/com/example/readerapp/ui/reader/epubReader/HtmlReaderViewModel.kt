@@ -66,6 +66,7 @@ class HtmlReaderViewModel @Inject constructor(
                     else -> loadTxtHtml(file)
                 }
                 _bookHtml.value = wrapInHtmlTemplate(rawContent)
+                _savedParagraphIndex.value = readingRepository.getProgressForBook(bookId)?.position?.toInt() ?: 0
             } catch (e: Exception) {
                 Log.e("ReaderViewModel", "Error loading book", e)
                 _bookHtml.value = "<html><body>Error: ${e.message}</body></html>"
@@ -395,51 +396,53 @@ class HtmlReaderViewModel @Inject constructor(
         return sb.toString()
     }
 
-//    private val _savedParagraphIndex = MutableStateFlow(0)
-//    val savedParagraphIndex: StateFlow<Int> = _savedParagraphIndex
-//
-//    private val _savedPercent = MutableStateFlow(0f)
-//    val savedPercent: StateFlow<Float> = _savedPercent
-//
+    private val _savedParagraphIndex = MutableStateFlow(0)
+    val savedParagraphIndex: StateFlow<Int> = _savedParagraphIndex
+
+    private val _savedPercent = MutableStateFlow(0f)
+    val savedPercent: StateFlow<Float> = _savedPercent
+
 //    fun updateCurrentIndex(index: Int, percent: Float) {
 //        _savedParagraphIndex.value = index
 //        _savedPercent.value = percent
 //    }
-//
-//    val _progressLoaded = MutableStateFlow(false)
-//    val progressLoaded: StateFlow<Boolean> = _progressLoaded
-//    private var lastSavedProgress: ReadingProgress? = null
-//
-//    fun saveProgress(bookId: Long, paragraphIndex: Int, percentage: Float) {
-//        viewModelScope.launch(Dispatchers.IO) {
-//            val newProgress = ReadingProgress(
-//                bookId = bookId,
-//                chapterId = null,
-//                position = paragraphIndex.toString(),
-//                positionType = PositionType.PARAGRAPH_ID,
-//                percentage = percentage,
-//                updatedAt = System.currentTimeMillis()
-//            )
-//
-//            if (lastSavedProgress?.position == newProgress.position &&
-//                Math.abs((lastSavedProgress?.percentage ?: 0f) - percentage) < 0.01) {
-//                return@launch
-//            }
-//
-//            readingRepository.setProgress(newProgress)
-//            lastSavedProgress = newProgress
-//        }
-//    }
-//
-//    private suspend fun loadSavedProgress(bookId: Long) {
-//        val saved = readingRepository.getProgressForBook(bookId)
-//        lastSavedProgress = saved
-//        _progressLoaded.value = true
-//    }
-//
-//    private var lastPendingIndex: Int = -1
-//    private var lastPendingPercent: Float = 0f
-//
+
+    val _progressLoaded = MutableStateFlow(false)
+    val progressLoaded: StateFlow<Boolean> = _progressLoaded
+    private var lastSavedProgress: ReadingProgress? = null
+
+    fun saveProgress(bookId: Long, paragraphIndex: Int, percentage: Float) {
+        viewModelScope.launch(Dispatchers.IO) {
+            val newProgress = ReadingProgress(
+                bookId = bookId,
+                chapterId = null,
+                position = paragraphIndex.toString(),
+                positionType = PositionType.PARAGRAPH_ID,
+                percentage = percentage,
+                updatedAt = System.currentTimeMillis()
+            )
+
+            if (lastSavedProgress?.position == newProgress.position &&
+                Math.abs((lastSavedProgress?.percentage ?: 0f) - percentage) < 0.01) {
+                return@launch
+            }
+
+            readingRepository.setProgress(newProgress)
+            lastSavedProgress = newProgress
+        }
+    }
+
+    private fun loadSavedProgress(bookId: Long) {
+        viewModelScope.launch {
+            val saved = readingRepository.getProgressForBook(bookId)
+            lastSavedProgress = saved
+            _progressLoaded.value = true
+        }
+    }
+
+    private var lastPendingIndex: Int = -1
+    private var lastPendingPercent: Float = 0f
+
 //    private var debounceSaveJob: Job? = null
 //    fun onProgressChanged(bookId: Long, index: Int, percent: Float) {
 //        lastPendingIndex = index

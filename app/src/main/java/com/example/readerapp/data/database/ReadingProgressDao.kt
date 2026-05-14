@@ -18,7 +18,7 @@ interface ReadingProgressDao {
     @Query("DELETE FROM ReadingProgress WHERE bookId = :bookId")
     suspend fun deleteProgressForBook(bookId: Long)
 
-    @Query("SELECT * FROM ReadingProgress WHERE bookId = :bookId ORDER BY updatedAt DESC LIMIT 1")
+    @Query("SELECT * FROM ReadingProgress WHERE bookId = :bookId LIMIT 1")
     suspend fun getProgressForBook(bookId: Long): ReadingProgress?
 
 }

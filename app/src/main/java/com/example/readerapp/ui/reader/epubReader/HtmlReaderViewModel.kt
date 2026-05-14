@@ -1,6 +1,5 @@
 package com.example.readerapp.ui.reader.epubReader
 
-import android.health.connect.datatypes.units.Percentage
 import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -17,13 +16,11 @@ import com.example.readerapp.domain.model.TextAlignment
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.last
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import nl.siegmann.epublib.epub.EpubReader
@@ -34,7 +31,6 @@ import java.io.FileInputStream
 import java.nio.charset.Charset
 import javax.inject.Inject
 import javax.xml.parsers.DocumentBuilderFactory
-import kotlin.io.path.getAttribute
 
 @HiltViewModel
 class HtmlReaderViewModel @Inject constructor(
@@ -52,31 +48,29 @@ class HtmlReaderViewModel @Inject constructor(
         if (_bookHtml.value != null) return
 
         viewModelScope.launch {
-            loadSavedProgress(bookId)
+            //loadSavedProgress(bookId)
             loadBook(bookId)
         }
     }
 
-    private suspend fun loadBook(bookId: Long) {
-        try {
-            val format = getFormatByBookId(bookId)
-            val file = getFileByBookId(bookId)
+    private fun loadBook(bookId: Long) {
+        viewModelScope.launch {
+            try {
+                val format = getFormatByBookId(bookId)
+                val file = getFileByBookId(bookId)
 
-            val rawContent = when (format) {
-                BookFormat.EPUB -> loadEpubHtml(file)
-                BookFormat.TXT -> loadTxtHtml(file)
-                BookFormat.FB2 -> loadFb2Html(file)
-                else -> loadTxtHtml(file)
+                val rawContent = when (format) {
+                    BookFormat.EPUB -> loadEpubHtml(file)
+                    BookFormat.TXT -> loadTxtHtml(file)
+                    BookFormat.FB2 -> loadFb2Html(file)
+                    else -> loadTxtHtml(file)
+                }
+                _bookHtml.value = wrapInHtmlTemplate(rawContent)
+            } catch (e: Exception) {
+                Log.e("ReaderViewModel", "Error loading book", e)
+                _bookHtml.value = "<html><body>Error: ${e.message}</body></html>"
             }
-
-            setRawHtml(rawContent)
-
-            _bookHtml.value = wrapInHtmlTemplate(rawContent)
-        } catch (e: Exception) {
-            Log.e("ReaderViewModel", "Error loading book", e)
-            _bookHtml.value = "<html><body>Error: ${e.message}</body></html>"
         }
-
     }
 
 
@@ -401,61 +395,63 @@ class HtmlReaderViewModel @Inject constructor(
         return sb.toString()
     }
 
-    private val _savedParagraphIndex = MutableStateFlow(0)
-    val savedParagraphIndex: StateFlow<Int> = _savedParagraphIndex
-
-    private val _savedPercent = MutableStateFlow(0f)
-    val savedPercent: StateFlow<Float> = _savedPercent
-
-    fun updateCurrentIndex(index: Int, percent: Float) {
-        _savedParagraphIndex.value = index
-        _savedPercent.value = percent
-    }
-
-    suspend fun loadSavedProgress(bookId: Long) {
-        val progress = readingRepository.getProgressForBook(bookId)
-
-        _savedParagraphIndex.value =
-            progress?.position?.toIntOrNull() ?: 0
-
-        _savedPercent.value =
-            progress?.percentage ?: 0f
-
-        _progressLoaded.value = true
-    }
-
-    fun saveProgress(bookId: Long, paragraphIndex: Int, percentage: Float) {
-        viewModelScope.launch {
-            val progress = ReadingProgress(
-                bookId = bookId,
-                chapterId = null,
-                position = paragraphIndex.toString(),
-                positionType = PositionType.PARAGRAPH_ID,
-                percentage = percentage,
-                updatedAt = System.currentTimeMillis()
-            )
-            readingRepository.setProgress(progress)
-        }
-    }
-
-    private var lastPendingIndex: Int = -1
-    private var lastPendingPercent: Float = 0f
-
-    private val _progressLoaded = MutableStateFlow(false)
-    val progressLoaded: StateFlow<Boolean> = _progressLoaded
-
-    private var debounceSaveJob: Job? = null
-    fun onProgressChanged(bookId: Long, index: Int, percent: Float) {
-        lastPendingIndex = index
-        lastPendingPercent = percent
-
-        updateCurrentIndex(index, percent)
-
-        debounceSaveJob?.cancel()
-        debounceSaveJob = viewModelScope.launch {
-            delay(30000)
-            saveProgress(bookId, index, percent)
-        }
-    }
+//    private val _savedParagraphIndex = MutableStateFlow(0)
+//    val savedParagraphIndex: StateFlow<Int> = _savedParagraphIndex
+//
+//    private val _savedPercent = MutableStateFlow(0f)
+//    val savedPercent: StateFlow<Float> = _savedPercent
+//
+//    fun updateCurrentIndex(index: Int, percent: Float) {
+//        _savedParagraphIndex.value = index
+//        _savedPercent.value = percent
+//    }
+//
+//    val _progressLoaded = MutableStateFlow(false)
+//    val progressLoaded: StateFlow<Boolean> = _progressLoaded
+//    private var lastSavedProgress: ReadingProgress? = null
+//
+//    fun saveProgress(bookId: Long, paragraphIndex: Int, percentage: Float) {
+//        viewModelScope.launch(Dispatchers.IO) {
+//            val newProgress = ReadingProgress(
+//                bookId = bookId,
+//                chapterId = null,
+//                position = paragraphIndex.toString(),
+//                positionType = PositionType.PARAGRAPH_ID,
+//                percentage = percentage,
+//                updatedAt = System.currentTimeMillis()
+//            )
+//
+//            if (lastSavedProgress?.position == newProgress.position &&
+//                Math.abs((lastSavedProgress?.percentage ?: 0f) - percentage) < 0.01) {
+//                return@launch
+//            }
+//
+//            readingRepository.setProgress(newProgress)
+//            lastSavedProgress = newProgress
+//        }
+//    }
+//
+//    private suspend fun loadSavedProgress(bookId: Long) {
+//        val saved = readingRepository.getProgressForBook(bookId)
+//        lastSavedProgress = saved
+//        _progressLoaded.value = true
+//    }
+//
+//    private var lastPendingIndex: Int = -1
+//    private var lastPendingPercent: Float = 0f
+//
+//    private var debounceSaveJob: Job? = null
+//    fun onProgressChanged(bookId: Long, index: Int, percent: Float) {
+//        lastPendingIndex = index
+//        lastPendingPercent = percent
+//
+//        updateCurrentIndex(index, percent)
+//
+//        debounceSaveJob?.cancel()
+//        debounceSaveJob = viewModelScope.launch {
+//            delay(30000)
+//            saveProgress(bookId, index, percent)
+//        }
+//    }
 
 }

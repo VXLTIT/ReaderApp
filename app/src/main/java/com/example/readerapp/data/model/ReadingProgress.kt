@@ -20,8 +20,7 @@ import androidx.room.PrimaryKey
     indices = [Index("bookId"), Index("chapterId")]
 )
 data class ReadingProgress(
-    @PrimaryKey(autoGenerate = true) val progressId: Long = 0,
-    val bookId: Long,
+    @PrimaryKey val bookId: Long,
     val chapterId: Long?,
     val position: String,
     val positionType: PositionType,

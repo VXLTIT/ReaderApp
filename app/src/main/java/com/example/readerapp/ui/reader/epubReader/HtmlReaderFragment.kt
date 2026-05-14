@@ -43,10 +43,10 @@ class EpubReaderFragment : Fragment() {
     }
 
     private var isPageLoaded = false
-    private var isFirstLoad = true
-    private var isRestoringProgress = false
+//    private var isFirstLoad = true
+//    private var isRestoringProgress = false
 
-    private val viewModel: HtmlReaderViewModel by viewModels()
+    private val viewModel: HtmlReaderViewModel by activityViewModels()
     private lateinit var webView: WebView
     private var bookId: Long = -1
 
@@ -67,22 +67,13 @@ class EpubReaderFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         viewModel.initLoad(bookId)
+        observeBookContent()
+
         webView = view.findViewById(R.id.bookWebView)
         webView.settings.javaScriptEnabled = true
-        observeBookContent()
 
         webView.isVerticalScrollBarEnabled = false
         webView.isHorizontalScrollBarEnabled = false
-
-        webView.webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                val url = request.url.toString()
-                return !url.startsWith("https://appassets.androidplatform.net")
-            }
-            override fun onPageFinished(view: WebView?, url: String?) {
-                isPageLoaded = true
-            }
-        }
 
         val webSettings = webView.settings
         webSettings.blockNetworkLoads = true
@@ -119,23 +110,19 @@ class EpubReaderFragment : Fragment() {
         webView.evaluateJavascript("document.body.scrollWidth") {
             Log.d("WIDTH", it)
         }
+        setupReaderSettings(view)
 
-        viewLifecycleOwner.lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) {
-
-                viewModel.progressLoaded.collect { loaded ->
-
-                    if (
-                        loaded &&
-                        isPageLoaded &&
-                        isFirstLoad
-                    ) {
-                        restoreProgressOnce()
-                    }
-                }
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val url = request.url.toString()
+                return !url.startsWith("https://appassets.androidplatform.net")
+            }
+            override fun onPageFinished(view: WebView?, url: String?) {
+                isPageLoaded = true
+                applySettings(viewModel.settings.value)
             }
         }
-        setupReaderSettings(view)
+
         setupAiSummary(view)
         setupPageCounter(view)
     }
@@ -180,16 +167,13 @@ class EpubReaderFragment : Fragment() {
             let progress = 0;
             const isCurrentlyPaged = html.style.overflow === 'hidden';
             
-            if (!${isFirstLoad}) {
-                if (isCurrentlyPaged) {
-                    const totalWidth = body.scrollWidth - window.innerWidth;
-                    progress = totalWidth > 0 ? body.scrollLeft / totalWidth : 0;
-                } else {
-                    const totalHeight = (html.scrollHeight || body.scrollHeight) - window.innerHeight;
-                    progress = totalHeight > 0 ? window.pageYOffset / totalHeight : 0;
-                }
+            if (isCurrentlyPaged) {
+                const totalWidth = body.scrollWidth - window.innerWidth;
+                progress = totalWidth > 0 ? body.scrollLeft / totalWidth : 0;
+            } else {
+                const totalHeight = (html.scrollHeight || body.scrollHeight) - window.innerHeight;
+                progress = totalHeight > 0 ? window.pageYOffset / totalHeight : 0;
             }
-            
         
             body.style.fontSize = '${settings.fontSize}px';
             body.style.lineHeight = '${settings.lineSpacing}';
@@ -239,29 +223,81 @@ class EpubReaderFragment : Fragment() {
                 body.scrollLeft = 0;
                 html.scrollLeft = 0;
             }
+            body.style.margin = '0'; 
             
             void body.offsetHeight;
             
             
-            if(!${isFirstLoad}) {
-                if (${settings.isPaged}) {
-                    const newTotalWidth = body.scrollWidth - window.innerWidth;
-                    const targetScroll = progress * newTotalWidth;
-                    body.scrollLeft = Math.round(targetScroll / window.innerWidth) * window.innerWidth;
-                } else {
-                    const newTotalHeight = (html.scrollHeight || body.scrollHeight) - window.innerHeight;
-                    window.scrollTo(0, progress * newTotalHeight);
-                }
+            if (${settings.isPaged}) {
+                const newTotalWidth = body.scrollWidth - window.innerWidth;
+                const targetScroll = progress * newTotalWidth;
+                body.scrollLeft = Math.round(targetScroll / window.innerWidth) * window.innerWidth;
+            } else {
+                const newTotalHeight = (html.scrollHeight || body.scrollHeight) - window.innerHeight;
+                window.scrollTo(0, progress * newTotalHeight);
             }
-            
             })();
         """.trimIndent()
         webView.evaluateJavascript(js) {
-//            webView.postDelayed({
-//                webView.evaluateJavascript("document.body.scrollWidth", null)
-//            }, 100)
+            webView.postDelayed({
+                webView.evaluateJavascript("document.body.scrollWidth", null)
+            }, 100)
             updatePagesFromWebView()
         }
+    }
+
+    private fun updatePagesFromWebView() {
+        val js = """
+            (function() {
+                const body = document.body;
+                const html = document.documentElement;
+                let current = 0;
+                let total = 0;
+                
+                if (html.style.overflow === 'hidden') { // Paged mode
+                    const pageWidth = window.innerWidth;
+
+                    const scrollLeft = Math.max(
+                        body.scrollLeft,
+                        html.scrollLeft,
+                        window.pageXOffset || 0
+                    );
+                    const scrollWidth = Math.max(
+                        body.scrollWidth,
+                        html.scrollWidth
+                    );
+
+                    const maxScrollLeft = Math.max(0, scrollWidth - pageWidth);
+
+                    total = Math.max(
+                        1,
+                        Math.round(maxScrollLeft / pageWidth) + 1
+                    );
+
+                    current = Math.round(scrollLeft / pageWidth) + 1;
+                } else { // Scroll mode
+                    const viewHeight = window.innerHeight;
+                    const totalHeight = body.scrollHeight;
+                    current = Math.round(window.pageYOffset / viewHeight) + 1;
+                    total = Math.max(1, Math.ceil(totalHeight / viewHeight));
+                }
+                
+                if (current > total) current = total;
+                if (current < 1) current = 1;
+            
+                return current + "," + total;
+            })();
+        """.trimIndent()
+
+        webView.evaluateJavascript(js) { result ->
+            val parts = result?.replace("\"", "")?.split(",")
+            if (parts?.size == 2) {
+                val current = parts[0].toIntOrNull() ?: 1
+                val total = parts[1].toIntOrNull() ?: 1
+                viewModel.updatePageInfo(current, total)
+            }
+        }
+
     }
 
     class SwipeGestureListener(
@@ -307,14 +343,14 @@ class EpubReaderFragment : Fragment() {
                     const pageWidth = window.innerWidth;
                     const current = document.body.scrollLeft;
                     const nextPage = Math.round(current / pageWidth) + 1;
-                    document.body.scrollLeft = nextPage * pageWidth;
+                    document.body.scrollLeft = nextPage * pageWidth;                  
                 })();
                 """.trimIndent()) {
                 webView.evaluateJavascript("document.body.scrollLeft") { scroll ->
                     webView.postDelayed({
                         isAnimating = false
                         onPageChanged()
-                    }, 300)
+                    }, 500)
                 }
             }
         }
@@ -332,13 +368,17 @@ class EpubReaderFragment : Fragment() {
                 document.body.scrollLeft = Math.max(0, prevPage * pageWidth);
             })();
             """.trimIndent()) {
-                webView.postDelayed({
-                    isAnimating = false
-                    onPageChanged()
-                }, 300)
+                webView.evaluateJavascript("document.body.scrollLeft") { scroll ->
+                    webView.postDelayed({
+                        isAnimating = false
+                        onPageChanged()
+                    }, 500)
+                }
             }
         }
     }
+
+
 
     fun getReadingProgress(callback: (Float) -> Unit) {
         val js = """
@@ -392,166 +432,6 @@ class EpubReaderFragment : Fragment() {
 
     private fun updateCounterText(textView: TextView) {
         textView.text = "${viewModel.currentPage.value} / ${viewModel.totalPages.value}"
-    }
-
-    private fun updatePagesFromWebView() {
-        val js = """
-            (function() {
-                const body = document.body;
-                const html = document.documentElement;
-                let current = 0;
-                let total = 0;
-                let percent = 0;
-                
-                
-                const ps = document.querySelectorAll('p[data-idx]');
-                let topParagraph = ps[0];
-                
-                for (let p of ps) {
-                    const rect = p.getBoundingClientRect();
-                    if (rect.bottom > 0 && rect.right > 0) {
-                        topParagraph = p;
-                        break;
-                    }
-                }
-                const index = topParagraph ? parseInt(topParagraph.getAttribute('data-idx')) : 0;
-                        
-                if (html.style.overflow === 'hidden') { // Paged mode
-                    const pageWidth = window.innerWidth;
-                    const totalWidth = body.scrollWidth;
-                    current = Math.round(body.scrollLeft / pageWidth) + 1;
-                    total = Math.max(1, Math.round(totalWidth / pageWidth));
-                } else { // Scroll mode
-                    const viewHeight = window.innerHeight;
-                    const totalHeight = body.scrollHeight;
-                    current = Math.round(window.pageYOffset / viewHeight) + 1;
-                    total = Math.max(1, Math.round(totalHeight / viewHeight));
-                }
-                percent = current / total;
-                
-                return JSON.stringify({index: index, percent: percent, current: current, total: total});
-            })();
-        """.trimIndent()
-
-        webView.evaluateJavascript(js) { result ->
-            if (result == null || result == "null" || result.isEmpty()) return@evaluateJavascript
-
-            try {
-                val cleanedJson = if (result.startsWith("\"") && result.endsWith("\"")) {
-                    result.substring(1, result.length - 1).replace("\\\"", "\"")
-                } else {
-                    result
-                }
-
-                val json = org.json.JSONObject(cleanedJson)
-
-                val index = json.getInt("index")
-                val percent = json.getDouble("percent").toFloat()
-                val current = json.getInt("current")
-                val total = json.getInt("total")
-
-                viewModel.updatePageInfo(current, total)
-                viewModel.updateCurrentIndex(index, percent)
-                if (!isRestoringProgress) {
-                    viewModel.onProgressChanged(bookId, index, percent)
-                }
-
-            } catch (e: Exception) {
-                Log.e("Progress", "Error parsing progress. Raw result: $result", e)
-            }
-        }
-    }
-
-    private fun tryScrollWithRetry(index: Int, attempts: Int = 0) {
-        if (attempts > 30) {
-            Log.e("ScrollDebug", "FAILED: Max attempts reached. Index $index not found or layout not ready.")
-            isFirstLoad = false
-            isRestoringProgress = false
-            return
-        }
-
-        val jsCheck = """
-            (function() {
-                const target =
-                    document.querySelector('p[data-idx="$index"]');
-
-                return !!target;
-        })()
-        """.trimIndent()
-
-        webView.evaluateJavascript(jsCheck) { ready ->
-            if (ready == "true") {
-
-                webView.postDelayed({
-                    scrollToParagraph(index)
-
-                    webView.postDelayed({
-                        isFirstLoad = false
-                        isRestoringProgress = false
-                    }, 300)
-
-                }, 200)
-
-            } else {
-                webView.postDelayed({
-                    tryScrollWithRetry(index, attempts + 1)
-                }, 200)
-            }
-        }
-    }
-
-
-    private fun scrollToParagraph(index: Int) {
-        val js = """
-        (function() {
-            const target = document.querySelector('p[data-idx="$index"]');
-            if (!target) return "Element not found";
-    
-            const isPaged = document.documentElement.style.overflow === 'hidden';
-    
-            if (isPaged) {
-                const body = document.body;
-                const pageWidth = window.innerWidth;
-                
-                const rect = target.getBoundingClientRect();
-                const absoluteLeft = rect.left + body.scrollLeft;
-                
-                const pageIndex = Math.floor(absoluteLeft / pageWidth);
-                body.scrollLeft = pageIndex * pageWidth;
-                return "Scrolled to page " + pageIndex;
-            } else {
-                target.scrollIntoView({ block: 'start' });
-                return "Scrolled in flow mode";
-            }
-        })();
-        """.trimIndent()
-
-        webView.evaluateJavascript(js) { result ->
-            Log.d("ScrollDebug", "Result: $result")
-        }
-    }
-
-    private fun restoreProgressOnce() {
-        val index = viewModel.savedParagraphIndex.value
-        Log.d("IDX", "IDX: $index")
-        if (index <= 0) {
-            applySettings(viewModel.settings.value)
-            isFirstLoad = false
-            return
-        }
-
-        isRestoringProgress = true
-
-        applySettings(viewModel.settings.value)
-
-        tryScrollWithRetry(index)
-    }
-
-
-    override fun onPause() {
-        super.onPause()
-
-        viewModel.saveProgress(bookId, viewModel.savedParagraphIndex.value, viewModel.savedPercent.value)
     }
 
 

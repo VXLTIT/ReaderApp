@@ -533,18 +533,30 @@ class EpubReaderFragment : Fragment() {
         Log.d("Progress", "saveProgressIndex called")
         val js = """
         (function() {
-        
-            const body = document.body;
-            const html = document.documentElement;
             const ps = document.querySelectorAll('p[data-idx]');
+            if (ps.length === 0) return JSON.stringify({ index: 0, percent: 0 });
+
+            const isPaged = document.documentElement.style.overflow === 'hidden' || document.body.style.overflowX === 'scroll';
+        
             let topParagraph = ps[0];
 
             for (let p of ps) {
                 const rect = p.getBoundingClientRect();
-
-                if (rect.bottom > 0 && rect.top < window.innerHeight) {
-                    topParagraph = p;
-                    break;
+    
+                if (isPaged) {
+                    // В страничном режиме ищем абзац, который находится на текущем экране по горизонтали.
+                    // rect.right > 10 означает, что абзац еще не полностью ушел влево.
+                    // rect.left < window.innerWidth означает, что он уже не находится на следующем (правом) экране.
+                    if (rect.right > 10 && rect.left < window.innerWidth - 10) {
+                        topParagraph = p;
+                        break;
+                    }
+                } else {
+                    // В обычном скролле ищем по вертикали
+                    if (rect.bottom > 10 && rect.top < window.innerHeight - 10) {
+                        topParagraph = p;
+                        break;
+                    }
                 }
             }
 

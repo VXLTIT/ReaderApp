@@ -88,41 +88,35 @@ class HtmlReaderViewModel @Inject constructor(
 
         FileInputStream(file).use { inputStream ->
             val book = EpubReader().readEpub(inputStream)
-
             val spine = book.spine
             if (spine.spineReferences.isEmpty()) return ""
+
+            val bodyRegex = Regex("<body[^>]*>([\\s\\S]*?)</body>", RegexOption.IGNORE_CASE)
+
             val rawHtml = buildString {
                 for ((index, spineRef) in spine.spineReferences.withIndex()) {
-                    val resource = spineRef.resource
-                    if (resource == null) {
-                        Log.e("EPUB", "Resource is null for spine index $index")
-                        continue
-                    }
-
-                    if (resource.data == null) {
-                        Log.e("EPUB", "Resource data is null for spine index $index")
-                        continue
-                    }
+                    val resource = spineRef.resource ?: continue
+                    if (resource.data == null) continue
 
                     val encoding = resource.inputEncoding ?: "utf-8"
                     val content = try {
                         String(resource.data, Charset.forName(encoding))
                     } catch (e: Exception) {
-                        Log.w("EPUB", "Failed to decode with $encoding, falling back to UTF-8", e)
                         try {
                             String(resource.data, Charsets.UTF_8)
                         } catch (e2: Exception) {
-                            Log.e("EPUB", "Fallback to UTF-8 also failed", e2)
                             "<p>[ОШИБКА ЗАГРУЗКИ ГЛАВЫ $index]</p>"
                         }
                     }
-                    append(content)
 
+                    val matchResult = bodyRegex.find(content)
+                    if (matchResult != null) {
+                        append(matchResult.groups[1]?.value ?: "")
+                    } else {
+                        append(content)
+                    }
                 }
-
             }
-
-            Log.d("COUNT REFERENCES", "${spine.spineReferences.count()}")
 
             val imageMap = getResourcesFromBook(book)
             val htmlWithImages = insertImageToHtml(imageMap, rawHtml)
@@ -130,6 +124,51 @@ class HtmlReaderViewModel @Inject constructor(
 
             return htmlWithImages
         }
+
+//        FileInputStream(file).use { inputStream ->
+//            val book = EpubReader().readEpub(inputStream)
+//
+//            val spine = book.spine
+//            if (spine.spineReferences.isEmpty()) return ""
+//            val rawHtml = buildString {
+//                for ((index, spineRef) in spine.spineReferences.withIndex()) {
+//                    val resource = spineRef.resource
+//                    if (resource == null) {
+//                        Log.e("EPUB", "Resource is null for spine index $index")
+//                        continue
+//                    }
+//
+//                    if (resource.data == null) {
+//                        Log.e("EPUB", "Resource data is null for spine index $index")
+//                        continue
+//                    }
+//
+//                    val encoding = resource.inputEncoding ?: "utf-8"
+//                    val content = try {
+//                        String(resource.data, Charset.forName(encoding))
+//                    } catch (e: Exception) {
+//                        Log.w("EPUB", "Failed to decode with $encoding, falling back to UTF-8", e)
+//                        try {
+//                            String(resource.data, Charsets.UTF_8)
+//                        } catch (e2: Exception) {
+//                            Log.e("EPUB", "Fallback to UTF-8 also failed", e2)
+//                            "<p>[ОШИБКА ЗАГРУЗКИ ГЛАВЫ $index]</p>"
+//                        }
+//                    }
+//                    append(content)
+//
+//                }
+//
+//            }
+//
+//            Log.d("COUNT REFERENCES", "${spine.spineReferences.count()}")
+//
+//            val imageMap = getResourcesFromBook(book)
+//            val htmlWithImages = insertImageToHtml(imageMap, rawHtml)
+//            setRawHtml(htmlWithImages)
+//
+//            return htmlWithImages
+//        }
     }
 
     private fun loadTxtHtml(file: File): String {

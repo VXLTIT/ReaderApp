@@ -47,8 +47,6 @@ class EpubReaderFragment : Fragment() {
     }
 
     private var isPageLoaded = false
-//    private var isFirstLoad = true
-//    private var isRestoringProgress = false
 
     private val viewModel: HtmlReaderViewModel by activityViewModels()
     private lateinit var webView: WebView
@@ -444,45 +442,6 @@ class EpubReaderFragment : Fragment() {
     }
 
 
-//    private fun tryScrollWithRetry(index: Int, attempts: Int = 0) {
-//        if (attempts > 15) {
-//            Log.e("ScrollDebug", "FAILED: Max attempts reached. Index $index not found or layout not ready.")
-//            isFirstLoad = false
-//            isRestoringProgress = false
-//            return
-//        }
-//
-//        val jsCheck = """
-//            (function() {
-//                const target =
-//                    document.querySelector('p[data-idx="$index"]');
-//
-//                return !!target;
-//        })()
-//        """.trimIndent()
-//
-//        webView.evaluateJavascript(jsCheck) { ready ->
-//            if (ready == "true") {
-//
-//                webView.postDelayed({
-//                    scrollToParagraph(index)
-//
-//                    webView.postDelayed({
-//                        isFirstLoad = false
-//                        isRestoringProgress = false
-//                    }, 300)
-//
-//                }, 200)
-//
-//            } else {
-//                webView.postDelayed({
-//                    tryScrollWithRetry(index, attempts + 1)
-//                }, 200)
-//            }
-//        }
-//    }
-
-
     private fun scrollToParagraph(index: Int) {
         val js = """
         (function() {
@@ -512,22 +471,6 @@ class EpubReaderFragment : Fragment() {
             Log.d("ScrollDebug", "Result: $result")
         }
     }
-
-//    private fun restoreProgressOnce() {
-//        val index = viewModel.savedParagraphIndex.value
-//        Log.d("IDX", "IDX: $index")
-//        if (index <= 0) {
-//            applySettings(viewModel.settings.value)
-//            isFirstLoad = false
-//            return
-//        }
-//
-//        isRestoringProgress = true
-//
-//        applySettings(viewModel.settings.value)
-//
-//        tryScrollWithRetry(index)
-//    }
 
     fun saveProgressIndex() {
         Log.d("Progress", "saveProgressIndex called")

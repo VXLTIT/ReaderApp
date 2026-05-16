@@ -72,33 +72,6 @@ class OpdsViewModel @Inject constructor(
                 _uiState.value = OpdsUiState.Error("Ошибка формирования ссылки: ${e.message}")
             }
         }
-
-//        entry.downloadLink?.let { relativeUrl ->
-//            val absoluteUrl = if (relativeUrl.startsWith("http")) {
-//                relativeUrl
-//            } else {
-//                val cleanBase = baseUrl.trimEnd('/')
-//                val cleanPath = if (relativeUrl.startsWith('/')) relativeUrl else "/$relativeUrl"
-//                "$cleanBase$cleanPath"
-//            }
-//            Log.d("Download path: ", absoluteUrl)
-//
-//            viewModelScope.launch {
-//                _uiState.value = OpdsUiState.Loading
-//
-//                val uriResult = bookDownloadRepository.downloadBookToUri(absoluteUrl, entry.title)
-//                uriResult.onSuccess { uri ->
-//                    val parsedBookId = bookRepository.importBook(uri)
-//                    if (parsedBookId != null) {
-//                        _uiState.value = OpdsUiState.BookImported(parsedBookId)
-//                    } else {
-//                        _uiState.value = OpdsUiState.Error("Не удалось обработать книгу")
-//                    }
-//                }.onFailure { error ->
-//                    _uiState.value = OpdsUiState.Error("Ошибка скачивания: ${error.message}")
-//                }
-//            }
-//        }
     }
 
 

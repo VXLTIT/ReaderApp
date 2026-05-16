@@ -215,7 +215,7 @@ class LibraryFragment : Fragment() {
                     TransitionManager.beginDelayedTransition(recyclerView, transition)
 
                     recyclerView.layoutManager = when (mode) {
-                        LibraryViewMode.GRID -> GridLayoutManager(requireContext(), 6)
+                        LibraryViewMode.GRID -> GridLayoutManager(requireContext(), calculateSpanCount())
                         LibraryViewMode.LIST -> LinearLayoutManager(requireContext())
                     }
                     adapter.viewMode = mode
@@ -230,6 +230,14 @@ class LibraryFragment : Fragment() {
         }
 
     }
+
+    private fun calculateSpanCount(): Int {
+        val displayMetrics = resources.displayMetrics
+        val screenWidthDp = displayMetrics.widthPixels / displayMetrics.density
+        val columnWidthDp = 120
+        return (screenWidthDp / columnWidthDp).toInt().coerceAtLeast(2)
+    }
+
     private fun setupCollectionsField(view: View) {
         val tabLayout = view.findViewById<TabLayout>(R.id.tabLayout)
 

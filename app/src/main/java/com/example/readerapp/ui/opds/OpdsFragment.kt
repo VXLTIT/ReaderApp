@@ -75,6 +75,15 @@ class OpdsFragment : Fragment() {
             Log.d("log from fragment", "  → navigationLink: ${entry.navigationLink}")
             Log.d("log from fragment", "  → downloadLink:   ${entry.downloadLink}")
             when {
+                entry.downloadLink != null -> {
+                    viewModel.downloadAndImportBook(entry, baseUrl!!)
+                    Toast.makeText(context, "Скачивание: ${entry.title}", Toast.LENGTH_SHORT).show()
+
+                    parentFragmentManager.beginTransaction()
+                        .replace(R.id.fragment_container, LibraryFragment())
+                        .addToBackStack(null)
+                        .commit()
+                }
                 entry.navigationLink != null -> {
                     val rawLink = entry.navigationLink
 
@@ -95,19 +104,6 @@ class OpdsFragment : Fragment() {
 
                     Log.d("Navigation", "Переход по ссылке: $nextUrl")
                     viewModel.loadCatalog(nextUrl)
-
-
-                    Log.d("Navigation", "Переход по ссылке: $nextUrl")
-                    viewModel.loadCatalog(nextUrl)
-                }
-                entry.downloadLink != null -> {
-                    viewModel.downloadAndImportBook(entry, baseUrl!!)
-                    Toast.makeText(context, "Скачивание: ${entry.title}", Toast.LENGTH_SHORT).show()
-
-                    parentFragmentManager.beginTransaction()
-                        .replace(R.id.fragment_container, LibraryFragment())
-                        .addToBackStack(null)
-                        .commit()
                 }
                 else -> {
                     Toast.makeText(context, "Недоступный элемент", Toast.LENGTH_SHORT).show()

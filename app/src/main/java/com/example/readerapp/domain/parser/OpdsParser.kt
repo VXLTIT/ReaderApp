@@ -3,8 +3,18 @@ package com.example.readerapp.domain.parser
 import android.util.Log
 import com.example.readerapp.domain.model.OpdsEntry
 import com.example.readerapp.domain.model.OpdsFeed
+import com.example.readerapp.domain.model.OpdsLink
 import org.xmlpull.v1.XmlPullParser
 import org.xmlpull.v1.XmlPullParserFactory
+
+private val formatPriority = mapOf(
+    "application/epub+zip" to 1,
+    "application/fb2+zip" to 2,
+    "application/x-mobipocket-ebook" to 3,
+    "application/pdf" to 4,
+    "application/rtf+zip" to 5,
+    "application/txt+zip" to 6
+)
 
 object OpdsParser {
     fun parse(xml: String): OpdsFeed {
@@ -39,33 +49,67 @@ object OpdsParser {
                             val rel = parser.getAttributeValue(null, "rel")
                             val type = parser.getAttributeValue(null, "type")
                             val href = parser.getAttributeValue(null, "href")
-                            if (href == null) {
-                            } else {
-                                when {
-                                    rel == "http://opds-spec.org/acquisition" ||
-                                            type == "application/epub+zip" ||
-                                            type == "application/fb2+zip" ||
-                                            type == "application/x-mobipocket-ebook" -> {
-                                        if (currentEntry?.downloadLink == null) {
-                                            currentEntry = currentEntry?.copy(downloadLink = href)
-                                        }
-                                    }
+                            val opdsLink =
+                                OpdsLink(href, type, rel, parser.getAttributeValue(null, "title"))
 
-                                    rel == "subsection" ||
-                                            rel == "collection" ||
-                                            rel == "http://opds-spec.org/subsection" ||
-                                            type == "application/atom+xml;profile=opds-catalog" ||
-                                            type == "application/atom+xml" ||
-                                            type == "text/html" -> {
+                            when {
+                                rel?.contains("acquisition") == true || type in formatPriority.keys -> {
+                                    val currentDownloads =
+                                        (currentEntry?.allDownloadLinks ?: emptyList()) + opdsLink
+                                    currentEntry =
+                                        currentEntry?.copy(allDownloadLinks = currentDownloads)
 
-                                        if (currentEntry?.navigationLink == null) {
-                                            currentEntry = currentEntry?.copy(navigationLink = href)
-                                        }
-                                    }
-                                    else -> {
+                                    val newPriority = formatPriority[type] ?: 99
+
+                                    val currentDownloadHref = currentEntry?.downloadLink
+                                    val oldPriority = currentEntry?.allDownloadLinks
+                                        ?.find { it.href == currentDownloadHref }
+                                        ?.let { formatPriority[it.type] } ?: 100
+
+                                    if (newPriority < oldPriority) {
+                                        currentEntry = currentEntry?.copy(downloadLink = href)
                                     }
                                 }
+                                rel == "related" -> {
+                                    val currentRelated = (currentEntry?.relatedLinks ?: emptyList()) + opdsLink
+                                    currentEntry = currentEntry?.copy(relatedLinks = currentRelated)
+                                }
+                                rel == "subsection" || rel == "collection"||
+                                rel == "http://opds-spec.org/subsection" ||
+                                type == "application/atom+xml;profile=opds-catalog" -> {
+                                    currentEntry = currentEntry?.copy(navigationLink = href)
+                                }
                             }
+
+
+
+//                            if (href == null) {
+//                            } else {
+//                                when {
+//                                    rel == "http://opds-spec.org/acquisition" ||
+//                                            type == "application/epub+zip" ||
+//                                            type == "application/fb2+zip" ||
+//                                            type == "application/x-mobipocket-ebook" -> {
+//                                        if (currentEntry?.downloadLink == null) {
+//                                            currentEntry = currentEntry?.copy(downloadLink = href)
+//                                        }
+//                                    }
+//
+//                                    rel == "subsection" ||
+//                                    rel == "collection" ||
+//                                    rel == "http://opds-spec.org/subsection" ||
+//                                    type == "application/atom+xml;profile=opds-catalog" ||
+//                                    type == "application/atom+xml" ||
+//                                    type == "text/html" -> {
+//
+//                                        if (currentEntry?.navigationLink == null) {
+//                                            currentEntry = currentEntry?.copy(navigationLink = href)
+//                                        }
+//                                    }
+//                                    else -> {
+//                                    }
+//                                }
+//                            }
                         }
                     }
                 }

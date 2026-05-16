@@ -41,18 +41,21 @@ class OpdsViewModel @Inject constructor(
     }
 
     fun downloadAndImportBook(entry: OpdsEntry, baseUrl: String) {
-        entry.downloadLink?.let { relativeUrl ->
-            val absoluteUrl = if (relativeUrl.startsWith("http")) {
-                relativeUrl
-            } else {
-                val cleanBase = baseUrl.trimEnd('/')
-                val cleanPath = if (relativeUrl.startsWith('/')) relativeUrl else "/$relativeUrl"
-                "$cleanBase$cleanPath"
-            }
-            Log.d("Download path: ", absoluteUrl)
 
-            viewModelScope.launch {
-                _uiState.value = OpdsUiState.Loading
+        val relativeUrl = entry.downloadLink ?: return
+
+        viewModelScope.launch {
+            _uiState.value = OpdsUiState.Loading
+
+            try {
+                val absoluteUrl = if (relativeUrl.startsWith("http")) {
+                    relativeUrl
+                } else {
+                    val baseUri = java.net.URI(baseUrl)
+                    baseUri.resolve(relativeUrl).toString()
+                }
+
+                Log.d("DownloadDebug", "Full URL: $absoluteUrl")
 
                 val uriResult = bookDownloadRepository.downloadBookToUri(absoluteUrl, entry.title)
                 uriResult.onSuccess { uri ->
@@ -65,8 +68,37 @@ class OpdsViewModel @Inject constructor(
                 }.onFailure { error ->
                     _uiState.value = OpdsUiState.Error("Ошибка скачивания: ${error.message}")
                 }
+            } catch (e: Exception) {
+                _uiState.value = OpdsUiState.Error("Ошибка формирования ссылки: ${e.message}")
             }
         }
+
+//        entry.downloadLink?.let { relativeUrl ->
+//            val absoluteUrl = if (relativeUrl.startsWith("http")) {
+//                relativeUrl
+//            } else {
+//                val cleanBase = baseUrl.trimEnd('/')
+//                val cleanPath = if (relativeUrl.startsWith('/')) relativeUrl else "/$relativeUrl"
+//                "$cleanBase$cleanPath"
+//            }
+//            Log.d("Download path: ", absoluteUrl)
+//
+//            viewModelScope.launch {
+//                _uiState.value = OpdsUiState.Loading
+//
+//                val uriResult = bookDownloadRepository.downloadBookToUri(absoluteUrl, entry.title)
+//                uriResult.onSuccess { uri ->
+//                    val parsedBookId = bookRepository.importBook(uri)
+//                    if (parsedBookId != null) {
+//                        _uiState.value = OpdsUiState.BookImported(parsedBookId)
+//                    } else {
+//                        _uiState.value = OpdsUiState.Error("Не удалось обработать книгу")
+//                    }
+//                }.onFailure { error ->
+//                    _uiState.value = OpdsUiState.Error("Ошибка скачивания: ${error.message}")
+//                }
+//            }
+//        }
     }
 
 

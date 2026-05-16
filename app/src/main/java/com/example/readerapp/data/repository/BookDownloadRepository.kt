@@ -27,12 +27,13 @@ class BookDownloadRepository @Inject constructor(
         runCatching {
             val request = Request.Builder()
                 .url(url)
-                .header("User-Agent", "ReaderApp")
+                .header("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36")
                 .build()
 
             val response = client.newCall(request).execute()
 
             if (!response.isSuccessful) {
+                Log.d("DownloadRepo", "Ошибка скачивания: ${response.code}, ${response.message}")
                 throw IOException("HTTP ${response.code}: ${response.message}")
             }
 
@@ -44,14 +45,15 @@ class BookDownloadRepository @Inject constructor(
 
             val ext = when {
                 mimeType.contains("application/epub+zip", ignoreCase = true) -> "epub"
-                mimeType.contains("application/pdf", ignoreCase = true) -> "pdf"
-                mimeType.contains("text/plain", ignoreCase = true) -> "txt"
-                mimeType.contains("application/x-mobipocket-ebook", ignoreCase = true) -> "mobi"
+                mimeType.contains("application/fb2+zip", ignoreCase = true) -> "fb2.zip"
+                mimeType.contains("application/x-fb2+zip", ignoreCase = true) -> "fb2.zip"
                 mimeType.contains("application/fb2", ignoreCase = true) -> "fb2"
+                mimeType.contains("application/x-mobipocket-ebook", ignoreCase = true) -> "mobi"
+                mimeType.contains("text/plain", ignoreCase = true) -> "txt"
                 else -> {
-                    val guessedExt = MimeTypeMap.getSingleton()
-                        .getExtensionFromMimeType(mimeType)
-                    guessedExt ?: "bin"
+                    if (url.endsWith("/fb2")) "fb2.zip"
+                    else if (url.endsWith("/epub")) "epub"
+                    else MimeTypeMap.getSingleton().getExtensionFromMimeType(mimeType) ?: "bin"
                 }
             }
 
@@ -66,7 +68,7 @@ class BookDownloadRepository @Inject constructor(
             FileOutputStream(tempFile).use { output ->
                 output.write(bytes)
             }
-            //Log.d("DownloadRepo", "Скачано ${bytes.size} байт")
+            Log.d("DownloadRepo", "Скачано ${bytes.size} байт")
             FileProvider.getUriForFile(
                 context,
                 "${context.packageName}.fileprovider",

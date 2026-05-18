@@ -14,6 +14,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
 import android.widget.TextView
+import androidx.core.view.postDelayed
 import androidx.fragment.app.activityViewModels
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -126,7 +127,11 @@ class EpubReaderFragment : Fragment() {
                 val index = viewModel.savedParagraphIndex.value
                 if (index > 0) {
                     scrollToParagraph(index)
+                    webView.postDelayed(1500) {
+                        updatePagesFromWebView()
+                    }
                 }
+
             }
         }
 
@@ -165,6 +170,7 @@ class EpubReaderFragment : Fragment() {
 
     private fun applySettings(settings: ReaderSettings) {
         if (webView.progress < 100 && !isPageLoaded) return
+        saveProgressIndex()
 
         val js = """
         (function() {
@@ -248,8 +254,14 @@ class EpubReaderFragment : Fragment() {
         webView.evaluateJavascript(js) {
             webView.postDelayed({
                 webView.evaluateJavascript("document.body.scrollWidth", null)
+
+                val index = viewModel.savedParagraphIndex.value
+                scrollToParagraph(index)
             }, 100)
-            updatePagesFromWebView()
+            webView.postDelayed(1000) {
+                updatePagesFromWebView()
+
+            }
         }
     }
 
@@ -384,8 +396,6 @@ class EpubReaderFragment : Fragment() {
             }
         }
     }
-
-
 
     fun getReadingProgress(callback: (Float) -> Unit) {
         val js = """

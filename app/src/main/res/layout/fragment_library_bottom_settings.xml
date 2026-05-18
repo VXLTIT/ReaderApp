@@ -1,132 +1,162 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:padding="16dp"
     android:layout_width="match_parent"
-    android:layout_height="wrap_content">
-
-
+    android:layout_height="wrap_content"
+    android:background="@drawable/bottom_sheet_background">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:orientation="vertical">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
 
-        <LinearLayout
+        <View
+            android:layout_width="32dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="24dp"
+            android:background="#E0E0E0" />
+
+        <RelativeLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp">
+            android:layout_marginBottom="24dp">
 
             <TextView
                 android:id="@+id/title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:text="Настройки отображения"
-                android:textSize="25sp"
+                android:text="Вид и сортировка"
+                android:textColor="@color/black"
+                android:textSize="22sp"
                 android:textStyle="bold" />
 
-            <Button
+            <com.google.android.material.button.MaterialButton
                 android:id="@+id/btnApply"
-                android:text="Применить"
-                android:layout_height="wrap_content"
+                style="@style/Widget.Material3.Button.TextButton"
                 android:layout_width="wrap_content"
-                android:layout_gravity="right"/>
-        </LinearLayout>
+                android:layout_height="wrap_content"
+                android:layout_alignParentEnd="true"
+                android:layout_centerVertical="true"
+                android:text="Применить"
+                android:textColor="@color/purple_500"
+                android:textStyle="bold" />
+        </RelativeLayout>
 
         <TextView
-            android:text="Отображение книг: "
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-        <RadioGroup
-            android:id="@+id/view_mode"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="10dp">
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="12dp"
+            android:letterSpacing="0.1"
+            android:text="ОТОБРАЖЕНИЕ"
+            android:textColor="@color/purple_500"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
-            <RadioButton
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/view_mode_group"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
                 android:id="@+id/list_mode"
-                android:text="Показывать списком"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_width="wrap_content"/>
+                android:text="Списком"
+                app:chipIcon="@drawable/other"
+                android:checkable="true"/>
 
-            <RadioButton
+            <com.google.android.material.chip.Chip
                 android:id="@+id/grid_mode"
-                android:text="Показывать миниатюрами"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_width="wrap_content"/>
-        </RadioGroup>
+                android:text="Сеткой"
+                android:checkable="true"
+                app:chipIcon="@drawable/opened_book_2" />
+        </com.google.android.material.chip.ChipGroup>
 
         <TextView
-            android:text="Сортировка: "
-            android:textStyle="bold"
-            android:textSize="18sp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-        <RadioGroup
-            android:id="@+id/sortGroup"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content">
-
-            <RadioButton
-                android:id="@+id/sortNewest"
-                android:text="Сначала новые"
-                android:layout_height="wrap_content"
-                android:layout_width="wrap_content"/>
-
-            <RadioButton
-                android:id="@+id/sortOldest"
-                android:text="Сначала старые"
-                android:layout_height="wrap_content"
-                android:layout_width="wrap_content"/>
-
-            <RadioButton
-                android:id="@+id/sortByNameASC"
-                android:text="По алфавиту"
-                android:layout_height="wrap_content"
-                android:layout_width="wrap_content"/>
-
-            <RadioButton
-                android:id="@+id/sortByNameDESC"
-                android:text="По алфавиту(в обратном порядке)"
-                android:layout_height="wrap_content"
-                android:layout_width="wrap_content"/>
-        </RadioGroup>
-
-        <TextView
-            android:text="Фильтрация"
-            android:textStyle="bold"
-            android:textSize="18sp"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
-
-        <CheckBox
-            android:id="@+id/onlyFavorites"
-            android:text="Только избранные"
             android:layout_height="wrap_content"
-            android:layout_width="wrap_content"/>
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="12dp"
+            android:letterSpacing="0.1"
+            android:text="СОРТИРОВКА"
+            android:textColor="@color/purple_500"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.ChipGroup
+            android:id="@+id/sortGroupChips"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            app:selectionRequired="true"
+            app:singleSelection="true">
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/sortNewest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Сначала новые"
+                android:checkable="true"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/sortByNameASC"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="По алфавиту"
+                android:checkable="true"/>
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/sortOldest"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Сначала старые"
+                android:checkable="true"/>
+        </com.google.android.material.chip.ChipGroup>
 
         <TextView
-            android:text="Теги"
-            android:textStyle="bold"
-            android:textSize="16sp"
-            android:layout_marginTop="12dp"
             android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="12dp"
+            android:letterSpacing="0.1"
+            android:text="ФИЛЬТРЫ"
+            android:textColor="@color/purple_500"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/onlyFavorites"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            android:text="Только избранные"
+            android:checkable="true"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="12dp"
+            android:letterSpacing="0.1"
+            android:text="ТЕГИ"
+            android:textColor="@color/purple_500"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
         <com.google.android.material.chip.ChipGroup
             android:id="@+id/tagsGroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            app:singleSelection="false"
-            app:chipSpacing="8dp"/>
-
+            android:layout_marginBottom="16dp"
+            app:chipSpacingHorizontal="8dp" />
 
     </LinearLayout>
-
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</androidx.core.widget.NestedScrollView>

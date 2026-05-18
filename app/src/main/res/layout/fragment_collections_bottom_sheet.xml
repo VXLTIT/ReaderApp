@@ -1,35 +1,46 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".ui.library.settings.CollectionsBottomSheet">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bottom_sheet_background"
+    android:orientation="vertical"
+    android:padding="20dp">
 
-    <LinearLayout
-        xmlns:android="http://schemas.android.com/apk/res/android"
-        android:orientation="vertical"
-        android:padding="16dp"
+    <View
+        android:layout_width="32dp"
+        android:layout_height="4dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:background="#E0E0E0" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Коллекции"
+        android:textSize="22sp"
+        android:textStyle="bold"
+        android:textColor="@color/black"
+        android:layout_marginBottom="16dp"/>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recyclerCollections"
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="300dp"
+        android:clipToPadding="false"
+        android:paddingBottom="8dp"/>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Collections"
-            android:textSize="18sp"
-            android:textStyle="bold"/>
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/btnAddCollection"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginTop="8dp"
+        android:text="Создать коллекцию"
+        android:textStyle="bold"
+        app:cornerRadius="16dp"
+        app:icon="@drawable/plus_icon"
+        app:iconGravity="textStart" />
 
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerCollections"
-            android:layout_width="match_parent"
-            android:layout_height="300dp"/>
-
-        <Button
-            android:id="@+id/btnAddCollection"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Добавить"/>
-
-    </LinearLayout>
-
-</FrameLayout>
+</LinearLayout>

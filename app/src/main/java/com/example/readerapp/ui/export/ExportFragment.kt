@@ -10,6 +10,7 @@ import android.view.ViewGroup
 import com.example.readerapp.databinding.FragmentExportBinding
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
+import androidx.core.graphics.toColorInt
 
 @AndroidEntryPoint
 class ExportFragment : Fragment() {
@@ -86,7 +87,40 @@ class ExportFragment : Fragment() {
             text = label
             isCheckable = true
             tag = id
-            setOnCheckedChangeListener { _, _ -> updateStats() }
+
+            shapeAppearanceModel = shapeAppearanceModel.toBuilder()
+                .setAllCornerSizes(24f)
+                .build()
+
+            isCloseIconVisible = false
+            isCheckedIconVisible = true
+
+            updateChipStyle(this)
+
+            setOnCheckedChangeListener { _, isChecked ->
+                updateChipStyle(this)
+                updateStats()
+            }
+        }
+    }
+
+    private fun updateChipStyle(chip: Chip) {
+        if (chip.isChecked) {
+            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                "#7E57C2".toColorInt()
+            )
+            chip.setTextColor(android.graphics.Color.WHITE)
+            chip.chipStrokeWidth = 0f
+            chip.checkedIconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+        } else {
+            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                "#F8F9FA".toColorInt()
+            )
+            chip.setTextColor("#666666".toColorInt())
+            chip.chipStrokeColor = android.content.res.ColorStateList.valueOf(
+                "#F0F0F0".toColorInt()
+            )
+            chip.chipStrokeWidth = 3f
         }
     }
 

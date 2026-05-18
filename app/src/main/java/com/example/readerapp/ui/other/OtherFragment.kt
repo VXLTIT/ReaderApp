@@ -8,6 +8,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import androidx.core.view.isGone
+import com.example.readerapp.AboutAppFragment
 import com.example.readerapp.R
 import com.example.readerapp.ui.export.ExportFragment
 import com.example.readerapp.ui.opds.OpdsCatalogFragment
@@ -39,7 +40,7 @@ class OtherFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val settingsBtn = view.findViewById<MaterialCardView>(R.id.settingsBtn)
+        val settingsBtn = view.findViewById<LinearLayout>(R.id.settingsBtn)
 
         settingsBtn.setOnClickListener {
             parentFragmentManager
@@ -49,7 +50,7 @@ class OtherFragment : Fragment() {
                 .commit()
         }
 
-        val readingTimeBtn = view.findViewById<MaterialCardView>(R.id.btnReadingTime)
+        val readingTimeBtn = view.findViewById<LinearLayout>(R.id.btnReadingTime)
         readingTimeBtn.setOnClickListener {
             parentFragmentManager
                 .beginTransaction()
@@ -58,7 +59,7 @@ class OtherFragment : Fragment() {
                 .commit()
         }
 
-        val opdsBtn = view.findViewById<MaterialCardView>(R.id.opdsBtn)
+        val opdsBtn = view.findViewById<LinearLayout>(R.id.opdsBtn)
         opdsBtn.setOnClickListener {
             parentFragmentManager
                 .beginTransaction()
@@ -67,7 +68,7 @@ class OtherFragment : Fragment() {
                 .commit()
         }
 
-        val storageBtn = view.findViewById<MaterialCardView>(R.id.storageInfoBtn)
+        val storageBtn = view.findViewById<LinearLayout>(R.id.storageInfoBtn)
         storageBtn.setOnClickListener {
             parentFragmentManager
                 .beginTransaction()
@@ -76,11 +77,20 @@ class OtherFragment : Fragment() {
                 .commit()
         }
 
-        val exportBtn = view.findViewById<MaterialCardView>(R.id.exportBtn)
+        val exportBtn = view.findViewById<LinearLayout>(R.id.btnExport)
         exportBtn.setOnClickListener {
             parentFragmentManager
                 .beginTransaction()
                 .replace(R.id.fragment_container, ExportFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+
+        val aboutBtn = view.findViewById<LinearLayout>(R.id.btnAbout)
+        aboutBtn.setOnClickListener {
+            parentFragmentManager
+                .beginTransaction()
+                .replace(R.id.fragment_container, AboutAppFragment())
                 .addToBackStack(null)
                 .commit()
         }

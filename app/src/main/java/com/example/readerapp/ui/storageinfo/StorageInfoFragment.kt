@@ -61,7 +61,7 @@ class StorageInfoFragment : Fragment() {
                 adapter.submitList(finalList)
 
                 val total = list.sumOf { it.sizeBytes }
-                totalText.text = "Total: ${formatSize(total)}"
+                totalText.text = "Всего занято: ${formatSize(total)}"
             }
         }
     }
@@ -84,7 +84,7 @@ class StorageInfoFragment : Fragment() {
     private fun formatSize(bytes: Long): String {
         val kb = bytes / 1024
         val mb = kb / 1024
-        return if (mb > 0) "${mb} MB" else "${kb} KB"
+        return if (mb > 0) "${mb}.${(kb/100).toInt()} MB" else "${kb} KB"
     }
 
     override fun onCreateView(

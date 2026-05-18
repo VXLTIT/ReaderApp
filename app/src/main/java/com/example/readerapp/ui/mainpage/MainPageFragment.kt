@@ -39,6 +39,12 @@ class MainPageFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
+        setupRecentBooks(view)
+        setupCollections(view)
+        observeViewModel()
+    }
+
+    private fun setupRecentBooks(view: View) {
         val recycler = view.findViewById<RecyclerView>(R.id.recentBooksRecycler)
 
         adapter = RecentBooksAdapter { book ->
@@ -52,9 +58,39 @@ class MainPageFragment : Fragment() {
 
         PagerSnapHelper().attachToRecyclerView(recycler)
         binding.recentBooksRecycler.addItemDecoration(HorizontalSpaceItemDecoration(16))
+    }
+
+    private fun setupCollections(view: View) {
+
+    }
+
+    private fun observeViewModel() {
         viewLifecycleOwner.lifecycleScope.launch {
-            viewModel.recentBooks.collect { books ->
-                adapter.submitList(books)
+            launch {
+                viewModel.recentBooks.collect { books ->
+                    adapter.submitList(books)
+                    binding.recentBooksRecycler.visibility = if (books.isEmpty()) View.GONE else View.VISIBLE
+                }
+            }
+
+//            launch {
+//                viewModel.collections.collect { list ->
+//                    collectionAdapter.submitList(list)
+//                }
+//            }
+
+            launch {
+                viewModel.readingTimeToday.collect { millis ->
+                    val minutes = millis / (1000 * 60)
+                    val hours = minutes / 60
+                    val remainingMinutes = minutes % 60
+
+                    binding.textReadingTimeToday.text = if (hours > 0) {
+                        "${hours}ч ${remainingMinutes}мин"
+                    } else {
+                        "${minutes} мин"
+                    }
+                }
             }
         }
     }

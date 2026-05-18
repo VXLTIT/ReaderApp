@@ -37,30 +37,31 @@ class BookListAdapter(
         holder.bind(getItem(position), onClick)
 
         holder.itemView.setOnLongClickListener {
-            val popup = PopupMenu(holder.itemView.context, holder.itemView)
-            popup.menuInflater.inflate(book_item_menu, popup.menu)
-            popup.setOnMenuItemClickListener { menuItem ->
-                val currentPos = holder.bindingAdapterPosition
-                if (currentPos != RecyclerView.NO_POSITION) {
-                    val book = getItem(currentPos).book
-                    when (menuItem.itemId) {
-                        R.id.action_rename -> {
-                            onRename(book)
-                            true
-                        }
-                        R.id.action_delete -> {
-                            onDelete(book)
-                            true
-                        }
-                        R.id.action_openBookDetails -> {
-                            onOpenBookDetails(book)
-                            true
-                        }
-                        else -> false
-                    }
-                } else false
+            val context = holder.itemView.context
+            val book = getItem(holder.bindingAdapterPosition).book
+
+            val dialog = com.google.android.material.bottomsheet.BottomSheetDialog(context)
+            val view = LayoutInflater.from(context).inflate(R.layout.dialog_book_options, null)
+
+            view.findViewById<TextView>(R.id.dialogBookTitle).text = book.title
+
+            view.findViewById<View>(R.id.btnDetails).setOnClickListener {
+                onOpenBookDetails(book)
+                dialog.dismiss()
             }
-            popup.show()
+
+            view.findViewById<View>(R.id.btnRename).setOnClickListener {
+                onRename(book)
+                dialog.dismiss()
+            }
+
+            view.findViewById<View>(R.id.btnDelete).setOnClickListener {
+                onDelete(book)
+                dialog.dismiss()
+            }
+
+            dialog.setContentView(view)
+            dialog.show()
             true
         }
     }
@@ -91,7 +92,7 @@ class BookListAdapter(
             Glide.with(itemView)
                 .load("${itemView.context.filesDir}/images/${book.coverPath}") // TODO you need to form path in the viewModel
                 .placeholder(R.drawable.book)
-                .error(R.drawable.opened_book_2)
+                .error(R.drawable.book)
                 .centerCrop()
                 .into(bookCover)
             itemView.setOnClickListener { onBookClick(book) }

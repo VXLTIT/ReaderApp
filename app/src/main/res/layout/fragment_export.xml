@@ -1,29 +1,33 @@
 <?xml version="1.0" encoding="utf-8"?>
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    tools:context=".ui.export.ExportFragment"
-    android:layout_marginBottom="100dp">
+    android:background="@color/white"
+    tools:context=".ui.export.ExportFragment">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="16dp"
+        android:layout_marginBottom="100dp">
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Настройка экспорта"
-            android:textAppearance="@style/TextAppearance.Material3.HeadlineMedium" />
+            android:text="Экспорт"
+            android:textSize="28sp"
+            android:textStyle="bold"
+            android:textColor="@color/black"
+            android:layout_marginBottom="24dp" />
 
         <ScrollView
             android:layout_width="match_parent"
             android:layout_height="0dp"
             android:layout_weight="1"
-            android:layout_marginTop="16dp">
+            android:clipToPadding="false">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -33,23 +37,31 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Коллекции"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    android:layout_marginBottom="8dp"/>
+                    android:text="КОЛЛЕКЦИИ ДЛЯ ЭКСПОРТА"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/purple_500"
+                    android:letterSpacing="0.1"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginBottom="12dp"/>
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/collectionChipGroup"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     app:chipSpacingHorizontal="8dp"
-                    android:layout_marginBottom="24dp" />
+                    android:layout_marginBottom="32dp" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Теги"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium"
-                    android:layout_marginBottom="8dp"/>
+                    android:text="ФИЛЬТР ПО ТЕГАМ"
+                    android:textSize="12sp"
+                    android:textStyle="bold"
+                    android:textColor="@color/purple_500"
+                    android:letterSpacing="0.1"
+                    android:layout_marginStart="8dp"
+                    android:layout_marginBottom="12dp"/>
 
                 <com.google.android.material.chip.ChipGroup
                     android:id="@+id/tagChipGroup"
@@ -63,6 +75,6 @@
         <include
             android:id="@+id/footer"
             layout="@layout/view_export_footer" />
-    </LinearLayout>
 
+    </LinearLayout>
 </FrameLayout>

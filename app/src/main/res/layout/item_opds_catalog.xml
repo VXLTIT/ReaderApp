@@ -4,16 +4,13 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:layout_marginHorizontal="12dp"
-    android:layout_marginVertical="6dp"
-
+    android:layout_marginBottom="12dp"
     app:cardCornerRadius="16dp"
-    app:cardElevation="4dp"
+    app:cardElevation="0dp"
     app:strokeWidth="1dp"
-    app:strokeColor="?attr/colorOutline"
-    app:cardBackgroundColor="?attr/colorSurface"
-    android:foreground="?attr/selectableItemBackground"
-    >
+    app:strokeColor="#F0F0F0"
+    app:cardBackgroundColor="#F8F9FA"
+    android:foreground="?attr/selectableItemBackground">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -26,16 +23,16 @@
             android:id="@+id/icon"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:src="@drawable/stack_of_books"
-            app:tint="?attr/colorPrimary"
-            android:contentDescription="icon"/>
+            android:src="@drawable/internet_icon"
+            android:padding="8dp"
+            app:tint="@color/purple_500" />
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
             android:orientation="vertical"
-            android:layout_marginStart="12dp">
+            android:layout_marginStart="16dp">
 
             <TextView
                 android:id="@+id/title"
@@ -44,7 +41,7 @@
                 android:text="Каталог"
                 android:textSize="16sp"
                 android:textStyle="bold"
-                android:textColor="?attr/colorOnSurface"/>
+                android:textColor="@color/black"/>
 
             <TextView
                 android:id="@+id/url"
@@ -52,31 +49,29 @@
                 android:layout_height="wrap_content"
                 android:text="https://example.com/opds"
                 android:textSize="12sp"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textColor="#999999"
                 android:maxLines="1"
                 android:ellipsize="end"/>
-
         </LinearLayout>
 
         <ImageView
             android:id="@+id/editBtn"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:src="@drawable/edit_icon"
+            android:padding="8dp"
+            android:layout_marginEnd="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            android:contentDescription="edit"/>
+            app:tint="@color/black" />
 
         <ImageView
             android:id="@+id/deleteBtn"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
             android:src="@drawable/delete_icon"
+            android:padding="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
-            app:tint="?attr/colorError"
-            android:contentDescription="delete"/>
-
+            app:tint="@android:color/holo_red_light" />
 
     </LinearLayout>
-
-
 </com.google.android.material.card.MaterialCardView>

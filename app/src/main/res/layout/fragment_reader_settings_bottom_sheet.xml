@@ -1,148 +1,285 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    tools:context=".ui.reader.ReaderSettingsBottomSheetFragment">
+    android:layout_height="wrap_content"
+    android:background="@drawable/bottom_sheet_background">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:padding="20dp">
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Размер шрифта"
-            android:textStyle="bold" />
-
-        <com.google.android.material.slider.Slider
-            android:id="@+id/sliderFontSize"
-            android:layout_height="wrap_content"
-            android:layout_width="match_parent"
-            android:valueFrom="12"
-            android:valueTo="32"
-            android:stepSize="1.0"/>
-
-        <TextView
-            android:text="Шрифт"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"/>
-
-        <RadioGroup
-            android:id="@+id/fontGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <RadioButton
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:id="@+id/fontSerif"
-                android:text="Serif"/>
-            <RadioButton
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:id="@+id/fontSans"
-                android:text="Sans"/>
-            <RadioButton
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:id="@+id/fontMono"
-                android:text="Mono"/>
-        </RadioGroup>
-
-        <TextView
-            android:text="Режим чтения"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textStyle="bold" />
-
-        <androidx.appcompat.widget.SwitchCompat
-            android:id="@+id/switchPaged"
-            android:text="Постраничный режим   "
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content" />
+        <!-- Drag Handle -->
+        <View
+            android:layout_width="32dp"
+            android:layout_height="4dp"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginBottom="24dp"
+            android:background="#E0E0E0" />
 
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Выравнивание"
-            android:layout_marginTop="10dp"
+            android:layout_marginBottom="24dp"
+            android:text="Настройки чтения"
+            android:textColor="@color/black"
+            android:textSize="22sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.button.MaterialButtonToggleGroup
-            android:id="@+id/toggleGroupAlignment"
-            android:layout_width="match_parent"
-            android:layout_height="50dp"
-            android:layout_marginTop="8dp"
-            app:singleSelection="true"
-            app:selectionRequired="true">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAlignLeft"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="wrap_content"
-                android:maxWidth="20dp"
-                android:layout_height="wrap_content"
-                app:icon="@drawable/ic_align_left" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAlignCenter"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="wrap_content"
-                android:maxWidth="20dp"
-                android:layout_height="wrap_content"
-                app:icon="@drawable/ic_align_center" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAlignRight"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="wrap_content"
-                android:maxWidth="20dp"
-                android:layout_height="wrap_content"
-                app:icon="@drawable/ic_align_right" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/btnAlignJustify"
-                style="?attr/materialButtonOutlinedStyle"
-                android:layout_width="wrap_content"
-                android:maxWidth="20dp"
-                android:layout_height="wrap_content"
-                app:icon="@drawable/ic_align_justify" />
-
-        </com.google.android.material.button.MaterialButtonToggleGroup>
-
+        <!-- СЕКЦИЯ: ТЕКСТ -->
         <TextView
-            android:text="Поля"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:textStyle="bold"
-            android:layout_marginBottom="5dp"
-            android:layout_marginTop="10dp"/>
-
-        <com.google.android.material.slider.Slider
-            android:layout_height="wrap_content"
             android:layout_width="wrap_content"
-            android:id="@+id/sliderPadding"
-            android:valueFrom="0"
-            android:valueTo="180"
-            android:stepSize="1.0"/>
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="12dp"
+            android:letterSpacing="0.1"
+            android:text="ШРИФТ"
+            android:textColor="@color/purple_500"
+            android:textSize="12sp"
+            android:textStyle="bold" />
 
-        <TextView
-            android:text="Настройки по умолчанию"
+        <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:textStyle="bold"
-            android:layout_marginBottom="5dp"/>
+            android:layout_marginBottom="24dp"
+            app:cardBackgroundColor="#F8F9FA"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#F0F0F0"
+            app:strokeWidth="1dp">
 
-        <Button
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Размер"
+                    android:textSize="14sp"
+                    android:textColor="#666666" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderFontSize"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="12"
+                    android:valueTo="32"
+                    android:stepSize="1.0"
+                    app:thumbColor="@color/purple_500"
+                    app:trackColorActive="@color/purple_500" />
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="12dp"
+                    android:background="#E0E0E0" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp"
+                    android:text="Стиль"
+                    android:textSize="14sp"
+                    android:textColor="#666666" />
+
+                <com.google.android.material.chip.ChipGroup
+                    android:id="@+id/fontChipGroup"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipSerif"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Serif" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipSans"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Sans" />
+
+                    <com.google.android.material.chip.Chip
+                        android:id="@+id/chipMono"
+                        style="@style/Widget.MaterialComponents.Chip.Choice"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="Mono" />
+                </com.google.android.material.chip.ChipGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <!-- СЕКЦИЯ: МАКЕТ -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="12dp"
+            android:letterSpacing="0.1"
+            android:text="ОТОБРАЖЕНИЕ"
+            android:textColor="@color/purple_500"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="24dp"
+            app:cardBackgroundColor="#F8F9FA"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#F0F0F0"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <RelativeLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_centerVertical="true"
+                        android:text="Постраничный режим"
+                        android:textSize="16sp"
+                        android:textColor="@color/black" />
+
+                    <com.google.android.material.materialswitch.MaterialSwitch
+                        android:id="@+id/switchPaged"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_alignParentEnd="true" />
+                </RelativeLayout>
+
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginVertical="16dp"
+                    android:background="#E0E0E0" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="12dp"
+                    android:text="Выравнивание"
+                    android:textSize="14sp"
+                    android:textColor="#666666" />
+
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/toggleGroupAlignment"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center_horizontal"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAlignLeft"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        app:icon="@drawable/ic_align_left"
+                        app:iconGravity="textStart"
+                        app:iconSize="24dp"
+                        app:iconPadding="0dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAlignCenter"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        app:icon="@drawable/ic_align_center"
+                        app:iconSize="24dp"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAlignRight"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        app:icon="@drawable/ic_align_right"
+                        app:iconSize="24dp"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnAlignJustify"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="60dp"
+                        android:layout_height="wrap_content"
+                        app:icon="@drawable/ic_align_justify"
+                        app:iconSize="24dp"
+                        app:iconGravity="textStart"
+                        app:iconPadding="0dp" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginBottom="12dp"
+            android:letterSpacing="0.1"
+            android:text="ОТСТУПЫ"
+            android:textColor="@color/purple_500"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="32dp"
+            app:cardBackgroundColor="#F8F9FA"
+            app:cardCornerRadius="20dp"
+            app:cardElevation="0dp"
+            app:strokeColor="#F0F0F0"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderPadding"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:valueFrom="0"
+                    android:valueTo="180"
+                    android:stepSize="1.0"
+                    app:thumbColor="@color/purple_500"
+                    app:trackColorActive="@color/purple_500" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/resetBtn"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Вернуть настройки по умолчанию"/>
+            style="@style/Widget.Material3.Button.TextButton"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:text="Сбросить настройки"
+            android:textColor="@android:color/holo_red_light"
+            app:iconSize="24dp"
+            app:icon="@drawable/delete_icon"
+            app:iconTint="@android:color/holo_red_light" />
+
     </LinearLayout>
-</FrameLayout>
+</androidx.core.widget.NestedScrollView>

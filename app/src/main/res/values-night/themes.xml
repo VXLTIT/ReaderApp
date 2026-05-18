@@ -3,5 +3,10 @@
     <style name="Base.Theme.ReaderApp" parent="Theme.Material3.DayNight.NoActionBar">
         <!-- Customize your dark theme here. -->
         <!-- <item name="colorPrimary">@color/my_dark_primary</item> -->
+        <item name="colorPrimary">@color/purple_500</item>
+        <item name="android:windowBackground">@color/white</item>
+        <!-- Цвет разделителей и тонких линий -->
+        <item name="colorOutlineVariant">@color/card_stroke</item>
+
     </style>
 </resources>

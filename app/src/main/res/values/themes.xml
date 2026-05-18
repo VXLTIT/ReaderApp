@@ -6,4 +6,5 @@
     </style>
 
     <style name="Theme.ReaderApp" parent="Base.Theme.ReaderApp" />
+
 </resources>

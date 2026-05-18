@@ -10,4 +10,6 @@
     <string name="filter_desc">Фильтрация</string>
     <string name="sort_desc">Сортировка</string>
     <string name="reading_time_header">Время чтения</string>
+    <!-- TODO: Remove or change this placeholder text -->
+    <string name="hello_blank_fragment">Hello blank fragment</string>
 </resources>

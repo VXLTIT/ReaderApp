@@ -9,8 +9,6 @@ import androidx.fragment.app.Fragment
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.ArrayAdapter
-import android.widget.AutoCompleteTextView
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
@@ -18,15 +16,13 @@ import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
-import com.example.readerapp.data.model.FullBookWithSession
-import com.example.readerapp.data.repository.BookRepository
 import com.google.android.material.chip.Chip
 import com.google.android.material.chip.ChipGroup
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import java.io.File
 
 @AndroidEntryPoint
 class BookFragment : Fragment() {
@@ -86,41 +82,33 @@ class BookFragment : Fragment() {
     }
 
     fun setupCollectionsDropDown(view: View, book: Book) {
-        val dropdown = view.findViewById<AutoCompleteTextView>(R.id.dropdownCollections)
+        val dropdownText = view.findViewById<TextView>(R.id.dropdownCollections)
+        val collectionContainer = view.findViewById<View>(R.id.collectionDropdownLayout)
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.collections.collect { collections ->
                 val names = mutableListOf("Без коллекции")
                 names.addAll(collections.map { it.name })
 
-                val adapter = ArrayAdapter(
-                    requireContext(),
-                    android.R.layout.simple_dropdown_item_1line,
-                    names
-                )
+                val currentCollectionId = viewModel.getCollectionIdByBookId(book.bookId)
+                val selectedIndex = collections.indexOfFirst { it.collectionId == currentCollectionId }
 
-                dropdown.setAdapter(adapter)
+                dropdownText.text = if (selectedIndex == -1) names[0] else collections[selectedIndex].name
 
-                val currentCollectionId =
-                    viewModel.getCollectionIdByBookId(book.bookId)
+                collectionContainer.setOnClickListener {
+                    MaterialAlertDialogBuilder(requireContext())
+                        .setTitle("Выберите коллекцию")
+                        .setItems(names.toTypedArray()) { _, which ->
+                            dropdownText.text = names[which]
 
-                val selectedIndex = collections.indexOfFirst {
-                    it.collectionId == currentCollectionId
-                }
-
-                dropdown.setText(
-                    if (selectedIndex == -1) names[0]
-                    else names[selectedIndex + 1],
-                    false
-                )
-
-                dropdown.setOnItemClickListener { _, _, position, _ ->
-                    if (position == 0) {
-                        viewModel.removeBookFromCollection(book.bookId)
-                    } else {
-                        val selected = collections[position - 1]
-                        viewModel.updateBookCollection(book.bookId, selected.collectionId)
-                    }
+                            if (which == 0) {
+                                viewModel.removeBookFromCollection(book.bookId)
+                            } else {
+                                val selected = collections[which - 1]
+                                viewModel.updateBookCollection(book.bookId, selected.collectionId)
+                            }
+                        }
+                        .show()
                 }
 
             }
@@ -135,9 +123,15 @@ class BookFragment : Fragment() {
                 chipGroup.removeAllViews()
 
                 tags.forEach { tag ->
-                    val chip = Chip(requireContext()).apply {
+                    val chip = Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle).apply {
                         text = tag.name
                         isCloseIconVisible = true
+                        setCloseIconTintResource(R.color.purple_500)
+                        chipBackgroundColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F3E5F5"))
+                        shapeAppearanceModel = shapeAppearanceModel.toBuilder()
+                            .setAllCornerSizes(24f) // Округлые края
+                            .build()
+
                         setOnCloseIconClickListener {
                             viewModel.removeTagFromBook(bookId, tag.tagId)
                         }
@@ -146,12 +140,16 @@ class BookFragment : Fragment() {
                 }
 
                 val addChip = Chip(requireContext()).apply {
-                    text = "+"
+                    text = "+ Тег"
+                    chipStrokeWidth = 2f
+                    chipStrokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F0F0F0"))
+                    chipBackgroundColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
                     setOnClickListener {
                         showAddTagDialog(bookId)
                     }
                 }
                 chipGroup.addView(addChip)
+
             }
         }
     }
@@ -168,12 +166,11 @@ class BookFragment : Fragment() {
             }.let { (allTags, currentTags) ->
                 val currentTagIds = currentTags.map { it.tagId }.toSet()
                 val availableTags = allTags.filter { it.tagId !in currentTagIds }
-                val tagNames = availableTags.map { it.name }.toMutableList()
+                val tagNames = mutableListOf(" + Создать новый тег")
+                tagNames.addAll(availableTags.map { it.name })
 
-                tagNames.add(0, "+")
-
-                androidx.appcompat.app.AlertDialog.Builder(requireContext())
-                    .setTitle("Добавить тег")
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Выберите тег")
                     .setItems(tagNames.toTypedArray()) { _, which ->
                         if (which == 0) {
                             showCreateNewTagDialog(bookId)
@@ -182,7 +179,6 @@ class BookFragment : Fragment() {
                             viewModel.addTagToBook(bookId, selectedTag.tagId)
                         }
                     }
-                    .setNegativeButton("Отмена", null)
                     .show()
             }
         }
@@ -190,29 +186,29 @@ class BookFragment : Fragment() {
 
     private fun showCreateNewTagDialog(bookId: Long) {
         val dialogView = layoutInflater.inflate(R.layout.dialog_add_update_two_parameters, null)
-
         val etTitle = dialogView.findViewById<EditText>(R.id.etFirstArg)
         val etDescription = dialogView.findViewById<EditText>(R.id.etSecondArg)
         val errText = dialogView.findViewById<TextView>(R.id.errorText)
 
-        etTitle.hint = "Название тега"
+        etTitle.hint = "Название (напр. Фэнтези)"
+        etDescription.hint = "Описание (необязательно)"
 
-        val dialog = androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        val dialog = MaterialAlertDialogBuilder(requireContext())
             .setTitle("Новый тег")
             .setView(dialogView)
-            .setPositiveButton("Добавить", null)
+            .setPositiveButton("Создать", null) // Ставим null, чтобы обработать нажатие вручную и не закрывать при ошибке
             .setNegativeButton("Отмена", null)
             .create()
 
         dialog.show()
 
         dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
-            val name = etTitle.text.toString()
-            val description = etDescription.text.toString()
+            val name = etTitle.text.toString().trim()
+            val description = etDescription.text.toString().trim()
 
             if (name.isEmpty()) {
                 errText.visibility = View.VISIBLE
-                errText.text = "Название не может быть пустым"
+                errText.text = "Введите название тега"
                 return@setOnClickListener
             }
 
@@ -223,7 +219,7 @@ class BookFragment : Fragment() {
                     dialog.dismiss()
                 } catch (e: Exception) {
                     errText.visibility = View.VISIBLE
-                    errText.text = "Тег с таким названием уже существует"
+                    errText.text = "Такой тег уже есть"
                 }
             }
         }

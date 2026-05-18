@@ -21,6 +21,7 @@ import com.example.readerapp.domain.model.OpdsUiState
 import com.example.readerapp.ui.adapter.OpdsAdapter
 import com.example.readerapp.ui.library.LibraryFragment
 import com.example.readerapp.ui.reader.ReaderActivity
+import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -77,7 +78,8 @@ class OpdsFragment : Fragment() {
             when {
                 entry.downloadLink != null -> {
                     viewModel.downloadAndImportBook(entry, baseUrl!!)
-                    Toast.makeText(context, "Скачивание: ${entry.title}", Toast.LENGTH_SHORT).show()
+                    //Toast.makeText(context, "Скачивание: ${entry.title}", Toast.LENGTH_SHORT).show()
+                    Snackbar.make(view, "Начинаем загрузку: ${entry.title}", Snackbar.LENGTH_SHORT).show()
 
                     parentFragmentManager.beginTransaction()
                         .replace(R.id.fragment_container, LibraryFragment())
@@ -121,21 +123,19 @@ class OpdsFragment : Fragment() {
                     when (state) {
                         is OpdsUiState.Loading -> {
                             progressBar.visibility = View.VISIBLE
-                            recyclerView.visibility = View.GONE
-                            errorText.visibility = View.GONE
+                            recyclerView.animate().alpha(0.5f).setDuration(200).start()
                         }
                         is OpdsUiState.Success -> {
                             progressBar.visibility = View.GONE
-                            recyclerView.visibility = View.VISIBLE
-                            errorText.visibility = View.GONE
+                            recyclerView.animate().alpha(1f).setDuration(200).start()
                             adapter.submitList(state.feed.entries)
+                            recyclerView.scrollToPosition(0)
+
                         }
                         is OpdsUiState.Error -> {
                             progressBar.visibility = View.GONE
-                            recyclerView.visibility = View.GONE
-                            errorText.visibility = View.VISIBLE
-                            errorText.text = state.message
-                            Toast.makeText(context, state.message, Toast.LENGTH_LONG).show()
+                            recyclerView.visibility = View.VISIBLE
+                            Snackbar.make(view, state.message, Snackbar.LENGTH_LONG).show()
                         }
                         is OpdsUiState.BookImported -> {
                             // TODO write something really smart

@@ -31,6 +31,7 @@ import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.ui.book.BookFragment
 import com.example.readerapp.ui.library.settings.CollectionsBottomSheet
 import com.example.readerapp.ui.library.settings.LibraryBottomSettingsFragment
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.tabs.TabLayout
 import com.google.android.material.textfield.TextInputEditText
 import dagger.hilt.android.AndroidEntryPoint
@@ -101,7 +102,7 @@ class LibraryFragment : Fragment() {
 
     private fun showDeleteDialog(bookId: Long, title: String) {
 
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Удалить книгу")
             .setMessage("Вы уверены, что хотите удалить книгу \"$title\"?")
             .setPositiveButton("Удалить") { _, _ ->
@@ -156,7 +157,7 @@ class LibraryFragment : Fragment() {
     private fun showImportOptionsDialog() {
         val options = arrayOf("Выбрать файлы(или ZIP)", "Выбрать папку")
 
-        AlertDialog.Builder(requireContext())
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Добавить книги")
             .setItems(options) { _, which ->
                 when (which) {
@@ -171,16 +172,41 @@ class LibraryFragment : Fragment() {
     }
 
     private fun showRenameDialog(book: Book) {
-        val editText = EditText(requireContext())
-        editText.setText(book.title)
+        val container = android.widget.FrameLayout(requireContext())
+        val layoutParams = android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
 
-        AlertDialog.Builder(requireContext())
+        val margin = (24 * resources.displayMetrics.density).toInt()
+        layoutParams.setMargins(margin, (8 * resources.displayMetrics.density).toInt(), margin, 0)
+
+        val inputLayout = com.google.android.material.textfield.TextInputLayout(
+            requireContext(),
+            null
+        ).apply {
+            boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
+            setBoxCornerRadii(12f, 12f, 12f, 12f)
+            hint = "Название книги"
+        }
+
+        val editText = com.google.android.material.textfield.TextInputEditText(inputLayout.context).apply {
+            setText(book.title)
+            setSelectAllOnFocus(true)
+        }
+
+        inputLayout.addView(editText)
+        container.addView(inputLayout, layoutParams)
+
+        MaterialAlertDialogBuilder(requireContext())
             .setTitle("Переименовать")
-            .setView(editText)
+            .setView(container)
             .setPositiveButton("Сохранить") { _, _ ->
-                lifecycleScope.launch() {
-                    val newTitle = editText.text.toString()
-                    viewModel.renameBook(book, newTitle)
+                val newTitle = editText.text.toString().trim()
+                if (newTitle.isNotEmpty()) {
+                    lifecycleScope.launch {
+                        viewModel.renameBook(book, newTitle)
+                    }
                 }
             }
             .setNegativeButton("Отмена", null)

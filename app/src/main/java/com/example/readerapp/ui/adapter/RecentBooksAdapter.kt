@@ -35,7 +35,7 @@ class RecentBooksAdapter(
         Glide.with(holder.itemView)
             .load("${holder.itemView.context.filesDir}/images/${book.coverPath}") // TODO you need to form path in the viewModel
             .placeholder(R.drawable.book)
-            .error(R.drawable.opened_book_2)
+            .error(R.drawable.book)
             .centerCrop()
             .into(holder.cover)
 

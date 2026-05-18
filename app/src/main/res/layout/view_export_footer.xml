@@ -3,16 +3,19 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical">
+    android:orientation="vertical"
+    android:layout_marginTop="16dp">
 
+    <!-- Информационная карточка -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardSummary"
-        style="?attr/materialCardViewFilledStyle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        app:cardBackgroundColor="?attr/colorSurfaceContainerHighest"
-        app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium">
+        app:cardCornerRadius="16dp"
+        app:cardElevation="0dp"
+        app:strokeWidth="1dp"
+        app:strokeColor="#F0F0F0"
+        app:cardBackgroundColor="#F8F9FA">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -21,41 +24,54 @@
             android:orientation="horizontal"
             android:padding="16dp">
 
+            <ImageView
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:src="@drawable/ic_zip_file"
+                app:tint="@color/purple_500" />
+
             <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:orientation="vertical"
-                android:layout_marginStart="8dp">
+                android:layout_marginStart="16dp">
 
                 <TextView
                     android:id="@+id/tvSelectionSummary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Книг выбрано: 0"
-                    android:textAppearance="@style/TextAppearance.Material3.TitleMedium" />
+                    android:textColor="@color/black"
+                    android:textSize="16sp"
+                    android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvSizeEstimate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Примерный размер: 0 МБ"
-                    android:textAppearance="@style/TextAppearance.Material3.BodySmall"
-                    android:alpha="0.7" />
+                    android:textSize="12sp"
+                    android:textColor="#999999"
+                    android:layout_marginTop="2dp" />
             </LinearLayout>
         </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
 
+    <!-- Кнопка действия -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/btnExport"
-        style="@style/Widget.Material3.Button.Icon"
         android:layout_width="match_parent"
         android:layout_height="64dp"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="8dp"
         android:text="Сформировать и отправить"
-        android:textAppearance="@style/TextAppearance.Material3.LabelLarge"
-        app:icon="@drawable/ic_zip_file"
-        app:iconSize="24dp"
-        app:cornerRadius="16dp" />
+        android:textSize="16sp"
+        android:textStyle="bold"
+        app:cornerRadius="16dp"
+        app:backgroundTint="@color/purple_500"
+        app:icon="@drawable/ic_share"
+        app:iconGravity="textStart"
+        app:iconSize="20dp" />
+
 </LinearLayout>

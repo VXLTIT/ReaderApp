@@ -1,6 +1,5 @@
 package com.example.readerapp.ui.opds
 
-import android.app.AlertDialog
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import android.util.Log
@@ -11,6 +10,7 @@ import android.view.ViewGroup
 import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -86,32 +86,62 @@ class OpdsCatalogFragment : Fragment() {
 
         val etTitle = dialogView.findViewById<EditText>(R.id.etFirstArg)
         val etUrl = dialogView.findViewById<EditText>(R.id.etSecondArg)
+        val errText = dialogView.findViewById<TextView>(R.id.errorText)
+
+        etTitle.hint = "Название (напр. Project Gutenberg)"
+        etUrl.hint = "URL (напр. https://m.gutenberg.org/)"
 
         if (catalog != null) {
             etTitle.setText(catalog.title)
             etUrl.setText(catalog.url)
         }
 
-        AlertDialog.Builder(requireContext())
-            .setTitle(if (catalog == null) "Добавление каталога" else "Редактирование каталога")
-            .setView(dialogView)
-            .setPositiveButton("Добавить") { _, _ ->
-                val title = etTitle.text.toString()
-                val url = etUrl.text.toString()
+        val container = android.widget.FrameLayout(requireContext())
+        val params = android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        val margin = (24 * resources.displayMetrics.density).toInt()
+        params.setMargins(margin, (8 * resources.displayMetrics.density).toInt(), margin, 0)
+        container.addView(dialogView, params)
 
-                if (catalog == null) {
-                    viewModel.addCatalog(title, url)
-                } else {
-                    viewModel.updateCatalog(
-                        catalog.copy(
-                            title = title,
-                            url = url
-                        )
-                    )
-                }
-            }
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(if (catalog == null) "Новый каталог" else "Редактировать")
+            .setView(container)
+            .setPositiveButton(if (catalog == null) "Добавить" else "Сохранить", null)
             .setNegativeButton("Отмена", null)
-            .show()
+            .create()
+
+        dialog.show()
+
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val title = etTitle.text.toString().trim()
+            val url = etUrl.text.toString().trim()
+
+            if (title.isEmpty() || url.isEmpty()) {
+                errText.visibility = View.VISIBLE
+                errText.text = "Заполните все поля"
+                return@setOnClickListener
+            }
+
+            if (!url.startsWith("http")) {
+                errText.visibility = View.VISIBLE
+                errText.text = "URL должен начинаться с http:// или https://"
+                return@setOnClickListener
+            }
+
+            if (catalog == null) {
+                viewModel.addCatalog(title, url)
+            } else {
+                viewModel.updateCatalog(
+                    catalog.copy(
+                        title = title,
+                        url = url
+                    )
+                )
+            }
+            dialog.dismiss()
+        }
     }
 
     private fun showEmpty(show: Boolean, emptyView: LinearLayout, recyclerView: RecyclerView) {

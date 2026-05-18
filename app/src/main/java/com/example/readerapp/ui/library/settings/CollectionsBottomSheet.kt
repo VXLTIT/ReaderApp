@@ -74,8 +74,6 @@ class CollectionsBottomSheet : BottomSheetDialogFragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-
-        // TODO: Use the ViewModel
     }
 
     override fun onCreateView(
@@ -117,44 +115,62 @@ class CollectionsBottomSheet : BottomSheetDialogFragment() {
         val etDescription = dialogView.findViewById<EditText>(R.id.etSecondArg)
         val errText = dialogView.findViewById<TextView>(R.id.errorText)
 
+        etTitle.hint = "Название коллекции(напр. В планах)"
+        etDescription.hint = "Описание(необязательо)"
+
+        val container = android.widget.FrameLayout(requireContext())
+        val params = android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+        )
+        val margin = (24 * resources.displayMetrics.density).toInt()
+        params.setMargins(margin, (8 * resources.displayMetrics.density).toInt(), margin, 0)
+        container.addView(dialogView, params)
+
         if (collection != null) {
             etTitle.setText(collection.name)
             etDescription.setText(collection.description)
         }
 
-        AlertDialog.Builder(requireContext())
-            .setTitle(if (collection == null) "Добавление каталога" else "Редактирование каталога")
-            .setView(dialogView)
-            .setPositiveButton("Добавить") { _, _ ->
-                val name = etTitle.text.toString()
-                val description = etDescription.text.toString()
-                lifecycleScope.launch {
-                    try {
-                        if (collection == null) {
-                            viewModel.addCollection(name, description)
-                        } else {
-                            if (!name.isEmpty()) {
-                                viewModel.updateCollection(
-                                    collection.copy(
-                                        name = name,
-                                        description = description,
-                                        order = collection.order
-                                    )
-                                )
-                            } else {
-                                errText.visibility = View.VISIBLE
-                                errText.text = "Название не может быть пустым"
-                            }
-                        }
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        errText.visibility = View.VISIBLE
-                        errText.text = "Коллекция с таким именем уже существует"
-                    }
+        val dialogTitle = if (collection == null) "Новая коллекция" else "Редактировать"
 
+        val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+            .setTitle(dialogTitle)
+            .setView(container)
+            .setPositiveButton(if (collection == null) "Создать" else "Сохранить", null)
+            .setNegativeButton("Отмена", null)
+            .create()
+
+        dialog.show()
+
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
+            val name = etTitle.text.toString().trim()
+            val description = etDescription.text.toString().trim()
+
+            if (name.isEmpty()) {
+                errText.visibility = View.VISIBLE
+                errText.text = "Название не может быть пустым"
+                return@setOnClickListener
+            }
+
+            lifecycleScope.launch {
+                try {
+                    if (collection == null) {
+                        viewModel.addCollection(name, description)
+                    } else {
+                        viewModel.updateCollection(
+                            collection.copy(
+                                name = name,
+                                description = description
+                            )
+                        )
+                    }
+                    dialog.dismiss()
+                } catch (e: Exception) {
+                    errText.visibility = View.VISIBLE
+                    errText.text = "Коллекция с таким именем уже существует"
                 }
             }
-            .setNegativeButton("Отмена", null)
-            .show()
+        }
     }
 }

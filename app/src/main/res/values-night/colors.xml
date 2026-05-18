@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="white">#1A1C1E</color> <!-- Темный фон вместо белого -->
+    <color name="black">#E2E2E6</color> <!-- Светлый текст вместо черного -->
+
+    <color name="purple_500">#D0BCFF</color> <!-- Более светлый фиолетовый для темной темы -->
+
+    <color name="card_background">#2D2F33</color> <!-- Темно-серый фон карточек -->
+    <color name="card_stroke">#3F4145</color>     <!-- Темная обводка -->
+    <color name="secondary_text">#909094</color>
+</resources>

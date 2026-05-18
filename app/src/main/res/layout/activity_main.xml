@@ -13,13 +13,18 @@
         android:id="@+id/fragment_container"/>
 
     <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottom_navigation"
         android:layout_width="match_parent"
-        app:itemIconSize="25dp"
-        app:itemGravity="center"
         android:layout_height="wrap_content"
+        android:background="@color/white"
+        app:elevation="8dp"
         android:layout_gravity="bottom"
-        android:id="@+id/navigation_menu"
-        app:menu="@menu/bottom_nav_menu"
-        android:fitsSystemWindows="true"/>
+        style="@style/Widget.Material3.BottomNavigationView"
+
+        app:itemActiveIndicatorStyle="@color/purple_500"
+        app:itemIconTint="@color/nav_item_color_state"
+        app:itemTextColor="@color/nav_item_color_state"
+
+        app:menu="@menu/bottom_nav_menu" />
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

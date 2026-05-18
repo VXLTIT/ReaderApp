@@ -52,11 +52,11 @@ class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
             viewModel.updatePadding(value.toInt())
         }
 
-        binding.fontGroup.setOnCheckedChangeListener { _, checkedId ->
-            val font = when (checkedId) {
-                R.id.fontSerif -> "serif"
-                R.id.fontSans -> "sans"
-                R.id.fontMono -> "monospace"
+        binding.fontChipGroup.setOnCheckedStateChangeListener { _, checkedIds ->
+            val font = when (checkedIds.firstOrNull()) {
+                R.id.chipSerif -> "serif"
+                R.id.chipSans -> "sans"
+                R.id.chipMono -> "monospace"
                 else -> "serif"
             }
             viewModel.updateFont(font)
@@ -88,6 +88,16 @@ class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
                     binding.sliderFontSize.value = settings.fontSize
                     binding.switchPaged.isChecked = settings.isPaged
                     binding.sliderPadding.value = settings.horizontalPadding.toFloat()
+
+                    val fontChipId = when (settings.fontFamily) {
+                        "serif" -> R.id.chipSerif
+                        "sans" -> R.id.chipSans
+                        "monospace" -> R.id.chipMono
+                        else -> R.id.chipSerif
+                    }
+                    binding.fontChipGroup.check(fontChipId)
+
+
                     val checkedId = when (settings.alignment) {
                         TextAlignment.LEFT -> R.id.btnAlignLeft
                         TextAlignment.CENTER -> R.id.btnAlignCenter
@@ -108,5 +118,10 @@ class ReaderSettingsBottomSheetFragment : BottomSheetDialogFragment() {
     ): View {
         _binding = FragmentReaderSettingsBottomSheetBinding.inflate(inflater, container, false)
         return binding.root
+    }
+
+    override fun onDestroyView() {
+        super.onDestroyView()
+        _binding = null
     }
 }

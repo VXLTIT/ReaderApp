@@ -73,4 +73,11 @@ interface BookDao {
         LIMIT :limit
     """)
     fun getRecentBooks(limit: Int = 10): Flow<List<Book>>
+
+    @Query("""
+        SELECT b.* FROM Book b
+        INNER JOIN BookCollection bc ON b.bookId = bc.bookId
+        WHERE bc.collectionId = :collectionId
+    """)
+    fun getBooksByCollection(collectionId: Long): Flow<List<Book>>
 }

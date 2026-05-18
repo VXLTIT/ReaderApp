@@ -218,6 +218,11 @@ class BookRepository @Inject constructor(
 
             }
     }
+
+
+    fun observeBooksByCollection(collectionId: Long): Flow<List<Book>> {
+        return bookDao.getBooksByCollection(collectionId)
+    }
     // bookmarks
 
 //    fun observeBookmarks(bookId: Long) =

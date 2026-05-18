@@ -16,6 +16,7 @@ import com.example.readerapp.ui.mainpage.MainPageViewModel
 import com.example.readerapp.R
 import com.example.readerapp.databinding.FragmentMainPageBinding
 import com.example.readerapp.ui.adapter.RecentBooksAdapter
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 
@@ -29,6 +30,8 @@ class MainPageFragment : Fragment() {
     private val viewModel: MainPageViewModel by viewModels()
 
     private lateinit var adapter: RecentBooksAdapter
+    private lateinit var collectionAdapter: RecentBooksAdapter
+
     private var _binding: FragmentMainPageBinding? = null
     private val binding get() = _binding!!
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -40,7 +43,7 @@ class MainPageFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupRecentBooks(view)
-        setupCollections(view)
+        setupCollectionBooks(view)
         observeViewModel()
     }
 
@@ -60,8 +63,41 @@ class MainPageFragment : Fragment() {
         binding.recentBooksRecycler.addItemDecoration(HorizontalSpaceItemDecoration(16))
     }
 
-    private fun setupCollections(view: View) {
+    private fun setupCollectionBooks(view: View) {
+        collectionAdapter = RecentBooksAdapter { book ->
+            BookUtils.openBookInReader(requireContext(), book.bookId)
+        }
+        binding.collectionBooksRecycler.layoutManager =
+            LinearLayoutManager(requireContext(), LinearLayoutManager.HORIZONTAL, false)
+        binding.collectionBooksRecycler.adapter = collectionAdapter
 
+        binding.textCollectionValue.setOnClickListener {
+            val collections = viewModel.allCollections.value
+
+            if (collections.isEmpty()) {
+                val names = arrayOf("Не отображать", "У вас пока нет коллекций")
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Выберите коллекцию")
+                    .setItems(names) { _, which ->
+                        if (which == 0) viewModel.setMainCollection(null)
+                    }
+                    .show()
+            } else {
+                val names = mutableListOf("Не отображать")
+                names.addAll(collections.map { it.name })
+
+                MaterialAlertDialogBuilder(requireContext())
+                    .setTitle("Выберите коллекцию")
+                    .setItems(names.toTypedArray()) { _, which ->
+                        if (which == 0) {
+                            viewModel.setMainCollection(null)
+                        } else {
+                            viewModel.setMainCollection(collections[which - 1].collectionId)
+                        }
+                    }
+                    .show()
+            }
+        }
     }
 
     private fun observeViewModel() {
@@ -73,11 +109,24 @@ class MainPageFragment : Fragment() {
                 }
             }
 
-//            launch {
-//                viewModel.collections.collect { list ->
-//                    collectionAdapter.submitList(list)
-//                }
-//            }
+            launch {
+                viewModel.collectionBooks.collect { books ->
+                    collectionAdapter.submitList(books)
+                    binding.collectionBooksRecycler.visibility = if (books.isEmpty()) View.GONE else View.VISIBLE
+                }
+            }
+            launch {
+                viewModel.allCollections.collect { collections ->
+                }
+            }
+
+            launch {
+                viewModel.selectedCollectionId.collect { id ->
+                    val collection = viewModel.allCollections.value.find { it.collectionId == id }
+                    binding.textCollectionName.text = collection?.name ?: "Коллекция"
+                    binding.textCollectionValue.text = if (id == null) "Выбрать" else "Изменить"
+                }
+            }
 
             launch {
                 viewModel.readingTimeToday.collect { millis ->

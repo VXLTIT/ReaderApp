@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.readerapp.domain.model.ReaderSettings
@@ -32,6 +33,9 @@ class SettingsRepository @Inject constructor(
         val ALIGNMENT = stringPreferencesKey("alignment")
 
         val APP_THEME = stringPreferencesKey("app_theme")
+
+        val MAIN_PAGE_COLLECTION_ID = longPreferencesKey("main_page_collection_id")
+
     }
 
     val readerSettings: Flow<ReaderSettings> = context.dataStore.data.map { prefs ->
@@ -69,6 +73,17 @@ class SettingsRepository @Inject constructor(
     suspend fun setAppTheme(theme: String) {
         context.dataStore.edit { prefs ->
             prefs[Keys.APP_THEME] = theme
+        }
+    }
+
+    val mainPageCollectionId: Flow<Long?> = context.dataStore.data.map { prefs ->
+        prefs[Keys.MAIN_PAGE_COLLECTION_ID]
+    }
+
+    suspend fun setMainPageCollectionId(collectionId: Long?) {
+        context.dataStore.edit { prefs ->
+            if (collectionId == null) prefs.remove(Keys.MAIN_PAGE_COLLECTION_ID)
+            else prefs[Keys.MAIN_PAGE_COLLECTION_ID] = collectionId
         }
     }
 }

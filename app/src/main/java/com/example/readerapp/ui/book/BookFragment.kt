@@ -14,6 +14,7 @@ import android.widget.ImageView
 import android.widget.TextView
 import androidx.core.content.FileProvider
 import androidx.lifecycle.lifecycleScope
+import com.example.readerapp.BookUtils
 import com.example.readerapp.R
 import com.example.readerapp.data.model.Book
 import com.google.android.material.chip.Chip
@@ -60,11 +61,15 @@ class BookFragment : Fragment() {
 
 
             if (!book.coverPath.isNullOrEmpty()) {
-                val coverFile = viewModel.getCoverFullPath(book.coverPath!!)
+                val coverFile = viewModel.getCoverFullPath(book.coverPath)
                 val bitmap = BitmapFactory.decodeFile(coverFile) // TODO You need to use Glide here(probably)
                 bookCover.setImageBitmap(bitmap)
             } else {
                 bookCover.setImageResource(R.drawable.book)
+            }
+
+            view.findViewById<View>(R.id.btnRead).setOnClickListener {
+                BookUtils.openBookInReader(requireContext(), bookId)
             }
 
             setupCollectionsDropDown(view, book)
@@ -123,14 +128,16 @@ class BookFragment : Fragment() {
                 chipGroup.removeAllViews()
 
                 tags.forEach { tag ->
-                    val chip = Chip(requireContext(), null, com.google.android.material.R.attr.chipStyle).apply {
+                    val chip = Chip(requireContext()).apply {
                         text = tag.name
                         isCloseIconVisible = true
                         setCloseIconTintResource(R.color.purple_500)
-                        chipBackgroundColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F3E5F5"))
+
                         shapeAppearanceModel = shapeAppearanceModel.toBuilder()
-                            .setAllCornerSizes(24f) // Округлые края
+                            .setAllCornerSizes(24f)
                             .build()
+
+                        updateChipStyle(this, isChecked = true)
 
                         setOnCloseIconClickListener {
                             viewModel.removeTagFromBook(bookId, tag.tagId)
@@ -141,16 +148,50 @@ class BookFragment : Fragment() {
 
                 val addChip = Chip(requireContext()).apply {
                     text = "+ Тег"
-                    chipStrokeWidth = 2f
-                    chipStrokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F0F0F0"))
-                    chipBackgroundColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+                    isCheckable = false
+
+                    val isNight = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                            android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+                    closeIconTint = android.content.res.ColorStateList.valueOf(
+                        if (isNight) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+                    )
+                    shapeAppearanceModel = shapeAppearanceModel.toBuilder()
+                        .setAllCornerSizes(24f)
+                        .build()
+
+                    updateChipStyle(this, isChecked = false)
+
                     setOnClickListener {
                         showAddTagDialog(bookId)
                     }
                 }
                 chipGroup.addView(addChip)
-
             }
+        }
+    }
+
+    private fun updateChipStyle(chip: Chip, isChecked: Boolean) {
+        val context = chip.context
+        val isNight = (context.resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+        if (isChecked) {
+            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(context, R.color.purple_500)
+            )
+            chip.setTextColor(if (isNight) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+            chip.chipStrokeWidth = 0f
+        } else {
+            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(context, R.color.card_background)
+            )
+            chip.setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.secondary_text))
+            chip.chipStrokeColor = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(context, R.color.card_stroke)
+            )
+            chip.chipStrokeWidth = 3f
         }
     }
 

@@ -67,10 +67,10 @@ class StorageInfoFragment : Fragment() {
     }
 
     private fun groupSmallItems(list: List<BookMemoryItem>): List<BookMemoryItem> {
-        if (list.size <= 5) return list
+        if (list.size <= 30) return list
 
-        val top = list.take(5)
-        val others = list.drop(5)
+        val top = list.take(30)
+        val others = list.drop(30)
         val othersSize = others.sumOf { it.sizeBytes }
 
         return top + BookMemoryItem(

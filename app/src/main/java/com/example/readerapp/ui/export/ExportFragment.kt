@@ -11,6 +11,8 @@ import com.example.readerapp.databinding.FragmentExportBinding
 import com.google.android.material.chip.Chip
 import dagger.hilt.android.AndroidEntryPoint
 import androidx.core.graphics.toColorInt
+import androidx.core.text.color
+import com.example.readerapp.R
 
 @AndroidEntryPoint
 class ExportFragment : Fragment() {
@@ -105,20 +107,27 @@ class ExportFragment : Fragment() {
     }
 
     private fun updateChipStyle(chip: Chip) {
+        val context = chip.context
+        val isNight = (context.resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+
         if (chip.isChecked) {
             chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
-                "#7E57C2".toColorInt()
+                androidx.core.content.ContextCompat.getColor(context, R.color.purple_500)
             )
-            chip.setTextColor(android.graphics.Color.WHITE)
+            chip.setTextColor(if (isNight) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
             chip.chipStrokeWidth = 0f
-            chip.checkedIconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+            chip.checkedIconTint = android.content.res.ColorStateList.valueOf(
+                if (isNight) android.graphics.Color.BLACK else android.graphics.Color.WHITE
+            )
         } else {
             chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
-                "#F8F9FA".toColorInt()
+                androidx.core.content.ContextCompat.getColor(context, R.color.card_background)
             )
-            chip.setTextColor("#666666".toColorInt())
+            chip.setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.secondary_text))
             chip.chipStrokeColor = android.content.res.ColorStateList.valueOf(
-                "#F0F0F0".toColorInt()
+                androidx.core.content.ContextCompat.getColor(context, R.color.card_stroke)
             )
             chip.chipStrokeWidth = 3f
         }

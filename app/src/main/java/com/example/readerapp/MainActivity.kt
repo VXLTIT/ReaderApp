@@ -6,16 +6,28 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
+import com.example.readerapp.data.repository.SettingsRepository
 import com.example.readerapp.ui.library.LibraryFragment
 import com.example.readerapp.ui.mainpage.MainPageFragment
 import com.example.readerapp.ui.other.OtherFragment
+import com.example.readerapp.utils.ThemeHelper
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : AppCompatActivity() {
+
+    @Inject
+    lateinit var settingsRepository: SettingsRepository // TODO maybe it's wrong?
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        observeTheme()
         enableEdgeToEdge()
         setContentView(R.layout.activity_main)
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
@@ -48,9 +60,13 @@ class MainActivity : AppCompatActivity() {
                 else -> false
             }
         }
+    }
 
-
-
+    private fun observeTheme() {
+        lifecycleScope.launch {
+            val theme = settingsRepository.appTheme.first()
+            ThemeHelper.applyTheme(theme)
+        }
     }
 
     private fun replaceFragment(fragment: Fragment) {

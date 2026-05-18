@@ -5,7 +5,8 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
-    tools:context=".ui.book.BookFragment">
+    tools:context=".ui.book.BookFragment"
+    android:layout_marginBottom="80dp">
 
     <ScrollView
         android:layout_width="match_parent"
@@ -20,7 +21,6 @@
             android:orientation="vertical"
             android:padding="16dp">
 
-            <!-- Верхняя панель навигации -->
             <RelativeLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -93,10 +93,9 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="Author Name"
-                android:textColor="#666666"
+                android:textColor="@color/secondary_text"
                 android:textSize="16sp" />
 
-            <!-- Выбор коллекции (Тот самый дизайн через карточку) -->
             <com.google.android.material.card.MaterialCardView
                 android:id="@+id/collectionDropdownLayout"
                 android:layout_width="wrap_content"
@@ -106,10 +105,10 @@
                 android:clickable="true"
                 android:focusable="true"
                 android:foreground="?attr/selectableItemBackground"
-                app:cardBackgroundColor="#F8F9FA"
+                app:cardBackgroundColor="@color/card_background"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
-                app:strokeColor="#F0F0F0"
+                app:strokeColor="@color/card_stroke"
                 app:strokeWidth="1dp">
 
                 <LinearLayout
@@ -152,7 +151,7 @@
                 android:layout_height="4dp"
                 android:layout_gravity="center_horizontal"
                 android:layout_marginTop="32dp"
-                android:background="#F0F0F0" />
+                android:background="@color/card_stroke" />
 
             <!-- Описание -->
             <TextView
@@ -172,7 +171,7 @@
                 android:layout_marginTop="12dp"
                 android:lineSpacingExtra="6dp"
                 android:text="Description of the book..."
-                android:textColor="#444444"
+                android:textColor="@color/secondary_text"
                 android:textSize="15sp" />
 
             <!-- Теги -->
@@ -197,4 +196,17 @@
         </LinearLayout>
     </ScrollView>
 
+    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
+        android:id="@+id/btnRead"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|center_horizontal"
+        android:layout_marginBottom="24dp"
+        android:text="Читать книгу"
+        android:textColor="@color/white"
+        app:icon="@drawable/opened_book_2"
+        app:iconTint="@color/white"
+        app:backgroundTint="@color/purple_500"
+        app:elevation="6dp"
+        app:cornerRadius="20dp" />
 </FrameLayout>

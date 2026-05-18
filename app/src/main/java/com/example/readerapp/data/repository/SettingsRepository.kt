@@ -30,6 +30,8 @@ class SettingsRepository @Inject constructor(
         val IS_PAGED = booleanPreferencesKey("is_paged")
         val HORIZONTAL_PADDING = intPreferencesKey("horizontal_padding")
         val ALIGNMENT = stringPreferencesKey("alignment")
+
+        val APP_THEME = stringPreferencesKey("app_theme")
     }
 
     val readerSettings: Flow<ReaderSettings> = context.dataStore.data.map { prefs ->
@@ -57,6 +59,16 @@ class SettingsRepository @Inject constructor(
             prefs[Keys.IS_PAGED] = new.isPaged
             prefs[Keys.HORIZONTAL_PADDING] = new.horizontalPadding
             prefs[Keys.ALIGNMENT] = new.alignment.name
+        }
+    }
+
+    val appTheme: Flow<String> = context.dataStore.data.map { prefs ->
+        prefs[Keys.APP_THEME] ?: "system"
+    }
+
+    suspend fun setAppTheme(theme: String) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.APP_THEME] = theme
         }
     }
 }

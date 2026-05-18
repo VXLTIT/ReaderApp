@@ -7,6 +7,7 @@
     <color name="card_background">#F8F9FA</color>
     <color name="card_stroke">#F0F0F0</color>
     <color name="secondary_text">#666666</color>
+    <color name="book_title_on_image">#FFFFFFFF</color>
 
     <!-- <color name="purple_500">#D0BCFF</color> -->
 </resources>

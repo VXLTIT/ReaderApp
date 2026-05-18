@@ -66,13 +66,10 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
 
         chipIds.forEach { id ->
             view.findViewById<Chip>(id)?.let { chip ->
-                // Устанавливаем скругление
                 chip.shapeAppearanceModel = chip.shapeAppearanceModel.toBuilder()
                     .setAllCornerSizes(24f)
                     .build()
 
-                // Принудительно отключаем стандартное визуальное выделение системы,
-                // так как мы рисуем свой стиль в updateChipStyle
                 chip.isCloseIconVisible = false
 
                 updateChipStyle(chip)
@@ -80,14 +77,12 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
         }
     }
 
-    // 2. Обновляем выбор режима (View Mode)
     private fun setupViewModeChips(view: View) {
         val group = view.findViewById<ChipGroup>(R.id.view_mode_group)
 
         viewModel.viewMode.observe(viewLifecycleOwner) { mode ->
             val chipId = if (mode == LibraryViewMode.LIST) R.id.list_mode else R.id.grid_mode
             group.check(chipId)
-            // Обновляем стили всех чипов в группе после установки значения
             for (i in 0 until group.childCount) {
                 (group.getChildAt(i) as? Chip)?.let { updateChipStyle(it) }
             }
@@ -134,17 +129,29 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
     }
     private fun updateChipStyle(chip: Chip) {
         val context = chip.context
+        val isNight = (context.resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+
         if (chip.isChecked) {
-            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#7E57C2"))
-            chip.setTextColor(android.graphics.Color.WHITE)
+            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(context, R.color.purple_500)
+            )
+            chip.setTextColor(if (isNight) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
             chip.chipStrokeWidth = 0f
             chip.chipIconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
         } else {
-            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F8F9FA"))
-            chip.setTextColor("#666666".toColorInt())
-            chip.chipStrokeColor = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#F0F0F0"))
+            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(context, R.color.card_background)
+            )
+            chip.setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.secondary_text))
+            chip.chipStrokeColor = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(context, R.color.card_stroke)
+            )
             chip.chipStrokeWidth = 3f
-            chip.chipIconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.parseColor("#666666"))
+            chip.chipIconTint = android.content.res.ColorStateList.valueOf(
+                androidx.core.content.ContextCompat.getColor(context, R.color.card_stroke)
+            )
         }
     }
 

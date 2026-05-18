@@ -8,8 +8,8 @@
     app:cardCornerRadius="14dp"
     app:cardElevation="0dp"
     app:strokeWidth="1dp"
-    app:strokeColor="#F0F0F0"
-    app:cardBackgroundColor="#F8F9FA">
+    app:strokeColor="@color/card_stroke"
+    app:cardBackgroundColor="@color/card_background">
 
     <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
@@ -41,7 +41,7 @@
             android:padding="10dp"
             android:textSize="12sp"
             android:textStyle="bold"
-            android:textColor="@color/white"
+            android:textColor="@color/book_title_on_image"
             android:maxLines="2"
             android:gravity="bottom|center_horizontal"
             android:ellipsize="end"

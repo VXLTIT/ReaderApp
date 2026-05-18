@@ -8,6 +8,8 @@ import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import com.example.readerapp.domain.model.BookSort
+import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.domain.model.TextAlignment
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -35,6 +37,10 @@ class SettingsRepository @Inject constructor(
         val APP_THEME = stringPreferencesKey("app_theme")
 
         val MAIN_PAGE_COLLECTION_ID = longPreferencesKey("main_page_collection_id")
+
+        val LIBRARY_VIEW_MODE = stringPreferencesKey("library_view_mode")
+        val LIBRARY_SORT_MODE = stringPreferencesKey("library_sort_mode")
+
 
     }
 
@@ -84,6 +90,28 @@ class SettingsRepository @Inject constructor(
         context.dataStore.edit { prefs ->
             if (collectionId == null) prefs.remove(Keys.MAIN_PAGE_COLLECTION_ID)
             else prefs[Keys.MAIN_PAGE_COLLECTION_ID] = collectionId
+        }
+    }
+
+    val libraryViewMode: Flow<LibraryViewMode> = context.dataStore.data.map { prefs ->
+        val modeName = prefs[Keys.LIBRARY_VIEW_MODE] ?: LibraryViewMode.LIST.name
+        LibraryViewMode.valueOf(modeName)
+    }
+
+    val librarySortMode: Flow<BookSort> = context.dataStore.data.map { prefs ->
+        val sortName = prefs[Keys.LIBRARY_SORT_MODE] ?: BookSort.DATE_DESC.name
+        BookSort.valueOf(sortName)
+    }
+
+    suspend fun setLibraryViewMode(mode: LibraryViewMode) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.LIBRARY_VIEW_MODE] = mode.name
+        }
+    }
+
+    suspend fun setLibrarySortMode(sort: BookSort) {
+        context.dataStore.edit { prefs ->
+            prefs[Keys.LIBRARY_SORT_MODE] = sort.name
         }
     }
 }

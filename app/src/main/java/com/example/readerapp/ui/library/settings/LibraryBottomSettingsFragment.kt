@@ -1,5 +1,7 @@
 package com.example.readerapp.ui.library.settings
 
+import android.content.res.ColorStateList
+import android.graphics.Color
 import androidx.fragment.app.viewModels
 import android.os.Bundle
 import android.util.Log
@@ -8,6 +10,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.RadioButton
+import androidx.core.content.ContextCompat
 import androidx.fragment.app.activityViewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
@@ -22,6 +25,10 @@ import com.google.android.material.chip.ChipGroup
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import androidx.core.graphics.toColorInt
+import androidx.lifecycle.distinctUntilChanged
+import androidx.lifecycle.map
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
 
@@ -43,7 +50,7 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
 
         setupViewModeChips(view)
         setupSortChips(view)
-        setupFilterChips(view)
+        //setupFilterChips(view)
         setupTags(view)
         setupApply(view)
         observeApplyVisibility(view)
@@ -61,7 +68,7 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
         val chipIds = listOf(
             R.id.list_mode, R.id.grid_mode,
             R.id.sortNewest, R.id.sortOldest, R.id.sortByNameASC,
-            R.id.onlyFavorites
+            //R.id.onlyFavorites
         )
 
         chipIds.forEach { id ->
@@ -83,50 +90,68 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
         viewModel.viewMode.observe(viewLifecycleOwner) { mode ->
             val chipId = if (mode == LibraryViewMode.LIST) R.id.list_mode else R.id.grid_mode
             group.check(chipId)
-            for (i in 0 until group.childCount) {
-                (group.getChildAt(i) as? Chip)?.let { updateChipStyle(it) }
-            }
+            refreshChipsStyle(group)
         }
 
         group.setOnCheckedStateChangeListener { _, checkedIds ->
-            val selectedId = checkedIds.firstOrNull()
-            when (selectedId) {
-                R.id.list_mode -> viewModel.setViewMode(LibraryViewMode.LIST)
-                R.id.grid_mode -> viewModel.setViewMode(LibraryViewMode.GRID)
-            }
-            // Перерисовываем стили всех чипов в этой группе
-            for (i in 0 until group.childCount) {
-                (group.getChildAt(i) as? Chip)?.let { updateChipStyle(it) }
+            val selectedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            val newMode = if (selectedId == R.id.list_mode) LibraryViewMode.LIST else LibraryViewMode.GRID
+
+            if (viewModel.viewMode.value != newMode) {
+                viewModel.setViewMode(newMode)
             }
         }
     }
 
-    // 3. Обновляем сортировку (Sort)
     private fun setupSortChips(view: View) {
         val group = view.findViewById<ChipGroup>(R.id.sortGroupChips)
 
-        group.setOnCheckedStateChangeListener { _, checkedIds ->
-            val selectedId = checkedIds.firstOrNull()
-            when (selectedId) {
-                R.id.sortNewest -> viewModel.updateSort(BookSort.DATE_DESC)
-                R.id.sortOldest -> viewModel.updateSort(BookSort.DATE_ASC)
-                R.id.sortByNameASC -> viewModel.updateSort(BookSort.TITLE_ASC)
+        viewLifecycleOwner.lifecycleScope.launch {
+            viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                viewModel.queryFlow.map { it.sort }.distinctUntilChanged().collect { currentSort ->
+                    val chipId = when (currentSort) {
+                        BookSort.DATE_DESC -> R.id.sortNewest
+                        BookSort.DATE_ASC -> R.id.sortOldest
+                        BookSort.TITLE_ASC -> R.id.sortByNameASC
+                        else -> null
+                    }
+                    chipId?.let {
+                        group.check(it)
+                        refreshChipsStyle(group)
+                    }
+                }
             }
-            // Перерисовываем стили всех чипов в группе
-            for (i in 0 until group.childCount) {
-                (group.getChildAt(i) as? Chip)?.let { updateChipStyle(it) }
+        }
+
+        group.setOnCheckedStateChangeListener { _, checkedIds ->
+            val selectedId = checkedIds.firstOrNull() ?: return@setOnCheckedStateChangeListener
+            val newSort = when (selectedId) {
+                R.id.sortNewest -> BookSort.DATE_DESC
+                R.id.sortOldest -> BookSort.DATE_ASC
+                R.id.sortByNameASC -> BookSort.TITLE_ASC
+                else -> return@setOnCheckedStateChangeListener
+            }
+
+            if (viewModel.getCurrentSort() != newSort) {
+                viewModel.updateSort(newSort)
+                refreshChipsStyle(group)
             }
         }
     }
 
-    // 4. Обновляем фильтр (Favorites)
-    private fun setupFilterChips(view: View) {
-        val chipFavorites = view.findViewById<Chip>(R.id.onlyFavorites)
-        chipFavorites.setOnCheckedChangeListener { _, isChecked ->
-            updateChipStyle(chipFavorites)
-            // viewModel.setOnlyFavorites(isChecked)
+    private fun refreshChipsStyle(group: ChipGroup) {
+        for (i in 0 until group.childCount) {
+            (group.getChildAt(i) as? Chip)?.let { updateChipStyle(it) }
         }
     }
+
+//    private fun setupFilterChips(view: View) {
+//        val chipFavorites = view.findViewById<Chip>(R.id.onlyFavorites)
+//        chipFavorites.setOnCheckedChangeListener { _, isChecked ->
+//            updateChipStyle(chipFavorites)
+//            // viewModel.setOnlyFavorites(isChecked)
+//        }
+//    }
     private fun updateChipStyle(chip: Chip) {
         val context = chip.context
         val isNight = (context.resources.configuration.uiMode and
@@ -134,24 +159,22 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
 
         if (chip.isChecked) {
-            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
-                androidx.core.content.ContextCompat.getColor(context, R.color.purple_500)
+            chip.chipBackgroundColor = ColorStateList.valueOf(
+                ContextCompat.getColor(context, R.color.purple_500)
             )
-            chip.setTextColor(if (isNight) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+            chip.setTextColor(if (isNight) Color.BLACK else android.graphics.Color.WHITE)
             chip.chipStrokeWidth = 0f
-            chip.chipIconTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+            chip.chipIconTint = ColorStateList.valueOf(if (isNight) Color.BLACK else Color.WHITE)
         } else {
-            chip.chipBackgroundColor = android.content.res.ColorStateList.valueOf(
-                androidx.core.content.ContextCompat.getColor(context, R.color.card_background)
+            chip.chipBackgroundColor = ColorStateList.valueOf(
+                ContextCompat.getColor(context, R.color.card_background)
             )
-            chip.setTextColor(androidx.core.content.ContextCompat.getColor(context, R.color.secondary_text))
-            chip.chipStrokeColor = android.content.res.ColorStateList.valueOf(
-                androidx.core.content.ContextCompat.getColor(context, R.color.card_stroke)
+            chip.setTextColor(ContextCompat.getColor(context, R.color.secondary_text))
+            chip.chipStrokeColor = ColorStateList.valueOf(
+                ContextCompat.getColor(context, R.color.card_stroke)
             )
             chip.chipStrokeWidth = 3f
-            chip.chipIconTint = android.content.res.ColorStateList.valueOf(
-                androidx.core.content.ContextCompat.getColor(context, R.color.card_stroke)
-            )
+            chip.chipIconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.secondary_text))
         }
     }
 

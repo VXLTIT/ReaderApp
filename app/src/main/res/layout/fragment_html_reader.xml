@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -10,38 +10,85 @@
         android:id="@+id/bookWebView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fitsSystemWindows="true"
-        android:layout_gravity="center" />
+        android:background="@android:color/transparent" />
+
+    <!-- Верхняя панель управления (парящая) -->
+    <androidx.constraintlayout.widget.ConstraintLayout
+        android:id="@+id/readerControls"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingTop="48dp"
+        android:paddingHorizontal="16dp"
+        android:clipToPadding="false"
+        android:clipChildren="false">
+
+        <!-- Кнопка Назад (Стильный круг) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnBack"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:backgroundTint="#A6FFFFFF"
+            app:icon="@drawable/arrow_back"
+            app:iconSize="24dp"
+            app:iconTint="@color/black"
+            app:shapeAppearanceOverlay="@style/CircleShape"
+            app:strokeColor="#20000000"
+            app:strokeWidth="1dp"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent" />
+
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent">
+
+            <!-- Кнопка Саммари -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/summaryBtn"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="12dp"
+                android:backgroundTint="#A6FFFFFF"
+                app:icon="@drawable/information_446101"
+                app:iconSize="22dp"
+                app:iconTint="@color/purple_500"
+                app:shapeAppearanceOverlay="@style/CircleShape"
+                app:strokeColor="#20000000"
+                app:strokeWidth="1dp" />
+
+            <!-- Кнопка Настройки -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/readerSettingsBtn"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:backgroundTint="#A6FFFFFF"
+                app:icon="@drawable/settings_1825107"
+                app:iconSize="22dp"
+                app:iconTint="@color/black"
+                app:shapeAppearanceOverlay="@style/CircleShape"
+                app:strokeColor="#20000000"
+                app:strokeWidth="1dp" />
+        </LinearLayout>
+    </androidx.constraintlayout.widget.ConstraintLayout>
+
 
     <TextView
         android:id="@+id/pageCounterTv"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
-        android:layout_marginBottom="16dp"
-        android:background="#80000000"
-        android:padding="4dp"
-        android:textColor="@android:color/white"
-        android:textSize="12sp"
+        android:layout_marginBottom="20dp"
+        android:background="@drawable/bg_page_counter"
+        android:paddingHorizontal="12dp"
+        android:paddingVertical="4dp"
+        android:textColor="@color/secondary_text"
+        android:textSize="11sp"
+        android:alpha="0.6"
         tools:text="1 / 10" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <Button
-            android:layout_width="0dp"
-            android:layout_weight="2"
-            android:layout_height="wrap_content"
-            android:text="Настройки"
-            android:id="@+id/readerSettingsBtn"/>
-
-        <Button
-            android:layout_width="0dp"
-            android:layout_weight="1"
-            android:layout_height="wrap_content"
-            android:text="Пересказать"
-            android:id="@+id/summaryBtn"/>
-    </LinearLayout>
 </FrameLayout>

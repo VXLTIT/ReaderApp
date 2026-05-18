@@ -31,6 +31,8 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.json.JSONObject
 import kotlin.math.abs
+import androidx.core.view.isVisible
+import androidx.core.graphics.toColorInt
 
 private const val ARG_BOOK_ID = "bookId"
 
@@ -135,6 +137,7 @@ class EpubReaderFragment : Fragment() {
             }
         }
 
+        setupUi(view)
         setupAiSummary(view)
         setupPageCounter(view)
     }
@@ -152,7 +155,7 @@ class EpubReaderFragment : Fragment() {
     }
 
     fun setupReaderSettings(view: View) {
-        view.findViewById<Button>(R.id.readerSettingsBtn).setOnClickListener {
+        view.findViewById<View>(R.id.readerSettingsBtn).setOnClickListener {
             ReaderSettingsBottomSheetFragment().show(
                 parentFragmentManager,
                 "ReaderSettings"
@@ -170,7 +173,7 @@ class EpubReaderFragment : Fragment() {
 
     private fun applySettings(settings: ReaderSettings) {
         if (webView.progress < 100 && !isPageLoaded) return
-        saveProgressIndex()
+        //saveProgressIndex()
 
         val js = """
         (function() {
@@ -257,10 +260,9 @@ class EpubReaderFragment : Fragment() {
 
                 val index = viewModel.savedParagraphIndex.value
                 scrollToParagraph(index)
-            }, 100)
+            }, 500)
             webView.postDelayed(1000) {
                 updatePagesFromWebView()
-
             }
         }
     }
@@ -395,6 +397,33 @@ class EpubReaderFragment : Fragment() {
                 }
             }
         }
+
+        override fun onSingleTapConfirmed(e: MotionEvent): Boolean {
+            toggleControls()
+            return true
+        }
+
+        private fun toggleControls() {
+            val controls = webView.rootView.findViewById<View>(R.id.readerControls)
+            val pageCounter = webView.rootView.findViewById<View>(R.id.pageCounterTv)
+
+            val isVisible = controls.isVisible
+
+            if (isVisible) {
+                controls.animate().alpha(0f).setDuration(200).withEndAction {
+                    controls.visibility = View.GONE
+                }
+                pageCounter.animate().alpha(0f).setDuration(200).withEndAction {
+                    pageCounter.visibility = View.GONE
+                }
+            } else {
+                controls.visibility = View.VISIBLE
+                pageCounter.visibility = View.VISIBLE
+                controls.animate().alpha(1f).setDuration(200).start()
+                pageCounter.animate().alpha(0.6f).setDuration(200).start() // 0.6 так как у вас в XML alpha=0.6
+            }
+        }
+
     }
 
     fun getReadingProgress(callback: (Float) -> Unit) {
@@ -419,7 +448,7 @@ class EpubReaderFragment : Fragment() {
     }
 
     fun setupAiSummary(view: View) {
-        view.findViewById<Button>(R.id.summaryBtn).setOnClickListener {
+        view.findViewById<View>(R.id.summaryBtn).setOnClickListener {
             getReadingProgress { progress ->
                 val bottomSheet = SummaryBottomSheet.newInstance(progress)
                 bottomSheet.show(parentFragmentManager, "SummaryBottomSheet")
@@ -564,12 +593,53 @@ class EpubReaderFragment : Fragment() {
 
         progressJob = viewLifecycleOwner.lifecycleScope.launch {
             while (isActive) {
-                delay(10000)
+                delay(3000)
                 saveProgressIndex()
             }
         }
     }
 
+    private fun setupUi(view: View) {
+        val btnBack = view.findViewById<View>(R.id.btnBack)
+
+        btnBack.setOnClickListener {
+            requireActivity().onBackPressedDispatcher.onBackPressed()
+        }
+
+        val controls = view.findViewById<View>(R.id.readerControls)
+        val pageCounter = view.findViewById<View>(R.id.pageCounterTv)
+
+        val isNight = (resources.configuration.uiMode and
+                android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
+                android.content.res.Configuration.UI_MODE_NIGHT_YES
+
+        if (isNight) {
+            val darkGlass = android.content.res.ColorStateList.valueOf(
+                "#CC222222".toColorInt()
+            )
+            val whiteTint = android.content.res.ColorStateList.valueOf(android.graphics.Color.WHITE)
+
+            btnBack.backgroundTintList = darkGlass
+            btnBack.findViewById<com.google.android.material.button.MaterialButton>(R.id.btnBack).iconTint = whiteTint
+
+            view.findViewById<com.google.android.material.button.MaterialButton>(R.id.readerSettingsBtn).apply {
+                backgroundTintList = darkGlass
+                iconTint = whiteTint
+            }
+            view.findViewById<com.google.android.material.button.MaterialButton>(R.id.summaryBtn).apply {
+                backgroundTintList = darkGlass
+            }
+        }
+
+        view.postDelayed(3000) {
+            if (isAdded) {
+                controls.animate().alpha(0f).setDuration(500).withEndAction {
+                    controls.visibility = View.GONE
+                    pageCounter.visibility = View.GONE
+                }
+            }
+        }
+    }
     override fun onDestroyView() {
         progressJob?.cancel()
         super.onDestroyView()

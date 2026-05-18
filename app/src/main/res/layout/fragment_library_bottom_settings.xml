@@ -68,7 +68,6 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Списком"
-                app:chipIcon="@drawable/other"
                 android:checkable="true"/>
 
             <com.google.android.material.chip.Chip
@@ -76,8 +75,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Сеткой"
-                android:checkable="true"
-                app:chipIcon="@drawable/opened_book_2" />
+                android:checkable="true" />
         </com.google.android.material.chip.ChipGroup>
 
         <TextView
@@ -121,24 +119,24 @@
                 android:checkable="true"/>
         </com.google.android.material.chip.ChipGroup>
 
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:layout_marginBottom="12dp"
-            android:letterSpacing="0.1"
-            android:text="ФИЛЬТРЫ"
-            android:textColor="@color/purple_500"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+<!--        <TextView-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_marginStart="4dp"-->
+<!--            android:layout_marginBottom="12dp"-->
+<!--            android:letterSpacing="0.1"-->
+<!--            android:text="ФИЛЬТРЫ"-->
+<!--            android:textColor="@color/purple_500"-->
+<!--            android:textSize="12sp"-->
+<!--            android:textStyle="bold" />-->
 
-        <com.google.android.material.chip.Chip
-            android:id="@+id/onlyFavorites"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="24dp"
-            android:text="Только избранные"
-            android:checkable="true"/>
+<!--        <com.google.android.material.chip.Chip-->
+<!--            android:id="@+id/onlyFavorites"-->
+<!--            android:layout_width="wrap_content"-->
+<!--            android:layout_height="wrap_content"-->
+<!--            android:layout_marginBottom="24dp"-->
+<!--            android:text="Только избранные"-->
+<!--            android:checkable="true"/>-->
 
         <TextView
             android:layout_width="wrap_content"

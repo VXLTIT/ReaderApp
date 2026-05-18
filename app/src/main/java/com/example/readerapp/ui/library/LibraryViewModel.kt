@@ -15,6 +15,7 @@ import com.example.readerapp.data.model.FullBookWithSession
 import com.example.readerapp.data.model.Tag
 import com.example.readerapp.data.repository.BookRepository
 import com.example.readerapp.data.repository.CollectionRepository
+import com.example.readerapp.data.repository.SettingsRepository
 import com.example.readerapp.data.repository.TagRepository
 import com.example.readerapp.domain.model.BookFilter
 import com.example.readerapp.domain.model.BookQuery
@@ -40,9 +41,20 @@ class LibraryViewModel @Inject constructor(
     private val bookRepository: BookRepository,
     private val collectionRepository: CollectionRepository,
     private val tagRepository: TagRepository,
+    private val settingsRepository: SettingsRepository,
     @ApplicationContext private val context: Context
 ) : ViewModel() {
-    private val queryFlow = MutableStateFlow(BookQuery())
+    public val queryFlow = MutableStateFlow(BookQuery())
+
+    init {
+        viewModelScope.launch {
+            val savedMode = settingsRepository.libraryViewMode.first()
+            _viewMode.value = savedMode
+
+            val savedSort = settingsRepository.librarySortMode.first()
+            queryFlow.update { it.copy(sort = savedSort) }
+        }
+    }
 
     val books: Flow<List<UiBookItem>> =
         combine(
@@ -112,14 +124,6 @@ class LibraryViewModel @Inject constructor(
     suspend fun getBookElementIndex(bookId: Long): Int {
         return books.first().indexOfFirst { it.book.bookId == bookId }
     }
-
-    private val _viewMode = MutableLiveData(LibraryViewMode.LIST)
-    val viewMode: LiveData<LibraryViewMode> = _viewMode
-
-    fun setViewMode(mode: LibraryViewMode) {
-        _viewMode.value = mode
-    }
-
     fun updateSearch(text: String) {
         queryFlow.update { it.copy(search = text) }
     }
@@ -128,8 +132,23 @@ class LibraryViewModel @Inject constructor(
         queryFlow.update { it.copy(filter = filter) }
     }
 
+    private val _viewMode = MutableLiveData<LibraryViewMode>()
+    val viewMode: LiveData<LibraryViewMode> = _viewMode
+
+    fun setViewMode(mode: LibraryViewMode) {
+        _viewMode.value = mode
+        viewModelScope.launch {
+            settingsRepository.setLibraryViewMode(mode)
+        }
+    }
+
+    fun getCurrentSort(): BookSort = queryFlow.value.sort
+
     fun updateSort(sort: BookSort) {
         queryFlow.update { it.copy(sort = sort) }
+        viewModelScope.launch {
+            settingsRepository.setLibrarySortMode(sort)
+        }
     }
 
     fun selectCollection(collectionId: Long?) {

@@ -226,9 +226,6 @@ class HtmlReaderViewModel @Inject constructor(
                         height: auto;
                         break-inside: avoid;
                     }
-                    p {
-                        text-align: justify;
-                    }
                 </style>
             </head>
             <body>

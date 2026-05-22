@@ -33,6 +33,7 @@ import org.json.JSONObject
 import kotlin.math.abs
 import androidx.core.view.isVisible
 import androidx.core.graphics.toColorInt
+import com.example.readerapp.ui.reader.TocBottomSheetFragment
 
 private const val ARG_BOOK_ID = "bookId"
 
@@ -258,8 +259,8 @@ class EpubReaderFragment : Fragment() {
             webView.postDelayed({
                 webView.evaluateJavascript("document.body.scrollWidth", null)
 
-                val index = viewModel.savedParagraphIndex.value
-                scrollToParagraph(index)
+//                val index = viewModel.savedParagraphIndex.value
+//                scrollToParagraph(index)
             }, 500)
             webView.postDelayed(1000) {
                 updatePagesFromWebView()
@@ -484,7 +485,7 @@ class EpubReaderFragment : Fragment() {
     private fun scrollToParagraph(index: Int) {
         val js = """
         (function() {
-            const target = document.querySelector('p[data-idx="$index"]');
+            const target = document.querySelector('[data-idx="$index"]');
             if (!target) return "Element not found";
 
             const isPaged = document.documentElement.style.overflow === 'hidden';
@@ -515,7 +516,7 @@ class EpubReaderFragment : Fragment() {
         Log.d("Progress", "saveProgressIndex called")
         val js = """
         (function() {
-            const ps = document.querySelectorAll('p[data-idx]');
+            const ps = document.querySelectorAll('[data-idx]');
             if (ps.length === 0) return JSON.stringify({ index: 0, percent: 0 });
 
             const isPaged = document.documentElement.style.overflow === 'hidden' || document.body.style.overflowX === 'scroll';
@@ -526,7 +527,6 @@ class EpubReaderFragment : Fragment() {
                 const rect = p.getBoundingClientRect();
     
                 if (isPaged) {
-                    // В страничном режиме ищем абзац, который находится на текущем экране по горизонтали.
                     // rect.right > 10 означает, что абзац еще не полностью ушел влево.
                     // rect.left < window.innerWidth означает, что он уже не находится на следующем (правом) экране.
                     if (rect.right > 10 && rect.left < window.innerWidth - 10) {
@@ -593,7 +593,7 @@ class EpubReaderFragment : Fragment() {
 
         progressJob = viewLifecycleOwner.lifecycleScope.launch {
             while (isActive) {
-                delay(3000)
+                delay(500)
                 saveProgressIndex()
             }
         }
@@ -608,6 +608,15 @@ class EpubReaderFragment : Fragment() {
 
         val controls = view.findViewById<View>(R.id.readerControls)
         val pageCounter = view.findViewById<View>(R.id.pageCounterTv)
+
+        val tocBtn = view.findViewById<View>(R.id.tocBtn)
+        tocBtn.setOnClickListener {
+            val tocFragment = TocBottomSheetFragment()
+            tocFragment.onChapterSelected = { paragraphIndex ->
+                scrollToParagraph(paragraphIndex)
+            }
+            tocFragment.show(parentFragmentManager, "TOC_TAG")
+        }
 
         val isNight = (resources.configuration.uiMode and
                 android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==

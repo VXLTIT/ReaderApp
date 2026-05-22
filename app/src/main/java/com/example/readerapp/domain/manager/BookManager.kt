@@ -5,12 +5,15 @@ import android.net.Uri
 import android.util.Log
 import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.model.ParsedBookInfo
+import com.example.readerapp.data.model.ParsedChapter
 import com.example.readerapp.domain.model.PdfMetadata
 import com.example.readerapp.domain.parser.EpubInfoParser
 import com.example.readerapp.domain.parser.Fb2InfoParser
 import com.example.readerapp.domain.parser.PdfInfoParser
+import nl.siegmann.epublib.epub.EpubReader
 import java.io.File
-
+import java.io.FileInputStream
+import kotlin.text.trim
 
 
 // TODO fixes the functions parse...
@@ -85,6 +88,8 @@ class BookManager(
             val coverFile = fileSystem.saveCoverImage(coverInputStream!!)
             val fileHash = fileSystem.computeFileHash(file)
 
+            val chapters = parser.parseChapters()
+
             if (metadata == null) {
                 ParsedBookInfo(
                     title = file.nameWithoutExtension,
@@ -116,12 +121,12 @@ class BookManager(
                     format = BookFormat.FB2,
                     fileSize = fileSize,
                     coverImage = coverFile?.name,
-                    fileHash = fileHash
+                    fileHash = fileHash,
+                    chapters = chapters
                 )
             }
         } catch (e: Exception) {
             val fileHash = fileSystem.computeFileHash(file)
-            // Возвращаем минимальные данные даже при ошибке
 
             ParsedBookInfo(
                 title = file.nameWithoutExtension,
@@ -144,14 +149,27 @@ class BookManager(
     private fun parseEpubInfo(file: File, fileName: String, fileSize: Long): ParsedBookInfo {
         return try {
             val parser = EpubInfoParser(file)
-            val metadata = parser.extractEpubMetadata() // Должен возвращать данные, а не null при успехе
+            val metadata = parser.extractEpubMetadata()
             val coverInputStream = parser.extractCoverImage()
             val coverFile = fileSystem.saveCoverImage(coverInputStream!!)
             val fileHash = fileSystem.computeFileHash(file)
 
+            val epubReader = EpubReader().readEpub(FileInputStream(file))
+            val toc = epubReader.tableOfContents
+
+            val tocMap = toc.tocReferences.associate { it.resource.id to it.title }
+
+            val chapters = epubReader.spine.spineReferences.mapIndexed { i, ref ->
+                val resId = ref.resource.id
+                ParsedChapter(
+                    title = tocMap[resId] ?: "Часть ${i + 1}",
+                    href = resId,
+                    index = i
+                )
+            }
+
             if (metadata == null) {
                 Log.w("Epub book", "EPUB metadata is null for file: ${file.name}")
-                // Возвращаем дефолтные значения, если метаданные не найдены
                 ParsedBookInfo(
                     title = file.nameWithoutExtension,
                     authors = emptyList(),
@@ -182,7 +200,8 @@ class BookManager(
                     format = BookFormat.EPUB,
                     fileSize = fileSize,
                     coverImage = coverFile?.name,
-                    fileHash = fileHash
+                    fileHash = fileHash,
+                    chapters = chapters
                 )
             }
         } catch (e: Exception) {

@@ -1,19 +1,15 @@
 package com.example.readerapp.domain.parser
 
 import android.util.Base64
-import android.util.Log
 import android.util.Xml
-import com.example.readerapp.data.model.ParsedBookInfo
+import com.example.readerapp.data.model.ParsedChapter
 import com.example.readerapp.domain.model.Fb2Metadata
-import org.apache.commons.io.FileUtils
-import org.apache.commons.io.FileUtils.openInputStream
 import org.xmlpull.v1.XmlPullParser
 import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileInputStream
 import java.io.InputStream
-import java.util.zip.ZipInputStream
+import javax.xml.parsers.DocumentBuilderFactory
 
 class Fb2InfoParser(
     private val file: File
@@ -44,7 +40,6 @@ class Fb2InfoParser(
         var piPublisher: String? = null
         var piYear: String? = null
 
-        // текущее состояние
         var currentSection: String? = null
 
         var firstName: String? = null
@@ -248,5 +243,25 @@ class Fb2InfoParser(
         }
 
         return coverId
+    }
+
+    fun parseChapters(): List<ParsedChapter> {
+        val chapters = mutableListOf<ParsedChapter>()
+        val factory = DocumentBuilderFactory.newInstance()
+        val builder = factory.newDocumentBuilder()
+        val doc = builder.parse(file)
+        val sections = doc.getElementsByTagName("section")
+
+        for (i in 0 until sections.length) {
+            val section = sections.item(i) as org.w3c.dom.Element
+            val titleNode = section.getElementsByTagName("title").item(0)
+            if (titleNode != null) {
+                chapters.add(ParsedChapter(
+                    title = titleNode.textContent.trim(),
+                    href = "section_$i",
+                    index = i
+                ))            }
+        }
+        return chapters
     }
 }

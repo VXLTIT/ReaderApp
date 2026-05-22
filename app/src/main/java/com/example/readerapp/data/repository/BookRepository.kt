@@ -7,6 +7,7 @@ import com.example.readerapp.data.database.AuthorDao
 import com.example.readerapp.data.database.BookAuthorDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
+import com.example.readerapp.data.database.ChapterDao
 import com.example.readerapp.data.database.ReadingSessionDao
 import com.example.readerapp.data.model.BookWithAuthors
 
@@ -17,6 +18,7 @@ import com.example.readerapp.data.model.BookFile
 import com.example.readerapp.data.model.BookFormat
 import com.example.readerapp.data.model.BookFullInfo
 import com.example.readerapp.data.model.BookWithSize
+import com.example.readerapp.data.model.Chapter
 import com.example.readerapp.data.model.FullBookWithSession
 import com.example.readerapp.data.model.ReadingSession
 import com.example.readerapp.domain.manager.BookManager
@@ -37,6 +39,7 @@ class BookRepository @Inject constructor(
     private val authorDao: AuthorDao,
     private val bookAuthorDao: BookAuthorDao,
     private val readingSessionDao: ReadingSessionDao,
+    private val chapterDao: ChapterDao,
 ) {
     // book
 
@@ -116,6 +119,19 @@ class BookRepository @Inject constructor(
                     linkAuthorToBook(bookId, authorId)
                 }
             }
+
+            if (parsed.chapters.isNotEmpty()) {
+                val dbChapters = parsed.chapters.map { pc ->
+                    Chapter(
+                        bookId = bookId,
+                        chapterIndex = pc.index,
+                        title = pc.title,
+                        filePath = pc.href
+                    )
+                }
+                insertChapters(dbChapters)
+            }
+
             return bookId
         } catch (e: Exception) {
             Log.e("BookRepository", "Ошибка сохранения данных(файла или авторов)")
@@ -223,6 +239,17 @@ class BookRepository @Inject constructor(
     fun observeBooksByCollection(collectionId: Long): Flow<List<Book>> {
         return bookDao.getBooksByCollection(collectionId)
     }
+
+
+    fun observeChapters(bookId: Long): Flow<List<Chapter>> =
+        chapterDao.observeByBook(bookId)
+
+    suspend fun insertChapters(chapters: List<Chapter>) =
+        chapterDao.insertAll(chapters)
+
+    suspend fun deleteByBook(bookId: Long) =
+        chapterDao.deleteForBook(bookId)
+
     // bookmarks
 
 //    fun observeBookmarks(bookId: Long) =

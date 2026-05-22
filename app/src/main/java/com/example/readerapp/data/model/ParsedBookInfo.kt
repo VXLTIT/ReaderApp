@@ -13,5 +13,12 @@ data class ParsedBookInfo(
     val fileSize: Long,
     val authors: List<String>?,
     val format: BookFormat?,
-    val coverImage: String?
+    val coverImage: String?,
+    val chapters: List<ParsedChapter> = emptyList()
+)
+
+data class ParsedChapter(
+    val title: String,
+    val href: String,
+    val index: Int
 )

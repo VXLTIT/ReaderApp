@@ -9,6 +9,7 @@ import com.example.readerapp.data.database.BookCollectionDao
 import com.example.readerapp.data.database.BookDao
 import com.example.readerapp.data.database.BookFileDao
 import com.example.readerapp.data.database.BookTagDao
+import com.example.readerapp.data.database.ChapterDao
 import com.example.readerapp.data.database.CollectionDao
 import com.example.readerapp.data.database.OpdsCatalogDao
 import com.example.readerapp.data.database.ReadingProgressDao
@@ -93,5 +94,8 @@ class DatabaseModule {
     @Singleton
     fun provideBookTagDao(db: AppDatabase): BookTagDao = db.bookTagDao()
 
+    @Provides
+    @Singleton
+    fun provideChapterDao(db: AppDatabase): ChapterDao = db.chapterDao()
 
 }

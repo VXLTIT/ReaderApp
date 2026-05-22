@@ -12,7 +12,6 @@
         android:layout_height="match_parent"
         android:background="@android:color/transparent" />
 
-    <!-- Верхняя панель управления (парящая) -->
     <androidx.constraintlayout.widget.ConstraintLayout
         android:id="@+id/readerControls"
         android:layout_width="match_parent"
@@ -22,7 +21,6 @@
         android:clipToPadding="false"
         android:clipChildren="false">
 
-        <!-- Кнопка Назад (Стильный круг) -->
         <com.google.android.material.button.MaterialButton
             android:id="@+id/btnBack"
             style="@style/Widget.Material3.Button.IconButton"
@@ -45,7 +43,6 @@
             app:layout_constraintEnd_toEndOf="parent"
             app:layout_constraintTop_toTopOf="parent">
 
-            <!-- Кнопка Саммари -->
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/summaryBtn"
                 style="@style/Widget.Material3.Button.IconButton"
@@ -53,14 +50,27 @@
                 android:layout_height="48dp"
                 android:layout_marginEnd="12dp"
                 android:backgroundTint="#A6FFFFFF"
-                app:icon="@drawable/information_446101"
+                app:icon="@drawable/ic_conclusion"
                 app:iconSize="22dp"
                 app:iconTint="@color/purple_500"
                 app:shapeAppearanceOverlay="@style/CircleShape"
                 app:strokeColor="#20000000"
                 app:strokeWidth="1dp" />
 
-            <!-- Кнопка Настройки -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tocBtn"
+                style="@style/Widget.Material3.Button.IconButton"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginEnd="12dp"
+                android:backgroundTint="#A6FFFFFF"
+                app:icon="@drawable/ic_toc"
+                app:iconSize="22dp"
+                app:iconTint="@color/black"
+                app:shapeAppearanceOverlay="@style/CircleShape"
+                app:strokeColor="#20000000"
+                app:strokeWidth="1dp" />
+
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/readerSettingsBtn"
                 style="@style/Widget.Material3.Button.IconButton"

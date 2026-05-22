@@ -4,6 +4,7 @@ import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.readerapp.data.model.BookFormat
+import com.example.readerapp.data.model.Chapter
 import com.example.readerapp.data.model.PositionType
 import com.example.readerapp.data.model.ReadingProgress
 import com.example.readerapp.data.repository.AiRepository
@@ -15,8 +16,6 @@ import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.domain.model.TextAlignment
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -48,8 +47,8 @@ class HtmlReaderViewModel @Inject constructor(
         if (_bookHtml.value != null) return
 
         viewModelScope.launch {
-            //loadSavedProgress(bookId)
             loadBook(bookId)
+            loadTableOfContents(bookId)
         }
     }
 
@@ -86,37 +85,38 @@ class HtmlReaderViewModel @Inject constructor(
     suspend fun loadEpubHtml(file: File): String {
         // TODO write great code (now you load the whole text in the book)
 
+        val dbChapters = _toc.value.toMutableList()
+        var currentParagraphIndex = 0
+        val mappedChapters = mutableListOf<Chapter>()
+
+        val tagRegex = Regex("<(p|h[1-6])(>|\\s+[^>]*>)")
+
         FileInputStream(file).use { inputStream ->
             val book = EpubReader().readEpub(inputStream)
             val spine = book.spine
-            if (spine.spineReferences.isEmpty()) return ""
-
-            val bodyRegex = Regex("<body[^>]*>([\\s\\S]*?)</body>", RegexOption.IGNORE_CASE)
-
             val rawHtml = buildString {
-                for ((index, spineRef) in spine.spineReferences.withIndex()) {
-                    val resource = spineRef.resource ?: continue
-                    if (resource.data == null) continue
+                for (spineRef in spine.spineReferences) {
+                    val res = spineRef.resource ?: continue
 
-                    val encoding = resource.inputEncoding ?: "utf-8"
-                    val content = try {
-                        String(resource.data, Charset.forName(encoding))
-                    } catch (e: Exception) {
-                        try {
-                            String(resource.data, Charsets.UTF_8)
-                        } catch (e2: Exception) {
-                            "<p>[ОШИБКА ЗАГРУЗКИ ГЛАВЫ $index]</p>"
-                        }
+                    dbChapters.filter { it.filePath == res.id }.forEach { chapter ->
+                        mappedChapters.add(chapter.copy(chapterIndex = currentParagraphIndex))
                     }
 
-                    val matchResult = bodyRegex.find(content)
-                    if (matchResult != null) {
-                        append(matchResult.groups[1]?.value ?: "")
-                    } else {
-                        append(content)
-                    }
+                    val encoding = res.inputEncoding ?: "utf-8"
+                    val content = String(res.data, Charset.forName(encoding))
+
+                    val bodyContent = Regex("<body[^>]*>([\\s\\S]*?)</body>", RegexOption.IGNORE_CASE)
+                        .find(content)?.groups?.get(1)?.value ?: content
+
+                    append(bodyContent)
+
+                    val countInThisResource = tagRegex.findAll(bodyContent).count()
+                    currentParagraphIndex += countInThisResource
+
                 }
             }
+
+            _toc.value = mappedChapters
 
             val imageMap = getResourcesFromBook(book)
             val htmlWithImages = insertImageToHtml(imageMap, rawHtml)
@@ -175,8 +175,13 @@ class HtmlReaderViewModel @Inject constructor(
         return file.readText().replace("\n", "<br>")
     }
 
-    private fun loadFb2Html(file: File): String {
+    private fun loadFb2Html(file: File): String { // TODO Chapters don't work in reader
         return try {
+
+            fb2ParagraphCounter = 0
+            mappedFb2Chapters.clear()
+            val dbChapters = _toc.value
+
             val factory = DocumentBuilderFactory.newInstance()
             val builder = factory.newDocumentBuilder()
             val doc = builder.parse(file)
@@ -196,7 +201,7 @@ class HtmlReaderViewModel @Inject constructor(
 
             for (i in 0 until bodyList.length) {
                 val body = bodyList.item(i)
-                htmlResult.append(convertNodeToHtml(body, imageMap))
+                htmlResult.append(convertNodeToHtml(body, imageMap, dbChapters))
             }
             htmlResult.toString()
         } catch (e: Exception) {
@@ -209,8 +214,13 @@ class HtmlReaderViewModel @Inject constructor(
 
     private fun wrapInHtmlTemplate(content: String): String {
         var index = 0
-        val indexedContent = content.replace(Regex("<p(>|\\s+[^>]*>)")) {
-            "<p data-idx=\"${index++}\"${it.groupValues[1]}"
+        val tagRegex = Regex("<(p|h[1-6])(>|\\s+[^>]*>)")
+
+        val indexedContent = content.replace(tagRegex) { matchResult ->
+            val tagName = matchResult.groupValues[1]
+            val attributes = matchResult.groupValues[2]
+
+            "<$tagName data-idx=\"${index++}\"$attributes"
         }
         return """
             <html>
@@ -368,7 +378,10 @@ class HtmlReaderViewModel @Inject constructor(
         return BookFormat.fromExtension(format)!!
     }
 
-    private fun convertNodeToHtml(node: Node, imageMap: Map<String?, String>): String {
+    private var fb2ParagraphCounter = 0
+    private val mappedFb2Chapters = mutableListOf<Chapter>()
+
+    private fun convertNodeToHtml(node: Node, imageMap: Map<String?, String>, dbChapters: List<Chapter>): String {
         val sb = StringBuilder()
 
         val children = node.childNodes
@@ -377,25 +390,27 @@ class HtmlReaderViewModel @Inject constructor(
 
             when (child.nodeName) {
                 "section" -> {
-                    sb.append("<section>").append(convertNodeToHtml(child, imageMap))
-                        .append("</section>")
-                }
+                    val titleNode = (child as? Element)?.getElementsByTagName("title")?.item(0)
+                    val titleText = titleNode?.textContent?.trim() ?: ""
 
-                "title" -> {
-                    sb.append("<h2 style='text-align:center;'>")
-                        .append(convertNodeToHtml(child, imageMap)).append("</h2>")
-                }
+                    dbChapters.find { it.title == titleText }?.let { chapter ->
+                        mappedFb2Chapters.add(chapter.copy(chapterIndex = fb2ParagraphCounter))
+                    }
 
-                "p" -> {
-                    sb.append("<p>").append(convertNodeToHtml(child, imageMap)).append("</p>")
+                    sb.append("<section>").append(convertNodeToHtml(child, imageMap, dbChapters)).append("</section>")
+                }
+                "p", "title" -> {
+                    val tag = if (child.nodeName == "p") "p" else "h2"
+                    sb.append("<$tag>").append(convertNodeToHtml(child, imageMap, dbChapters)).append("</$tag>")
+                    fb2ParagraphCounter++
                 }
 
                 "strong" -> {
-                    sb.append("<b>").append(convertNodeToHtml(child, imageMap)).append("</b>")
+                    sb.append("<b>").append(convertNodeToHtml(child, imageMap, dbChapters)).append("</b>")
                 }
 
                 "emphasis" -> {
-                    sb.append("<i>").append(convertNodeToHtml(child, imageMap)).append("</i>")
+                    sb.append("<i>").append(convertNodeToHtml(child, imageMap, dbChapters)).append("</i>")
                 }
 
                 "empty-line" -> {
@@ -414,7 +429,7 @@ class HtmlReaderViewModel @Inject constructor(
 
                 "cite" -> {
                     sb.append("<blockquote style='font-style: italic; border-left: 2px solid #ccc; padding-left: 10px;'>")
-                        .append(convertNodeToHtml(child, imageMap))
+                        .append(convertNodeToHtml(child, imageMap, dbChapters))
                         .append("</blockquote>")
                 }
 
@@ -424,7 +439,9 @@ class HtmlReaderViewModel @Inject constructor(
 
                 else -> {
                     if (child.hasChildNodes()) {
-                        sb.append(convertNodeToHtml(child, imageMap))
+                        sb.append(convertNodeToHtml(child, imageMap, dbChapters))
+                    } else if (child.nodeName == "#text") {
+                        sb.append(child.nodeValue)
                     }
                 }
             }
@@ -438,16 +455,12 @@ class HtmlReaderViewModel @Inject constructor(
     private val _savedPercent = MutableStateFlow(0f)
     val savedPercent: StateFlow<Float> = _savedPercent
 
-//    fun updateCurrentIndex(index: Int, percent: Float) {
-//        _savedParagraphIndex.value = index
-//        _savedPercent.value = percent
-//    }
-
     val _progressLoaded = MutableStateFlow(false)
     val progressLoaded: StateFlow<Boolean> = _progressLoaded
     private var lastSavedProgress: ReadingProgress? = null
 
     fun saveProgress(bookId: Long, paragraphIndex: Int, percentage: Float) {
+
         viewModelScope.launch(Dispatchers.IO) {
             val newProgress = ReadingProgress(
                 bookId = bookId,
@@ -476,8 +489,25 @@ class HtmlReaderViewModel @Inject constructor(
         }
     }
 
-    private var lastPendingIndex: Int = -1
-    private var lastPendingPercent: Float = 0f
+    private val _toc = MutableStateFlow<List<Chapter>>(emptyList())
+    val toc: StateFlow<List<Chapter>> = _toc
+
+    fun loadTableOfContents(bookId: Long) {
+        viewModelScope.launch {
+            try {
+                bookRepository.observeChapters(bookId).collect {
+                    _toc.value = it
+                }
+            } catch (e: Exception) {
+                Log.e("ReaderViewModel", "Error loading TOC", e)
+            }
+        }
+    }
+
+//    fun getChapterPosition(chapter: Chapter): Int {
+//
+//    }
+
 
 //    private var debounceSaveJob: Job? = null
 //    fun onProgressChanged(bookId: Long, index: Int, percent: Float) {

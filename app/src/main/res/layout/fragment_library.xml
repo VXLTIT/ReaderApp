@@ -75,7 +75,6 @@
                 android:paddingVertical="10dp" />
         </com.google.android.material.textfield.TextInputLayout>
 
-        <!-- Вкладки и управление коллекциями -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

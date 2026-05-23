@@ -50,7 +50,6 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
 
         setupViewModeChips(view)
         setupSortChips(view)
-        //setupFilterChips(view)
         setupTags(view)
         setupApply(view)
         observeApplyVisibility(view)
@@ -68,7 +67,6 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
         val chipIds = listOf(
             R.id.list_mode, R.id.grid_mode,
             R.id.sortNewest, R.id.sortOldest, R.id.sortByNameASC,
-            //R.id.onlyFavorites
         )
 
         chipIds.forEach { id ->
@@ -145,13 +143,6 @@ class LibraryBottomSettingsFragment : BottomSheetDialogFragment() {
         }
     }
 
-//    private fun setupFilterChips(view: View) {
-//        val chipFavorites = view.findViewById<Chip>(R.id.onlyFavorites)
-//        chipFavorites.setOnCheckedChangeListener { _, isChecked ->
-//            updateChipStyle(chipFavorites)
-//            // viewModel.setOnlyFavorites(isChecked)
-//        }
-//    }
     private fun updateChipStyle(chip: Chip) {
         val context = chip.context
         val isNight = (context.resources.configuration.uiMode and

@@ -12,11 +12,9 @@ import android.view.ViewGroup
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import android.widget.Button
 import android.widget.TextView
 import androidx.core.view.postDelayed
 import androidx.fragment.app.activityViewModels
-import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -25,7 +23,6 @@ import com.example.readerapp.domain.model.ReaderSettings
 import com.example.readerapp.ui.reader.ReaderSettingsBottomSheetFragment
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.Job
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -38,11 +35,11 @@ import com.example.readerapp.ui.reader.TocBottomSheetFragment
 private const val ARG_BOOK_ID = "bookId"
 
 @AndroidEntryPoint
-class EpubReaderFragment : Fragment() {
+class HtmlReaderFragment : Fragment() {
 
     companion object {
-        fun newInstance(bookId: Long) : EpubReaderFragment {
-            return EpubReaderFragment().apply {
+        fun newInstance(bookId: Long) : HtmlReaderFragment {
+            return HtmlReaderFragment().apply {
                 arguments = Bundle().apply {
                     putLong(ARG_BOOK_ID, bookId)
                 }

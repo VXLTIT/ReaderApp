@@ -227,7 +227,7 @@ class LibraryFragment : Fragment() {
         }
     }
 
-    fun setupListViewMode() { // TODO animation mixes with code. Think about it.
+    fun setupListViewMode() {
         viewModel.viewMode.observe(viewLifecycleOwner) { mode ->
 
             val transition = ChangeBounds().apply {
@@ -321,7 +321,7 @@ class LibraryFragment : Fragment() {
     }
 
 // TODO you need this to move to some book in scroll
-    suspend fun getBookElementIndexByBookId(id: Long): Int {
-        return viewModel.getBookElementIndex(id)
-    }
+//    suspend fun getBookElementIndexByBookId(id: Long): Int {
+//        return viewModel.getBookElementIndex(id)
+//    }
 }

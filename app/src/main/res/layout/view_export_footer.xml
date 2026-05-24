@@ -27,7 +27,7 @@
             <ImageView
                 android:layout_width="32dp"
                 android:layout_height="32dp"
-                android:src="@drawable/ic_zip_file"
+                android:src="@drawable/ic_folder_zip"
                 app:tint="@color/purple_500" />
 
             <LinearLayout
@@ -70,7 +70,7 @@
         android:textStyle="bold"
         app:cornerRadius="16dp"
         app:backgroundTint="@color/purple_500"
-        app:icon="@drawable/ic_share"
+        app:icon="@drawable/ic_ios_share"
         app:iconGravity="textStart"
         app:iconSize="20dp" />
 

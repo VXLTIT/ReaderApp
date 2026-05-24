@@ -459,4 +459,8 @@ class HtmlReaderViewModel @Inject constructor(
         }
     }
 
+    suspend fun isHasTableOfContent(bookId: Long): Boolean {
+        return bookRepository.observeChapters(bookId).first().isNotEmpty()
+    }
+
 }

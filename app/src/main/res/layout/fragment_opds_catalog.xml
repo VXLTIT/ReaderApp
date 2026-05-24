@@ -31,7 +31,7 @@
             android:layout_width="match_parent"
             android:layout_height="56dp"
             android:text="Добавить каталог"
-            app:icon="@drawable/plus_icon"
+            app:icon="@drawable/ic_add"
             android:layout_marginBottom="16dp"
             app:cornerRadius="16dp" />
 
@@ -60,7 +60,7 @@
         <ImageView
             android:layout_width="80dp"
             android:layout_height="80dp"
-            android:src="@drawable/internet_icon"
+            android:src="@drawable/ic_globe_book"
             android:alpha="0.3"
             app:tint="@color/black"/>
 

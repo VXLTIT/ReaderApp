@@ -1,20 +1,16 @@
-import android.graphics.BitmapFactory
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
-import android.widget.PopupMenu
 import android.widget.TextView
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.readerapp.R
-import com.example.readerapp.R.menu.book_item_menu
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.domain.model.LibraryViewMode
 import com.example.readerapp.domain.model.UiBookItem
-import java.io.File
 
 class BookListAdapter(
     private val onClick: (Book) -> Unit,
@@ -91,8 +87,8 @@ class BookListAdapter(
 
             Glide.with(itemView)
                 .load("${itemView.context.filesDir}/images/${book.coverPath}") // TODO you need to form path in the viewModel
-                .placeholder(R.drawable.book)
-                .error(R.drawable.book)
+                .placeholder(R.drawable.book_cover)
+                .error(R.drawable.book_cover)
                 .centerCrop()
                 .into(bookCover)
             itemView.setOnClickListener { onBookClick(book) }

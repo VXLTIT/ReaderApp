@@ -23,7 +23,7 @@
             android:id="@+id/icon"
             android:layout_width="40dp"
             android:layout_height="40dp"
-            android:src="@drawable/internet_icon"
+            android:src="@drawable/ic_globe_book"
             android:padding="8dp"
             app:tint="@color/purple_500" />
 
@@ -58,7 +58,7 @@
             android:id="@+id/editBtn"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:src="@drawable/edit_icon"
+            android:src="@drawable/ic_edit"
             android:padding="8dp"
             android:layout_marginEnd="4dp"
             android:background="?attr/selectableItemBackgroundBorderless"
@@ -68,7 +68,7 @@
             android:id="@+id/deleteBtn"
             android:layout_width="36dp"
             android:layout_height="36dp"
-            android:src="@drawable/delete_icon"
+            android:src="@drawable/ic_delete"
             android:padding="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@android:color/holo_red_light" />

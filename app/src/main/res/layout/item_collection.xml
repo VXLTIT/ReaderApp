@@ -22,7 +22,7 @@
         <ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/stack_of_books"
+            android:src="@drawable/ic_library_books"
             app:tint="@color/purple_500"
             android:layout_marginStart="4dp"/>
 
@@ -44,7 +44,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:padding="8dp"
-            android:src="@drawable/edit_icon"
+            android:src="@drawable/ic_edit"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@color/black"/>
 
@@ -53,7 +53,7 @@
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:padding="8dp"
-            android:src="@drawable/delete_icon"
+            android:src="@drawable/ic_delete"
             android:background="?attr/selectableItemBackgroundBorderless"
             app:tint="@android:color/holo_red_light"/>
 

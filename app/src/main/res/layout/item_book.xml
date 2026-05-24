@@ -23,7 +23,7 @@
             android:layout_height="110dp"
             android:scaleType="centerCrop"
             app:shapeAppearanceOverlay="@style/ShapeAppearance.Material3.Corner.Medium"
-            android:src="@drawable/book" />
+            android:src="@drawable/book_cover" />
 
         <LinearLayout
             android:layout_width="0dp"

@@ -524,14 +524,11 @@ class HtmlReaderFragment : Fragment() {
                 const rect = p.getBoundingClientRect();
     
                 if (isPaged) {
-                    // rect.right > 10 означает, что абзац еще не полностью ушел влево.
-                    // rect.left < window.innerWidth означает, что он уже не находится на следующем (правом) экране.
                     if (rect.right > 10 && rect.left < window.innerWidth - 10) {
                         topParagraph = p;
                         break;
                     }
                 } else {
-                    // В обычном скролле ищем по вертикали
                     if (rect.bottom > 10 && rect.top < window.innerHeight - 10) {
                         topParagraph = p;
                         break;
@@ -607,14 +604,18 @@ class HtmlReaderFragment : Fragment() {
         val pageCounter = view.findViewById<View>(R.id.pageCounterTv)
 
         val tocBtn = view.findViewById<View>(R.id.tocBtn)
-        tocBtn.setOnClickListener {
-            val tocFragment = TocBottomSheetFragment()
-            tocFragment.onChapterSelected = { paragraphIndex ->
-                scrollToParagraph(paragraphIndex)
-            }
-            tocFragment.show(parentFragmentManager, "TOC_TAG")
+        lifecycleScope.launch {
+            if (viewModel.isHasTableOfContent(bookId))
+                tocBtn.setOnClickListener {
+                    val tocFragment = TocBottomSheetFragment()
+                    tocFragment.onChapterSelected = { paragraphIndex ->
+                        scrollToParagraph(paragraphIndex)
+                    }
+                    tocFragment.show(parentFragmentManager, "TOC_TAG")
+                }
+            else
+                tocBtn.visibility = View.GONE
         }
-
         val isNight = (resources.configuration.uiMode and
                 android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
                 android.content.res.Configuration.UI_MODE_NIGHT_YES
@@ -630,9 +631,11 @@ class HtmlReaderFragment : Fragment() {
 
             view.findViewById<com.google.android.material.button.MaterialButton>(R.id.readerSettingsBtn).apply {
                 backgroundTintList = darkGlass
-                iconTint = whiteTint
             }
             view.findViewById<com.google.android.material.button.MaterialButton>(R.id.summaryBtn).apply {
+                backgroundTintList = darkGlass
+            }
+            tocBtn.apply {
                 backgroundTintList = darkGlass
             }
         }

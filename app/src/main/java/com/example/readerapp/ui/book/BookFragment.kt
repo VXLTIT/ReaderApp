@@ -64,7 +64,7 @@ class BookFragment : Fragment() {
                 val bitmap = BitmapFactory.decodeFile(coverFile) // TODO You need to use Glide here(probably)
                 bookCover.setImageBitmap(bitmap)
             } else {
-                bookCover.setImageResource(R.drawable.book)
+                bookCover.setImageResource(R.drawable.book_cover)
             }
 
             view.findViewById<View>(R.id.btnRead).setOnClickListener {

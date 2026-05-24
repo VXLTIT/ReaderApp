@@ -23,7 +23,7 @@
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:padding="8dp"
-                android:src="@drawable/arrow_back"
+                android:src="@drawable/ic_arrow_back"
                 app:tint="@color/black" />
         </RelativeLayout>
 
@@ -118,7 +118,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/internet_icon"
+                        android:src="@drawable/ic_globe"
                         app:tint="@color/black"/>
                     <TextView
                         android:layout_width="0dp"
@@ -141,9 +141,8 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_share"
-                        app:tint="@color/black"
-                        android:rotation="-90"/>
+                        android:src="@drawable/ic_forward_to_inbox"
+                        app:tint="@color/black"/>
                     <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"

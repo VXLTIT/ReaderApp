@@ -39,7 +39,7 @@
                 android:layout_marginEnd="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:padding="8dp"
-                android:src="@drawable/settings_1825107"
+                android:src="@drawable/ic_settings"
                 app:tint="@color/black" />
 
             <ImageView
@@ -48,7 +48,7 @@
                 android:layout_height="40dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:padding="6dp"
-                android:src="@drawable/plus_icon"
+                android:src="@drawable/ic_add"
                 app:tint="@color/purple_500" />
         </LinearLayout>
 
@@ -102,7 +102,7 @@
                 android:layout_marginStart="8dp"
                 android:background="?attr/selectableItemBackgroundBorderless"
                 android:padding="8dp"
-                android:src="@drawable/edit_icon"
+                android:src="@drawable/ic_dashboard_2_edit"
                 app:tint="@color/black" />
 
         </LinearLayout>

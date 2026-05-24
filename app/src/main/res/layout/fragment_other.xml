@@ -59,7 +59,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/settings_1825107"
+                        android:src="@drawable/ic_settings"
                         app:tint="@color/black"/>
                     <TextView
                         android:layout_width="0dp"
@@ -84,7 +84,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/time_icon"
+                        android:src="@drawable/ic_hourglass"
                         app:tint="@color/black"/>
                     <TextView
                         android:layout_width="0dp"
@@ -109,7 +109,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/storage_icon"
+                        android:src="@drawable/ic_storage"
                         app:tint="@color/black"/>
                     <TextView
                         android:layout_width="0dp"
@@ -133,7 +133,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/internet_icon"
+                        android:src="@drawable/ic_globe_book"
                         app:tint="@color/black"/>
                     <TextView
                         android:layout_width="match_parent"
@@ -182,7 +182,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_share"
+                        android:src="@drawable/ic_ios_share"
                         app:tint="@color/black"/>
                     <TextView
                         android:layout_width="match_parent"
@@ -205,7 +205,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/information_446101"
+                        android:src="@drawable/ic_info"
                         app:tint="@color/black"/>
                     <TextView
                         android:layout_width="match_parent"

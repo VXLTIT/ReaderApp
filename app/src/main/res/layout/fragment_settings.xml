@@ -63,7 +63,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_theme"
+                        android:src="@drawable/ic_contrast"
                         app:tint="@color/black" />
 
                     <LinearLayout
@@ -114,7 +114,7 @@
                     <ImageView
                         android:layout_width="24dp"
                         android:layout_height="24dp"
-                        android:src="@drawable/ic_language"
+                        android:src="@drawable/ic_emoji_language"
                         app:tint="@color/black" />
 
                     <LinearLayout

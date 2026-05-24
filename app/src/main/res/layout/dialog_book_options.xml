@@ -39,7 +39,7 @@
         <ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/information_446101"
+            android:src="@drawable/ic_info"
             app:tint="@color/black" />
         <TextView
             android:layout_width="wrap_content"
@@ -61,7 +61,7 @@
         <ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/edit_icon"
+            android:src="@drawable/ic_edit"
             app:tint="@color/black" />
         <TextView
             android:layout_width="wrap_content"
@@ -83,7 +83,7 @@
         <ImageView
             android:layout_width="24dp"
             android:layout_height="24dp"
-            android:src="@drawable/delete_icon"
+            android:src="@drawable/ic_delete"
             app:tint="@android:color/holo_red_light" />
         <TextView
             android:layout_width="wrap_content"

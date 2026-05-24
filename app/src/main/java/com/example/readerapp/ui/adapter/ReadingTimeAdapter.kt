@@ -1,6 +1,5 @@
 package com.example.readerapp.ui.adapter
 
-import android.graphics.BitmapFactory
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -12,7 +11,6 @@ import androidx.recyclerview.widget.RecyclerView
 import com.bumptech.glide.Glide
 import com.example.readerapp.R
 import com.example.readerapp.data.model.ReadingTimeEntry
-import java.io.File
 
 class ReadingTimeAdapter : ListAdapter<ReadingTimeEntry, ReadingTimeAdapter.ViewHolder>(ReadingTimeDiffCallback()) {
 
@@ -25,12 +23,12 @@ class ReadingTimeAdapter : ListAdapter<ReadingTimeEntry, ReadingTimeAdapter.View
             bookTitle.text = entry.bookTitle
             readingTime.text = formatTime(entry.totalTimeMilliseconds)
 
-            bookCover.setImageResource(R.drawable.book)
+            bookCover.setImageResource(R.drawable.book_cover)
 
             Glide.with(itemView)
                 .load("${itemView.context.filesDir}/images/${entry.coverPath}") // TODO you need to form path in the viewModel
-                .placeholder(R.drawable.book)
-                .error(R.drawable.book)
+                .placeholder(R.drawable.book_cover)
+                .error(R.drawable.book_cover)
                 .centerCrop()
                 .into(bookCover)
         }

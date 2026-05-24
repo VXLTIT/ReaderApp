@@ -1,7 +1,5 @@
 package com.example.readerapp.ui.adapter
 
-import android.graphics.Color
-import android.graphics.Typeface
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -48,8 +46,8 @@ class OpdsAdapter(
             titleView.text = entry.title?.ifEmpty { "Без названия" }
 
             if (isBook) {
-                iconView.setImageResource(R.drawable.book)
-                arrowView.setImageResource(R.drawable.storage_icon)
+                iconView.setImageResource(R.drawable.book_cover)
+                arrowView.setImageResource(R.drawable.ic_storage)
                 arrowView.rotation = 0f
 
                 val formats = entry.allDownloadLinks
@@ -61,8 +59,8 @@ class OpdsAdapter(
                 subtitleView.text = if (formats.isNotEmpty()) "$authors • $formats" else authors
             } else {
                 // Стиль для папки/раздела
-                iconView.setImageResource(R.drawable.stack_of_books)
-                arrowView.setImageResource(R.drawable.arrow_back)
+                iconView.setImageResource(R.drawable.ic_library_books)
+                arrowView.setImageResource(R.drawable.ic_arrow_back)
                 arrowView.rotation = 180f
 
                 val categoryInfo = entry.categories.firstOrNull() ?: "Раздел каталога"

@@ -5,6 +5,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.os.LocaleListCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import com.example.readerapp.R
@@ -30,15 +32,7 @@ class SettingsFragment : Fragment() {
 
         setupThemeSettings(view)
 
-        view.findViewById<View>(R.id.btnChangeLanguage).setOnClickListener {
-            val languages = arrayOf(getString(R.string.russian), getString(R.string.english))
-            MaterialAlertDialogBuilder(requireContext())
-                .setTitle(getString(R.string.select_language))
-                .setItems(languages) { _, which ->
-                    // TODO make language change
-                }
-                .show()
-        }
+        setupLanguageSettings(view)
     }
 
     fun setupThemeSettings(view: View) {
@@ -65,6 +59,34 @@ class SettingsFragment : Fragment() {
                 .setTitle(getString(R.string.select_theme))
                 .setSingleChoiceItems(themes, checkedItem) { dialog, which ->
                     viewModel.setTheme(themeValues[which])
+                    dialog.dismiss()
+                }
+                .show()
+        }
+    }
+
+    fun setupLanguageSettings(view: View) {
+        val languageSummary = view.findViewById<TextView>(R.id.textCurrentLanguage)
+
+        val currentLocaleCode = AppCompatDelegate.getApplicationLocales()[0]?.language ?: "ru"
+
+        languageSummary.text = when (currentLocaleCode) {
+            "en" -> getString(R.string.english)
+            else -> getString(R.string.russian)
+        }
+
+        view.findViewById<View>(R.id.btnChangeLanguage).setOnClickListener {
+            val languages = arrayOf(getString(R.string.russian), getString(R.string.english))
+            val languageCodes = arrayOf("ru", "en")
+
+            MaterialAlertDialogBuilder(requireContext())
+                .setTitle(getString(R.string.select_language))
+                .setItems(languages) { dialog, which ->
+                    val selectedLanguageCode = languageCodes[which]
+
+                    val appLocale = LocaleListCompat.forLanguageTags(selectedLanguageCode)
+                    AppCompatDelegate.setApplicationLocales(appLocale)
+
                     dialog.dismiss()
                 }
                 .show()

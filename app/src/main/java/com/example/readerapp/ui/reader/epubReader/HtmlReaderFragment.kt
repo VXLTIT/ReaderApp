@@ -122,16 +122,22 @@ class HtmlReaderFragment : Fragment() {
             }
             override fun onPageFinished(view: WebView?, url: String?) {
                 isPageLoaded = true
-                applySettings(viewModel.settings.value)
 
-                val index = viewModel.savedParagraphIndex.value
-                if (index > 0) {
-                    scrollToParagraph(index)
-                    webView.postDelayed(1500) {
+                val savedIndex = viewModel.savedParagraphIndex.value
+                applySettings(viewModel.settings.value, savedIndex)
+
+                webView.post {
+                    if (viewModel.settings.value.isPaged) {
+                        webView.evaluateJavascript("document.body.scrollWidth") { widthResult ->
+                            if (widthResult != null && widthResult != "0") {
+                                updatePagesFromWebView()
+                                viewModel.setCalculationComplete(true)
+                            }
+                        }
+                    } else {
                         updatePagesFromWebView()
                     }
                 }
-
             }
         }
 
@@ -169,7 +175,7 @@ class HtmlReaderFragment : Fragment() {
         }
     }
 
-    private fun applySettings(settings: ReaderSettings) {
+    private fun applySettings(settings: ReaderSettings, scrollToIndex: Int = -1) {
         if (webView.progress < 100 && !isPageLoaded) return
         //saveProgressIndex()
 
@@ -250,18 +256,24 @@ class HtmlReaderFragment : Fragment() {
                 const newTotalHeight = (html.scrollHeight || body.scrollHeight) - window.innerHeight;
                 window.scrollTo(0, progress * newTotalHeight);
             }
+            
+            return body.scrollWidth;
             })();
         """.trimIndent()
-        webView.evaluateJavascript(js) {
-            webView.postDelayed({
-                webView.evaluateJavascript("document.body.scrollWidth", null)
+        webView.evaluateJavascript(js) { widthResult ->
+            if (widthResult != null && widthResult != "0") {
 
-//                val index = viewModel.savedParagraphIndex.value
-//                scrollToParagraph(index)
-            }, 500)
-            webView.postDelayed(1000) {
-                updatePagesFromWebView()
+                webView.post {
+                    if (scrollToIndex > 0) {
+                        scrollToParagraph(scrollToIndex)
+                    }
+
+                    updatePagesFromWebView()
+
+                    viewModel.setCalculationComplete(true)
+                }
             }
+
         }
     }
 

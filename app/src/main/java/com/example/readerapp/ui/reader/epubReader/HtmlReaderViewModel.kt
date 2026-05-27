@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import nl.siegmann.epublib.epub.EpubReader
 import org.w3c.dom.Element
 import org.w3c.dom.Node
@@ -43,36 +44,46 @@ class HtmlReaderViewModel @Inject constructor(
     private val _bookHtml = MutableStateFlow<String?>(null)
     val bookHtml: StateFlow<String?> = _bookHtml
 
+    private val _isCalculated = MutableStateFlow(false)
+    val isCalculated: StateFlow<Boolean> = _isCalculated
     fun initLoad(bookId: Long) {
         if (_bookHtml.value != null) return
 
         viewModelScope.launch {
             loadBook(bookId)
-            loadTableOfContents(bookId)
         }
     }
+
+
 
     private fun loadBook(bookId: Long) {
         viewModelScope.launch {
             try {
-                val format = getFormatByBookId(bookId)
-                val file = getFileByBookId(bookId)
+                val rawContent = withContext(Dispatchers.IO) {
+                    val format = getFormatByBookId(bookId)
+                    val file = getFileByBookId(bookId)
 
-                val rawContent = when (format) {
-                    BookFormat.EPUB -> loadEpubHtml(file)
-                    BookFormat.TXT -> loadTxtHtml(file)
-                    BookFormat.FB2 -> loadFb2Html(file)
-                    else -> loadTxtHtml(file)
+                    when (format) {
+                        BookFormat.EPUB -> loadEpubHtml(file)
+                        BookFormat.TXT -> loadTxtHtml(file)
+                        BookFormat.FB2 -> loadFb2Html(file)
+                        else -> loadTxtHtml(file)
+                    }
                 }
+                loadTableOfContents(bookId)
+
                 _bookHtml.value = wrapInHtmlTemplate(rawContent)
                 _savedParagraphIndex.value = readingRepository.getProgressForBook(bookId)?.position?.toInt() ?: 0
             } catch (e: Exception) {
                 Log.e("ReaderViewModel", "Error loading book", e)
-                _bookHtml.value = "<html><body>Error: ${e.message}</body></html>"
+                _bookHtml.value = "<html><body>Error:</body></html>"
             }
         }
     }
 
+    fun setCalculationComplete(complete: Boolean) {
+        _isCalculated.value = complete
+    }
 
     suspend fun getFileByBookId(bookId: Long): File {
         val filePath = bookRepository.observeFiles(bookId)

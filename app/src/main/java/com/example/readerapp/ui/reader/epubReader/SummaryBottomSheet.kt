@@ -44,18 +44,18 @@ class SummaryBottomSheet : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         val textView = view.findViewById<TextView>(R.id.summaryTextView)
-        val progressBar = view.findViewById<ProgressBar>(R.id.progressBar) // Добавьте его в xml
+        val progressBar = view.findViewById<ProgressBar>(R.id.progressBar)
 
-        textView.text = "Анализирую текст..."
+        textView.text = getString(R.string.analyzing_text)
         progressBar?.visibility = View.VISIBLE
 
         viewLifecycleOwner.lifecycleScope.launch {
             val textToSummarize = viewModel.getTextForSummary(currentProgress)
             if (textToSummarize.isNotBlank()) {
                 val summary = viewModel.getAiSummaryRecent(textToSummarize)
-                textView.text = summary ?: "Не удалось создать пересказ"
+                textView.text = summary ?: getString(R.string.cant_create_summary)
             } else {
-                textView.text = "Текст для пересказа не найден"
+                textView.text = getString(R.string.text_for_summary_not_found)
             }
             progressBar?.visibility = View.GONE
         }

@@ -103,14 +103,14 @@ class LibraryFragment : Fragment() {
     private fun showDeleteDialog(bookId: Long, title: String) {
 
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Удалить книгу")
-            .setMessage("Вы уверены, что хотите удалить книгу \"$title\"?")
-            .setPositiveButton("Удалить") { _, _ ->
+            .setTitle(getString(R.string.delete_book))
+            .setMessage(getString(R.string.you_sure_you_want_delete, title))
+            .setPositiveButton(getString(R.string.remove)) { _, _ ->
                 lifecycleScope.launch {
                     viewModel.deleteBookById(bookId)
                 }
             }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton(getString(R.string.cancel), null)
             .show()
     }
 
@@ -155,10 +155,11 @@ class LibraryFragment : Fragment() {
     }
 
     private fun showImportOptionsDialog() {
-        val options = arrayOf("Выбрать файлы(или ZIP)", "Выбрать папку")
+        val options = arrayOf(getString(R.string.select_files_or_zip),
+            getString(R.string.select_directory))
 
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Добавить книги")
+            .setTitle(getString(R.string.add_books))
             .setItems(options) { _, which ->
                 when (which) {
                     0 -> {
@@ -187,7 +188,7 @@ class LibraryFragment : Fragment() {
         ).apply {
             boxBackgroundMode = com.google.android.material.textfield.TextInputLayout.BOX_BACKGROUND_OUTLINE
             setBoxCornerRadii(12f, 12f, 12f, 12f)
-            hint = "Название книги"
+            hint = getString(R.string.book_name)
         }
 
         val editText = com.google.android.material.textfield.TextInputEditText(inputLayout.context).apply {
@@ -199,9 +200,9 @@ class LibraryFragment : Fragment() {
         container.addView(inputLayout, layoutParams)
 
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Переименовать")
+            .setTitle(getString(R.string.rename))
             .setView(container)
-            .setPositiveButton("Сохранить") { _, _ ->
+            .setPositiveButton(getString(R.string.save)) { _, _ ->
                 val newTitle = editText.text.toString().trim()
                 if (newTitle.isNotEmpty()) {
                     lifecycleScope.launch {
@@ -209,7 +210,7 @@ class LibraryFragment : Fragment() {
                     }
                 }
             }
-            .setNegativeButton("Отмена", null)
+            .setNegativeButton(getString(R.string.cancel), null)
             .show()
     }
 
@@ -286,7 +287,7 @@ class LibraryFragment : Fragment() {
         tabLayout.clearOnTabSelectedListeners()
         tabLayout.removeAllTabs()
 
-        tabLayout.addTab(tabLayout.newTab().setText("Все"))
+        tabLayout.addTab(tabLayout.newTab().setText(getString(R.string.All)))
 
         collections.forEach { collection ->
             tabLayout.addTab(

@@ -5,6 +5,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.content.ContentProviderCompat.requireContext
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -34,15 +35,16 @@ class ReadingTimeAdapter : ListAdapter<ReadingTimeEntry, ReadingTimeAdapter.View
         }
 
         private fun formatTime(milliseconds: Long): String {
+            val context = itemView.context
             val hours = milliseconds / 1000 / 3600
             val minutes = (milliseconds / 1000 % 3600) / 60
             val seconds = milliseconds / 1000 % 60
             return if (hours > 0) {
-                "${hours} ч. ${minutes} мин."
+                context.getString(R.string.num_h_num_mins)
             } else if (minutes > 0) {
-                "${minutes} мин. ${seconds} сек."
+                context.getString(R.string.num_mins_num_sec, minutes, seconds)
             } else {
-                "${seconds} сек."
+                context.getString(R.string.num_sec, seconds)
             }
         }
     }

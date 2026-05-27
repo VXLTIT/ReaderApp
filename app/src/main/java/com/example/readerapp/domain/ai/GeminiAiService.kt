@@ -1,39 +1,38 @@
 package com.example.readerapp.domain.ai
 
-import android.R.attr.text
+import android.content.Context
 import com.example.readerapp.BuildConfig
+import com.example.readerapp.R
 import com.google.ai.client.generativeai.GenerativeModel
 import com.google.ai.client.generativeai.type.content
-import kotlinx.coroutines.flow.Flow
+import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
 
-class GeminiAiService @Inject constructor(): AiService {
+class GeminiAiService @Inject constructor(
+    @ApplicationContext private val context: Context
+): AiService {
     private val generativeModel = GenerativeModel(
         modelName = "gemini-3-flash-preview",
         apiKey = BuildConfig.GEMINI_API_KEY,
         systemInstruction = content {
-            text("Ты — встроенный помощник в приложении для чтения книг. " +
-                    "Твоя задача — отвечать ТОЛЬКО на вопросы, связанные с литературой, " +
-                    "сюжетом книг, авторами и рекомендациями к чтению. " +
-                    "Если пользователь спрашивает о чем-то другом (код, еда, новости), " +
-                    "ты должен вежливо отказать и предложить обсудить книги.")
+            text(context.getString(R.string.ai_system_instructions))
         }
     )
 
-    override suspend fun ask(message: String, context: String?): String? {
+    override suspend fun ask(message: String, contextPrompt: String?): String? {
         return try {
             generativeModel.generateContent(message).text
         } catch (e: Exception) {
-            "Ошибка: не удалось связаться с ИИ-ассистентом: ${e.message}"
+            context.getString(R.string.failed_to_contact_ai_assistant)
         }
     }
 
     override suspend fun summarize(text: String): String? {
         return try {
-            generativeModel.generateContent("Summarize: $text").text
+            generativeModel.generateContent(context.getString(R.string.summarize_text, text)).text
         } catch (e: Exception) {
-            "Ошибка: не удалось связаться с ИИ-ассистентом: ${e.message}"
+            context.getString(R.string.failed_to_contact_ai_assistant)
         }
     }
 }

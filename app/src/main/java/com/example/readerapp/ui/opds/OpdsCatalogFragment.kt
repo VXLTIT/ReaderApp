@@ -88,8 +88,8 @@ class OpdsCatalogFragment : Fragment() {
         val etUrl = dialogView.findViewById<EditText>(R.id.etSecondArg)
         val errText = dialogView.findViewById<TextView>(R.id.errorText)
 
-        etTitle.hint = "Название (напр. Project Gutenberg)"
-        etUrl.hint = "URL (напр. https://m.gutenberg.org/)"
+        etTitle.hint = getString(R.string.opds_hint_name)
+        etUrl.hint = getString(R.string.opds_hint_url)
 
         if (catalog != null) {
             etTitle.setText(catalog.title)
@@ -106,10 +106,10 @@ class OpdsCatalogFragment : Fragment() {
         container.addView(dialogView, params)
 
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
-            .setTitle(if (catalog == null) "Новый каталог" else "Редактировать")
+            .setTitle(if (catalog == null) getString(R.string.new_catalog) else getString(R.string.edit))
             .setView(container)
-            .setPositiveButton(if (catalog == null) "Добавить" else "Сохранить", null)
-            .setNegativeButton("Отмена", null)
+            .setPositiveButton(if (catalog == null) getString(R.string.add) else getString(R.string.save), null)
+            .setNegativeButton(getString(R.string.save), null)
             .create()
 
         dialog.show()
@@ -120,13 +120,13 @@ class OpdsCatalogFragment : Fragment() {
 
             if (title.isEmpty() || url.isEmpty()) {
                 errText.visibility = View.VISIBLE
-                errText.text = "Заполните все поля"
+                errText.text = getString(R.string.fill_all_inputs)
                 return@setOnClickListener
             }
 
             if (!url.startsWith("http")) {
                 errText.visibility = View.VISIBLE
-                errText.text = "URL должен начинаться с http:// или https://"
+                errText.text = getString(R.string.url_must_start_with)
                 return@setOnClickListener
             }
 

@@ -31,9 +31,9 @@ class SettingsFragment : Fragment() {
         setupThemeSettings(view)
 
         view.findViewById<View>(R.id.btnChangeLanguage).setOnClickListener {
-            val languages = arrayOf("Русский", "English")
+            val languages = arrayOf(getString(R.string.russian), getString(R.string.english))
             MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Выберите язык")
+                .setTitle(getString(R.string.select_language))
                 .setItems(languages) { _, which ->
                     // TODO make language change
                 }
@@ -46,9 +46,9 @@ class SettingsFragment : Fragment() {
 
         viewModel.appTheme.observe(viewLifecycleOwner) { theme ->
             val themeName = when (theme) {
-                "light" -> "Светлая"
-                "dark" -> "Темная"
-                else -> "Системная"
+                "light" -> getString(R.string.light)
+                "dark" -> getString(R.string.dark)
+                else -> getString(R.string.system)
             }
             themeSummary.text = themeName
 
@@ -56,13 +56,13 @@ class SettingsFragment : Fragment() {
         }
 
         view.findViewById<View>(R.id.btnChangeTheme).setOnClickListener {
-            val themes = arrayOf("Светлая", "Темная", "Системная")
+            val themes = arrayOf(getString(R.string.light), getString(R.string.dark), getString(R.string.system))
             val themeValues = arrayOf("light", "dark", "system")
 
             val currentTheme = viewModel.appTheme.value ?: "system"
             val checkedItem = themeValues.indexOf(currentTheme)
             MaterialAlertDialogBuilder(requireContext())
-                .setTitle("Выберите тему")
+                .setTitle(getString(R.string.select_theme))
                 .setSingleChoiceItems(themes, checkedItem) { dialog, which ->
                     viewModel.setTheme(themeValues[which])
                     dialog.dismiss()

@@ -115,8 +115,8 @@ class CollectionsBottomSheet : BottomSheetDialogFragment() {
         val etDescription = dialogView.findViewById<EditText>(R.id.etSecondArg)
         val errText = dialogView.findViewById<TextView>(R.id.errorText)
 
-        etTitle.hint = "Название коллекции(напр. В планах)"
-        etDescription.hint = "Описание(необязательо)"
+        etTitle.hint = getString(R.string.collection_name_eg)
+        etDescription.hint = getString(R.string.collection_description_option)
 
         val container = android.widget.FrameLayout(requireContext())
         val params = android.widget.FrameLayout.LayoutParams(
@@ -132,13 +132,15 @@ class CollectionsBottomSheet : BottomSheetDialogFragment() {
             etDescription.setText(collection.description)
         }
 
-        val dialogTitle = if (collection == null) "Новая коллекция" else "Редактировать"
+        val dialogTitle = if (collection == null) getString(R.string.new_collection) else getString(
+            R.string.edit
+        )
 
         val dialog = com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
             .setTitle(dialogTitle)
             .setView(container)
-            .setPositiveButton(if (collection == null) "Создать" else "Сохранить", null)
-            .setNegativeButton("Отмена", null)
+            .setPositiveButton(if (collection == null) getString(R.string.create) else getString(R.string.save), null)
+            .setNegativeButton(getString(R.string.cancel), null)
             .create()
 
         dialog.show()
@@ -149,7 +151,7 @@ class CollectionsBottomSheet : BottomSheetDialogFragment() {
 
             if (name.isEmpty()) {
                 errText.visibility = View.VISIBLE
-                errText.text = "Название не может быть пустым"
+                errText.text = getString(R.string.name_cannot_be_empty)
                 return@setOnClickListener
             }
 
@@ -168,7 +170,7 @@ class CollectionsBottomSheet : BottomSheetDialogFragment() {
                     dialog.dismiss()
                 } catch (e: Exception) {
                     errText.visibility = View.VISIBLE
-                    errText.text = "Коллекция с таким именем уже существует"
+                    errText.text = getString(R.string.collection_is_already_exist)
                 }
             }
         }

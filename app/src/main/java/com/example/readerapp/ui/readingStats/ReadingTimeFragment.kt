@@ -87,7 +87,7 @@ class ReadingTimeFragment : Fragment() {
 
     private fun showDateRangePicker() {
         val picker = MaterialDatePicker.Builder.dateRangePicker()
-            .setTitleText("Выберите период")
+            .setTitleText(getString(R.string.select_period))
             .build()
 
         picker.addOnPositiveButtonClickListener { range ->
@@ -143,7 +143,7 @@ class ReadingTimeFragment : Fragment() {
             labels.add(sdf.format(Date(stat.dayTimestamp)))
         }
 
-        val dataSet = BarDataSet(entries, "Минуты").apply {
+        val dataSet = BarDataSet(entries, getString(R.string.minutes)).apply {
             color = "#34C759".toColorInt()
             setDrawValues(false)
             highLightColor = "#248A3D".toColorInt()

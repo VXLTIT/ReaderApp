@@ -69,7 +69,7 @@ class BookListAdapter(
 
 
         fun bind(item: UiBookItem, onBookClick: (Book) -> Unit) {
-
+            val context = itemView.context
             val book = item.book
             titleTextView.text = book.title
 
@@ -78,7 +78,7 @@ class BookListAdapter(
                 val descriptionTextView: TextView = itemView.findViewById(R.id.textDescription)
 
                 if (item.authors.isEmpty()) {
-                    authorTextView.text = "Автор: Неизвестно"
+                    authorTextView.text = context.getString(R.string.no_author)
                 } else {
                     authorTextView.text = item.authors
                 }

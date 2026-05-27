@@ -75,19 +75,20 @@ class MainPageFragment : Fragment() {
             val collections = viewModel.allCollections.value
 
             if (collections.isEmpty()) {
-                val names = arrayOf("Не отображать", "У вас пока нет коллекций")
+                val names = arrayOf(getString(R.string.dont_display),
+                    getString(R.string.you_dont_have_collections))
                 MaterialAlertDialogBuilder(requireContext())
-                    .setTitle("Выберите коллекцию")
+                    .setTitle(getString(R.string.select_collection))
                     .setItems(names) { _, which ->
                         if (which == 0) viewModel.setMainCollection(null)
                     }
                     .show()
             } else {
-                val names = mutableListOf("Не отображать")
+                val names = mutableListOf(getString(R.string.dont_display))
                 names.addAll(collections.map { it.name })
 
                 MaterialAlertDialogBuilder(requireContext())
-                    .setTitle("Выберите коллекцию")
+                    .setTitle(getString(R.string.select_collection))
                     .setItems(names.toTypedArray()) { _, which ->
                         if (which == 0) {
                             viewModel.setMainCollection(null)
@@ -123,8 +124,10 @@ class MainPageFragment : Fragment() {
             launch {
                 viewModel.selectedCollectionId.collect { id ->
                     val collection = viewModel.allCollections.value.find { it.collectionId == id }
-                    binding.textCollectionName.text = collection?.name ?: "Коллекция"
-                    binding.textCollectionValue.text = if (id == null) "Выбрать" else "Изменить"
+                    binding.textCollectionName.text = collection?.name ?: getString(R.string.collection)
+                    binding.textCollectionValue.text = if (id == null) getString(R.string.select) else getString(
+                        R.string.change
+                    )
                 }
             }
 
@@ -135,9 +138,9 @@ class MainPageFragment : Fragment() {
                     val remainingMinutes = minutes % 60
 
                     binding.textReadingTimeToday.text = if (hours > 0) {
-                        "${hours}ч ${remainingMinutes}мин"
+                        getString(R.string.num_h_num_mins, hours, remainingMinutes)
                     } else {
-                        "${minutes} мин"
+                        getString(R.string.num_mins, minutes)
                     }
                 }
             }

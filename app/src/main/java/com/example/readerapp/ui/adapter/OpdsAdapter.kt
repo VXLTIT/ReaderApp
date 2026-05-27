@@ -40,10 +40,11 @@ class OpdsAdapter(
         private val subtitleView: TextView = itemView.findViewById(R.id.textSubtitle)
         private val iconView: ImageView = itemView.findViewById(R.id.entryIcon)
         private val arrowView: ImageView = itemView.findViewById(R.id.arrowIcon)
+        private val context = itemView.context
 
         fun bind(entry: OpdsEntry) {
             val isBook = entry.allDownloadLinks.isNotEmpty() || entry.downloadLink != null
-            titleView.text = entry.title?.ifEmpty { "Без названия" }
+            titleView.text = entry.title?.ifEmpty { context.getString(R.string.no_name) }
 
             if (isBook) {
                 iconView.setImageResource(R.drawable.book_cover)
@@ -54,7 +55,7 @@ class OpdsAdapter(
                     .mapNotNull { it.type?.substringAfterLast('/')?.replace("+zip", "")?.uppercase() }
                     .distinct()
                     .joinToString(", ")
-                val authors = entry.authors.joinToString(", ").ifEmpty { "Автор не указан" }
+                val authors = entry.authors.joinToString(", ").ifEmpty { context.getString(R.string.author_not_specified) }
 
                 subtitleView.text = if (formats.isNotEmpty()) "$authors • $formats" else authors
             } else {
@@ -63,8 +64,8 @@ class OpdsAdapter(
                 arrowView.setImageResource(R.drawable.ic_arrow_back)
                 arrowView.rotation = 180f
 
-                val categoryInfo = entry.categories.firstOrNull() ?: "Раздел каталога"
-                subtitleView.text = "Папка • $categoryInfo"
+                val categoryInfo = entry.categories.firstOrNull() ?: context.getString(R.string.catalog_section)
+                subtitleView.text = context.getString(R.string.folder_name, categoryInfo)
             }
 
             //itemView.setOnClickListener { onBookClick(entry) }

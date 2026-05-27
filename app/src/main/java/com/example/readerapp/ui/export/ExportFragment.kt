@@ -1,5 +1,6 @@
 package com.example.readerapp.ui.export
 
+import android.annotation.SuppressLint
 import android.content.Intent
 import androidx.fragment.app.viewModels
 import android.os.Bundle
@@ -48,6 +49,7 @@ class ExportFragment : Fragment() {
         }
     }
 
+    @SuppressLint("StringFormatMatches")
     private fun setupObservers() {
         viewModel.collections.observe(viewLifecycleOwner) { list ->
             binding.collectionChipGroup.removeAllViews()
@@ -70,17 +72,18 @@ class ExportFragment : Fragment() {
                     putExtra(Intent.EXTRA_STREAM, it)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                startActivity(Intent.createChooser(intent, "Сохранить архив"))
+                startActivity(Intent.createChooser(intent, getString(R.string.save_archive)))
                 viewModel.resetExportUri()
             }
         }
 
         viewModel.filteredBooksCount.observe(viewLifecycleOwner) { count ->
-            binding.footer.tvSelectionSummary.text = "Книг выбрано: $count"
+            binding.footer.tvSelectionSummary.text = getString(R.string.books_selected_count, count)
         }
 
         viewModel.filteredBooksSize.observe(viewLifecycleOwner) { size ->
-            binding.footer.tvSizeEstimate.text = "Примерный размер: ${formatFileSize(size)}"
+            binding.footer.tvSizeEstimate.text =
+                getString(R.string.approximate_size_num, formatFileSize(size))
         }
     }
 
@@ -146,8 +149,10 @@ class ExportFragment : Fragment() {
     }
 
     private fun formatFileSize(sizeInBytes: Long): String {
-        if (sizeInBytes <= 0) return "0 Б"
-        val units = arrayOf("Б", "КБ", "МБ", "ГБ", "ТБ")
+        if (sizeInBytes <= 0) return getString(R.string._0_B)
+        val units = arrayOf(getString(R.string.B), getString(R.string.KB),
+            getString(R.string.MB), getString(R.string.GB), getString(R.string.TB)
+        )
         val digitGroups = (Math.log10(sizeInBytes.toDouble()) / Math.log10(1024.0)).toInt()
         return String.format("%.1f %s", sizeInBytes / Math.pow(1024.0, digitGroups.toDouble()), units[digitGroups])
     }

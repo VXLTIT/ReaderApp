@@ -41,7 +41,7 @@
                     android:id="@+id/tvSelectionSummary"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Книг выбрано: 0"
+                    android:text="@string/books_selected_0"
                     android:textColor="@color/black"
                     android:textSize="16sp"
                     android:textStyle="bold" />
@@ -50,7 +50,7 @@
                     android:id="@+id/tvSizeEstimate"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Примерный размер: 0 МБ"
+                    android:text="@string/approximate_size_0_mb"
                     android:textSize="12sp"
                     android:textColor="#999999"
                     android:layout_marginTop="2dp" />
@@ -65,7 +65,7 @@
         android:layout_height="64dp"
         android:layout_marginTop="16dp"
         android:layout_marginBottom="8dp"
-        android:text="Сформировать и отправить"
+        android:text="@string/generate_and_send"
         android:textSize="16sp"
         android:textStyle="bold"
         app:cornerRadius="16dp"

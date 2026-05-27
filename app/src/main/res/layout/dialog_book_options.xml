@@ -18,7 +18,7 @@
         android:id="@+id/dialogBookTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="Название книги"
+        android:text="@string/book_name"
         android:textSize="18sp"
         android:textStyle="bold"
         android:textColor="@color/black"
@@ -45,7 +45,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:text="О книге"
+            android:text="@string/about_book"
             android:textSize="16sp" />
     </LinearLayout>
 
@@ -67,7 +67,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:text="Переименовать"
+            android:text="@string/rename"
             android:textSize="16sp" />
     </LinearLayout>
 
@@ -89,7 +89,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginStart="16dp"
-            android:text="Удалить"
+            android:text="@string/remove"
             android:textColor="@android:color/holo_red_light"
             android:textSize="16sp" />
     </LinearLayout>

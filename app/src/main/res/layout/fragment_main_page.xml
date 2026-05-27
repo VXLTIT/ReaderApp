@@ -17,7 +17,7 @@
             android:id="@+id/mainTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Главная"
+            android:text="@string/home"
             android:textSize="28sp"
             android:textStyle="bold"
             android:textColor="@color/black"
@@ -42,7 +42,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Продолжить чтение"
+                    android:text="@string/continue_reading"
                     android:textSize="18sp"
                     android:textStyle="bold"
                     android:layout_margin="16dp"
@@ -87,7 +87,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Коллекция"
+                        android:text="@string/Collection"
                         android:textSize="18sp"
                         android:textStyle="bold"
                         android:textColor="@color/black"/>
@@ -96,7 +96,7 @@
                         android:id="@+id/textCollectionValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Выбрать"
+                        android:text="@string/chose"
                         android:textSize="14sp"
                         android:textColor="@color/purple_500"
                         android:background="?attr/selectableItemBackground"
@@ -132,7 +132,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Сегодня вы читали"
+                    android:text="@string/today_you_read"
                     android:textColor="@color/black"
                     android:textSize="14sp"
                     android:alpha="0.7"/>
@@ -141,7 +141,7 @@
                     android:id="@+id/textReadingTimeToday"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="0 мин"
+                    android:text="@string/zero_mins"
                     android:textSize="32sp"
                     android:textStyle="bold"
                     android:textColor="@color/black"
@@ -151,7 +151,7 @@
                     android:id="@+id/textComparison"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Отличный результат!"
+                    android:text="@string/excellent_result"
                     android:textSize="12sp"
                     android:layout_marginTop="8dp"
                     android:textColor="@android:color/holo_green_dark"/>

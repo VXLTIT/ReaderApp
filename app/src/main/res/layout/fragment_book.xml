@@ -40,7 +40,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerInParent="true"
-                    android:text="О книге"
+                    android:text="@string/about_book"
                     android:textColor="@color/black"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -81,7 +81,7 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="3"
-                android:text="Book Title"
+                android:text="@string/book_title"
                 android:textColor="@color/black"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -92,7 +92,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center"
-                android:text="Author Name"
+                android:text="@string/author_name"
                 android:textColor="@color/secondary_text"
                 android:textSize="16sp" />
 
@@ -130,7 +130,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
-                        android:text="Без коллекции"
+                        android:text="@string/without_collection"
                         android:textColor="@color/black"
                         android:textSize="14sp"
                         android:textStyle="bold" />
@@ -158,7 +158,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:text="ОПИСАНИЕ"
+                android:text="@string/description"
                 android:textColor="@color/purple_500"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -170,7 +170,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
                 android:lineSpacingExtra="6dp"
-                android:text="Description of the book..."
+                android:text="@string/description_of_the_book"
                 android:textColor="@color/secondary_text"
                 android:textSize="15sp" />
 
@@ -179,7 +179,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="32dp"
-                android:text="ТЕГИ"
+                android:text="@string/TAGS"
                 android:textColor="@color/purple_500"
                 android:textSize="12sp"
                 android:textStyle="bold"
@@ -202,7 +202,7 @@
         android:layout_height="wrap_content"
         android:layout_gravity="bottom|center_horizontal"
         android:layout_marginBottom="24dp"
-        android:text="Читать книгу"
+        android:text="@string/Read_book"
         android:textColor="@color/white"
         app:icon="@drawable/ic_auto_stories"
         app:iconTint="@color/white"

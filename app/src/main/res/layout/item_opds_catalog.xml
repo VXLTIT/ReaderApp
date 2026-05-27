@@ -38,7 +38,7 @@
                 android:id="@+id/title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Каталог"
+                android:text="@string/catalog"
                 android:textSize="16sp"
                 android:textStyle="bold"
                 android:textColor="@color/black"/>
@@ -47,7 +47,7 @@
                 android:id="@+id/url"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="https://example.com/opds"
+                android:text="@string/https_example_com_opds"
                 android:textSize="12sp"
                 android:textColor="#999999"
                 android:maxLines="1"

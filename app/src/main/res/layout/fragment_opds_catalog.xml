@@ -19,7 +19,7 @@
             android:id="@+id/opdsTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="OPDS Каталоги"
+            android:text="@string/opds_catalogs"
             android:textSize="28sp"
             android:textStyle="bold"
             android:textColor="@color/black"
@@ -30,7 +30,7 @@
             style="@style/Widget.Material3.Button.TonalButton"
             android:layout_width="match_parent"
             android:layout_height="56dp"
-            android:text="Добавить каталог"
+            android:text="@string/add_catalog"
             app:icon="@drawable/ic_add"
             android:layout_marginBottom="16dp"
             app:cornerRadius="16dp" />
@@ -67,7 +67,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Нет каталогов"
+            android:text="@string/no_catalogs"
             android:textSize="16sp"
             android:textColor="#999999"
             android:layout_marginTop="12dp"/>

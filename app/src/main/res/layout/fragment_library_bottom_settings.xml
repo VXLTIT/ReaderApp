@@ -27,7 +27,7 @@
                 android:id="@+id/title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Вид и сортировка"
+                android:text="@string/View_and_sort"
                 android:textColor="@color/black"
                 android:textSize="22sp"
                 android:textStyle="bold" />
@@ -39,7 +39,7 @@
                 android:layout_height="wrap_content"
                 android:layout_alignParentEnd="true"
                 android:layout_centerVertical="true"
-                android:text="Применить"
+                android:text="@string/apply"
                 android:textColor="@color/purple_500"
                 android:textStyle="bold" />
         </RelativeLayout>
@@ -50,7 +50,7 @@
             android:layout_marginStart="4dp"
             android:layout_marginBottom="12dp"
             android:letterSpacing="0.1"
-            android:text="ОТОБРАЖЕНИЕ"
+            android:text="@string/DISPLAY"
             android:textColor="@color/purple_500"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -67,14 +67,14 @@
                 android:id="@+id/list_mode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Списком"
+                android:text="@string/by_list"
                 android:checkable="true"/>
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/grid_mode"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Сеткой"
+                android:text="@string/by_grid"
                 android:checkable="true" />
         </com.google.android.material.chip.ChipGroup>
 
@@ -84,7 +84,7 @@
             android:layout_marginStart="4dp"
             android:layout_marginBottom="12dp"
             android:letterSpacing="0.1"
-            android:text="СОРТИРОВКА"
+            android:text="@string/SORTING"
             android:textColor="@color/purple_500"
             android:textSize="12sp"
             android:textStyle="bold" />
@@ -101,42 +101,23 @@
                 android:id="@+id/sortNewest"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Сначала новые"
+                android:text="@string/new_ones_first"
                 android:checkable="true"/>
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/sortByNameASC"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="По алфавиту"
+                android:text="@string/alphabetically"
                 android:checkable="true"/>
 
             <com.google.android.material.chip.Chip
                 android:id="@+id/sortOldest"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Сначала старые"
+                android:text="@string/old_ones_first"
                 android:checkable="true"/>
         </com.google.android.material.chip.ChipGroup>
-
-<!--        <TextView-->
-<!--            android:layout_width="wrap_content"-->
-<!--            android:layout_height="wrap_content"-->
-<!--            android:layout_marginStart="4dp"-->
-<!--            android:layout_marginBottom="12dp"-->
-<!--            android:letterSpacing="0.1"-->
-<!--            android:text="ФИЛЬТРЫ"-->
-<!--            android:textColor="@color/purple_500"-->
-<!--            android:textSize="12sp"-->
-<!--            android:textStyle="bold" />-->
-
-<!--        <com.google.android.material.chip.Chip-->
-<!--            android:id="@+id/onlyFavorites"-->
-<!--            android:layout_width="wrap_content"-->
-<!--            android:layout_height="wrap_content"-->
-<!--            android:layout_marginBottom="24dp"-->
-<!--            android:text="Только избранные"-->
-<!--            android:checkable="true"/>-->
 
         <TextView
             android:layout_width="wrap_content"
@@ -144,7 +125,7 @@
             android:layout_marginStart="4dp"
             android:layout_marginBottom="12dp"
             android:letterSpacing="0.1"
-            android:text="ТЕГИ"
+            android:text="@string/TAGS"
             android:textColor="@color/purple_500"
             android:textSize="12sp"
             android:textStyle="bold" />

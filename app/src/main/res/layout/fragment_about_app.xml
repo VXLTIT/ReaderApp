@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@color/white"
@@ -50,14 +51,15 @@
             android:text="ReaderAppD"
             android:textColor="@color/black"
             android:textSize="28sp"
-            android:textStyle="bold" />
+            android:textStyle="bold"
+            tools:ignore="HardcodedText" />
 
         <TextView
             android:id="@+id/tvVersion"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:alpha="0.5"
-            android:text="Версия 1.0.4"
+            android:text="@string/Version"
             android:textSize="14sp" />
 
         <com.google.android.material.card.MaterialCardView
@@ -74,7 +76,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:padding="20dp"
-                android:text="ReaderAppD — это современное и удобное приложение для чтения ваших любимых книг в форматах EPUB и PDF. Мы стремимся сделать чтение доступным и приятным для каждого."
+                android:text="@string/readerappd_about_full_text"
                 android:textColor="@color/black"
                 android:textSize="15sp"
                 android:lineSpacingExtra="4dp"
@@ -87,7 +89,7 @@
             android:layout_marginTop="32dp"
             android:layout_marginStart="8dp"
             android:layout_marginBottom="12dp"
-            android:text="СВЯЗЬ И ПОДДЕРЖКА"
+            android:text="@string/support"
             android:textColor="@color/purple_500"
             android:textSize="12sp"
             android:textStyle="bold"
@@ -126,7 +128,8 @@
                         android:layout_weight="1"
                         android:text="GitHub"
                         android:textSize="16sp"
-                        android:layout_marginStart="16dp"/>
+                        android:layout_marginStart="16dp"
+                        tools:ignore="HardcodedText" />
                 </LinearLayout>
 
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="#E0E0E0" android:layout_marginHorizontal="12dp"/>
@@ -147,7 +150,7 @@
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:text="Связь с создателем"
+                        android:text="@string/connection_with_creator"
                         android:textSize="16sp"
                         android:layout_marginStart="16dp"/>
                 </LinearLayout>
@@ -162,7 +165,8 @@
             android:layout_marginBottom="20dp"
             android:alpha="0.3"
             android:text="© 2026 ReaderAppD"
-            android:textSize="12sp" />
+            android:textSize="12sp"
+            tools:ignore="HardcodedText" />
 
     </LinearLayout>
 </ScrollView>

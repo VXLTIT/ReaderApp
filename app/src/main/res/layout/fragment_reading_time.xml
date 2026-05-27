@@ -24,7 +24,7 @@
                 android:id="@+id/header_title"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Статистика"
+                android:text="@string/Statistics"
                 android:textSize="28sp"
                 android:textStyle="bold"
                 android:textColor="@color/black" />
@@ -67,7 +67,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="ПО КНИГАМ"
+            android:text="@string/BY_BOOKS"
             android:layout_marginTop="28dp"
             android:layout_marginBottom="12dp"
             android:layout_marginStart="8dp"

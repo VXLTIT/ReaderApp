@@ -18,7 +18,7 @@
             android:id="@+id/settingsTitle"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Настройки"
+            android:text="@string/settings"
             android:textSize="28sp"
             android:textStyle="bold"
             android:textColor="@color/black"
@@ -27,7 +27,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="ИНТЕРФЕЙС"
+            android:text="@string/INTERFACE"
             android:textSize="12sp"
             android:textStyle="bold"
             android:textColor="@color/purple_500"
@@ -76,7 +76,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Тема оформления"
+                            android:text="@string/design_theme"
                             android:textSize="16sp"
                             android:textColor="@color/black"/>
 
@@ -84,7 +84,7 @@
                             android:id="@+id/textCurrentTheme"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Системная"
+                            android:text="@string/system"
                             android:textSize="12sp"
                             android:textColor="#999999"/>
                     </LinearLayout>
@@ -127,7 +127,7 @@
                         <TextView
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Язык приложения"
+                            android:text="@string/app_language"
                             android:textSize="16sp"
                             android:textColor="@color/black"/>
 
@@ -135,7 +135,7 @@
                             android:id="@+id/textCurrentLanguage"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
-                            android:text="Русский"
+                            android:text="@string/Russian"
                             android:textSize="12sp"
                             android:textColor="#999999"/>
                     </LinearLayout>

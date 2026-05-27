@@ -17,7 +17,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Экспорт"
+            android:text="@string/export"
             android:textSize="28sp"
             android:textStyle="bold"
             android:textColor="@color/black"
@@ -37,7 +37,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="КОЛЛЕКЦИИ ДЛЯ ЭКСПОРТА"
+                    android:text="@string/COLLECTIONS_FOR_EXPORT"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:textColor="@color/purple_500"
@@ -55,7 +55,7 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="ФИЛЬТР ПО ТЕГАМ"
+                    android:text="@string/TAGS_FILTER"
                     android:textSize="12sp"
                     android:textStyle="bold"
                     android:textColor="@color/purple_500"

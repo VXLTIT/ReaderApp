@@ -18,7 +18,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Коллекции"
+        android:text="@string/Collections"
         android:textSize="22sp"
         android:textStyle="bold"
         android:textColor="@color/black"
@@ -37,7 +37,7 @@
         android:layout_width="match_parent"
         android:layout_height="56dp"
         android:layout_marginTop="8dp"
-        android:text="Создать коллекцию"
+        android:text="@string/create_collection"
         android:textStyle="bold"
         app:cornerRadius="16dp"
         app:icon="@drawable/ic_add"

@@ -2,8 +2,8 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
     <item
         android:id="@+id/reader_page_mode"
-        android:title="Постраничный режим"/>
+        android:title="@string/page_mode"/>
     <item
         android:id="@+id/reader_scroll_mode"
-        android:title="Режим прокрутки"/>
+        android:title="@string/scroll_mode"/>
 </menu>

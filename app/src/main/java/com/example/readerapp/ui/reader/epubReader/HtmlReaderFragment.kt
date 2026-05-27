@@ -169,7 +169,10 @@ class HtmlReaderFragment : Fragment() {
         lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.settings.collect { settings ->
-                    applySettings(settings)
+                    if (isPageLoaded && viewModel.isCalculated.value == true) {
+                        Log.d("SettingsDebug", "Settings collected after load, applying...")
+                        applySettings(settings)
+                    }
                 }
             }
         }
@@ -522,7 +525,12 @@ class HtmlReaderFragment : Fragment() {
     }
 
     fun saveProgressIndex() {
+        if (viewModel.isCalculated.value == false) {
+            Log.d("Progress", "Save blocked: book is not fully loaded and positioned yet")
+            return
+        }
         Log.d("Progress", "saveProgressIndex called")
+
         val js = """
         (function() {
             const ps = document.querySelectorAll('[data-idx]');
@@ -669,7 +677,9 @@ class HtmlReaderFragment : Fragment() {
     override fun onPause() {
         super.onPause()
         Log.d("Progress", "OnPause")
-        saveProgressIndex()
+        if (viewModel.isCalculated.value == true) {
+            saveProgressIndex()
+        }
     }
 
 }

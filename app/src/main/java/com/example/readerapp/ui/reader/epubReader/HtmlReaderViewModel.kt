@@ -49,6 +49,8 @@ class HtmlReaderViewModel @Inject constructor(
     fun initLoad(bookId: Long) {
         if (_bookHtml.value != null) return
 
+        _isCalculated.value = false
+
         viewModelScope.launch {
             loadBook(bookId)
         }

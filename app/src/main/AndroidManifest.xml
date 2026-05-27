@@ -64,5 +64,14 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/file_paths" />
         </provider>
+
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="apps_metadata_theme_display_name"
+                android:value="AppLocalesMetadata" />
+        </service>
     </application>
 </manifest>

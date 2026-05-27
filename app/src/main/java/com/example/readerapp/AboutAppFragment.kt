@@ -33,7 +33,8 @@ class AboutAppFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        view.findViewById<TextView>(R.id.tvVersion).text = "Версия ${BuildConfig.VERSION_NAME}"
+        view.findViewById<TextView>(R.id.tvVersion).text =
+            getString(R.string.Version_num, BuildConfig.VERSION_NAME)
 
         view.findViewById<View>(R.id.btnWebsite).setOnClickListener {
             val intent = Intent(Intent.ACTION_VIEW, "https://github.com/VXLTIT".toUri())

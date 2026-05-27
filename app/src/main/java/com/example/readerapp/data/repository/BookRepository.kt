@@ -217,6 +217,10 @@ class BookRepository @Inject constructor(
         return bookDao.observeAllFullBooks()
     }
 
+    suspend fun getBookFullInfo(id: Long): BookFullInfo {
+        return bookDao.getFullBookById(id)
+    }
+
     fun observeBooksFullInfoWithLastSession(): Flow<List<FullBookWithSession>> {
         return bookDao.observeAllFullBooks()
             .flatMapLatest { books ->

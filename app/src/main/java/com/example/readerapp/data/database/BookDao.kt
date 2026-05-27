@@ -40,6 +40,10 @@ interface BookDao {
     fun observeAllFullBooks(): Flow<List<BookFullInfo>>
 
     @Transaction
+    @Query("SELECT * FROM Book WHERE bookId= :id")
+    suspend fun getFullBookById(id: Long): BookFullInfo
+
+    @Transaction
     @Query("SELECT * FROM Book WHERE title LIKE '%' || :query || '%' ORDER BY title")
     fun search(query: String): Flow<List<Book>>
 

@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.readerapp.data.model.Book
 import com.example.readerapp.data.model.BookFile
+import com.example.readerapp.data.model.BookFullInfo
 import com.example.readerapp.data.model.Collection
 import com.example.readerapp.data.model.Tag
 import com.example.readerapp.data.repository.BookRepository
@@ -29,10 +30,10 @@ class BookViewModel @Inject constructor(
 ) : ViewModel() {
     private var bookId: Long = 0L
 
-    suspend fun getBook(bookId: Long): Book { // TODO replace with BookFullInfo
-        val book = bookRepository.getBookById(bookId)
+    suspend fun getBook(bookId: Long): BookFullInfo {
+        val book = bookRepository.getBookFullInfo(bookId)
 
-        return book!!
+        return book
     }
 
     val collections: Flow<List<Collection>> =

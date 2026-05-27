@@ -48,19 +48,25 @@ class BookFragment : Fragment() {
 
         lifecycleScope.launch {
             val book = viewModel.getBook(bookId)
-            titleTV.text = book.title
+            titleTV.text = book.book.title
 
-            authorsTV.text = "Пока без авторов" // TODO implement bookFullInfo
-
-            if (book.description.isNullOrEmpty()) {
-                descriptionTV.text = "Описание отсутствует"
+            if (book.authors.isEmpty()) {
+                authorsTV.text = getString(R.string.no_authors)
             } else {
-                descriptionTV.text = book.description
+                authorsTV.text = book.authors.joinToString(separator = ", ") { author ->
+                    author.fullName
+                }
+            }
+
+            if (book.book.description.isNullOrEmpty()) {
+                descriptionTV.text = getString(R.string.no_description)
+            } else {
+                descriptionTV.text = book.book.description
             }
 
 
-            if (!book.coverPath.isNullOrEmpty()) {
-                val coverFile = viewModel.getCoverFullPath(book.coverPath)
+            if (!book.book.coverPath.isNullOrEmpty()) {
+                val coverFile = viewModel.getCoverFullPath(book.book.coverPath)
                 val bitmap = BitmapFactory.decodeFile(coverFile) // TODO You need to use Glide here(probably)
                 bookCover.setImageBitmap(bitmap)
             } else {
@@ -71,7 +77,7 @@ class BookFragment : Fragment() {
                 BookUtils.openBookInReader(requireContext(), bookId)
             }
 
-            setupCollectionsDropDown(view, book)
+            setupCollectionsDropDown(view, book.book)
             setupTags(view, bookId)
             setupShareBtn(view, bookId)
         }
@@ -91,7 +97,7 @@ class BookFragment : Fragment() {
 
         viewLifecycleOwner.lifecycleScope.launch {
             viewModel.collections.collect { collections ->
-                val names = mutableListOf("Без коллекции")
+                val names = mutableListOf(getString(R.string.without_collection))
                 names.addAll(collections.map { it.name })
 
                 val currentCollectionId = viewModel.getCollectionIdByBookId(book.bookId)
@@ -101,7 +107,7 @@ class BookFragment : Fragment() {
 
                 collectionContainer.setOnClickListener {
                     MaterialAlertDialogBuilder(requireContext())
-                        .setTitle("Выберите коллекцию")
+                        .setTitle(getString(R.string.select_collection))
                         .setItems(names.toTypedArray()) { _, which ->
                             dropdownText.text = names[which]
 
@@ -146,7 +152,7 @@ class BookFragment : Fragment() {
                 }
 
                 val addChip = Chip(requireContext()).apply {
-                    text = "+ Тег"
+                    text = context.getString(R.string.plus_tag)
                     isCheckable = false
 
                     val isNight = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) ==
@@ -206,11 +212,11 @@ class BookFragment : Fragment() {
             }.let { (allTags, currentTags) ->
                 val currentTagIds = currentTags.map { it.tagId }.toSet()
                 val availableTags = allTags.filter { it.tagId !in currentTagIds }
-                val tagNames = mutableListOf(" + Создать новый тег")
+                val tagNames = mutableListOf(getString(R.string.create_new_tag))
                 tagNames.addAll(availableTags.map { it.name })
 
                 MaterialAlertDialogBuilder(requireContext())
-                    .setTitle("Выберите тег")
+                    .setTitle(getString(R.string.select_tag))
                     .setItems(tagNames.toTypedArray()) { _, which ->
                         if (which == 0) {
                             showCreateNewTagDialog(bookId)
@@ -230,14 +236,14 @@ class BookFragment : Fragment() {
         val etDescription = dialogView.findViewById<EditText>(R.id.etSecondArg)
         val errText = dialogView.findViewById<TextView>(R.id.errorText)
 
-        etTitle.hint = "Название (напр. Фэнтези)"
-        etDescription.hint = "Описание (необязательно)"
+        etTitle.hint = getString(R.string.tag_hint_name)
+        etDescription.hint = getString(R.string.tag_hing_description)
 
         val dialog = MaterialAlertDialogBuilder(requireContext())
-            .setTitle("Новый тег")
+            .setTitle(getString(R.string.new_tag))
             .setView(dialogView)
-            .setPositiveButton("Создать", null) // Ставим null, чтобы обработать нажатие вручную и не закрывать при ошибке
-            .setNegativeButton("Отмена", null)
+            .setPositiveButton(getString(R.string.create), null)
+            .setNegativeButton(getString(R.string.cancel), null)
             .create()
 
         dialog.show()
@@ -248,7 +254,7 @@ class BookFragment : Fragment() {
 
             if (name.isEmpty()) {
                 errText.visibility = View.VISIBLE
-                errText.text = "Введите название тега"
+                errText.text = getString(R.string.input_tag_name)
                 return@setOnClickListener
             }
 
@@ -259,7 +265,7 @@ class BookFragment : Fragment() {
                     dialog.dismiss()
                 } catch (e: Exception) {
                     errText.visibility = View.VISIBLE
-                    errText.text = "Такой тег уже есть"
+                    errText.text = getString(R.string.tag_is_already_exist)
                 }
             }
         }
@@ -285,7 +291,7 @@ class BookFragment : Fragment() {
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
 
-                startActivity(Intent.createChooser(intent, "Отправить книгу через..."))
+                startActivity(Intent.createChooser(intent, getString(R.string.send_book_via)))
             }
         }
     }

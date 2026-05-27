@@ -56,11 +56,11 @@ interface ReadingSessionDao {
     @Query("""
         SELECT 
             B.bookId AS bookId, 
-            B.title AS bookTitle, 
+            COALESCE(B.title, 'Удаленная книга') AS bookTitle, 
             B.coverPath AS coverPath, 
             SUM(S.endTime - S.startTime) AS totalTimeMilliseconds
         FROM ReadingSession S
-        JOIN Book B ON S.bookId = B.bookId
+        LEFT JOIN Book B ON S.bookId = B.bookId
         WHERE S.startTime >= :fromTime AND S.endTime <= :toTime
         GROUP BY B.bookId
         ORDER BY totalTimeMilliseconds DESC

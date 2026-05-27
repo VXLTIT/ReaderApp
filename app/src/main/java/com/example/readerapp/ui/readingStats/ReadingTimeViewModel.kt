@@ -1,16 +1,20 @@
 package com.example.readerapp.ui.readingStats
 
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.example.readerapp.R
 import com.example.readerapp.data.model.DailyStat
 import com.example.readerapp.data.model.ReadingTimeEntry
 import com.example.readerapp.data.repository.ReadingRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.util.Calendar
 import javax.inject.Inject
@@ -19,7 +23,8 @@ enum class Period { DAY, WEEK, MONTH }
 
 @HiltViewModel
 class ReadingTimeViewModel @Inject constructor(
-    readingRepository: ReadingRepository
+    readingRepository: ReadingRepository,
+    @ApplicationContext private val context: Context
 ) : ViewModel() {
 
     private val _dateRange = MutableStateFlow<Pair<Long, Long>>(getDefaultRange())
@@ -28,6 +33,24 @@ class ReadingTimeViewModel @Inject constructor(
     val bookStats: StateFlow<List<ReadingTimeEntry>> = _dateRange
         .flatMapLatest { range ->
             readingRepository.getAllReadingTimeByBooksForPeriod(range.first, range.second)
+        }
+        .map { entries ->
+            val (validBooks, deletedBooks) = entries.partition { it.bookId != null }
+
+            if (deletedBooks.isEmpty()) {
+                validBooks
+            } else {
+                val totalDeletedTime = deletedBooks.sumOf { it.totalTimeMilliseconds }
+
+                val aggregatedDeletedEntry = ReadingTimeEntry(
+                    -1,
+                    context.getString(R.string.deleted_books),
+                    coverPath = null,
+                    totalDeletedTime
+                )
+
+                validBooks + aggregatedDeletedEntry
+            }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -49,7 +72,7 @@ class ReadingTimeViewModel @Inject constructor(
     private fun getDefaultRange(): Pair<Long, Long> {
         val cal = Calendar.getInstance()
         val end = cal.timeInMillis
-        cal.add(Calendar.DAY_OF_YEAR, -6) // Включая сегодня (всего 7 дней)
+        cal.add(Calendar.DAY_OF_YEAR, -6)
         cal.set(Calendar.HOUR_OF_DAY, 0)
         cal.set(Calendar.MINUTE, 0)
         val start = cal.timeInMillis

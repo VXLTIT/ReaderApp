@@ -171,4 +171,5 @@
     <string name="analyzing_text">Анализирую текст...</string>
     <string name="cant_create_summary">Не удалось создать пересказ</string>
     <string name="text_for_summary_not_found">Текст для пересказа не найден</string>
+    <string name="deleted_books">Удаленные книги</string>
 </resources>

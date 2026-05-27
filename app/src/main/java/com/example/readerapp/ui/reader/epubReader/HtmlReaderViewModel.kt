@@ -78,7 +78,7 @@ class HtmlReaderViewModel @Inject constructor(
                 _savedParagraphIndex.value = readingRepository.getProgressForBook(bookId)?.position?.toInt() ?: 0
             } catch (e: Exception) {
                 Log.e("ReaderViewModel", "Error loading book", e)
-                _bookHtml.value = "<html><body>Error:</body></html>"
+                _bookHtml.value = "<html><body>Error</body></html>"
             }
         }
     }

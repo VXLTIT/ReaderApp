@@ -60,8 +60,8 @@
     <string name="about_app">О приложении</string>
     <string name="read_settings">Настройки чтения</string>
     <string name="FONT">ШРИФТ</string>
-    <string name="SIZE">Размер</string>
-    <string name="Style">Стиль</string>
+    <string name="SIZE">РАЗМЕР</string>
+    <string name="Style">СТИЛЬ</string>
     <string name="page_mode">Постраничный режим</string>
     <string name="alignment">Выравнивание</string>
     <string name="INDENTS">ОТСТУПЫ</string>
@@ -80,7 +80,7 @@
     <string name="retelling_last_pages">Пересказ последних страниц</string>
     <string name="loading">Загрузка...</string>
     <string name="book_file">Файл книги</string>
-    <string name="_0_0_mb">0.0 MB</string>
+    <string name="_0_0_mb">0.0 МБ</string>
     <string name="collection_name">Название коллекции</string>
     <string name="catalog">Каталог</string>
     <string name="https_example_com_opds">https://example.com/opds</string>

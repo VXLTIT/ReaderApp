@@ -43,7 +43,7 @@ class HtmlReaderViewModel @Inject constructor(
 
     private val _bookHtml = MutableStateFlow<String?>(null)
     val bookHtml: StateFlow<String?> = _bookHtml
-    val bookId: Long = -1;
+    var bookId: Long = -1;
 
     private val _isCalculated = MutableStateFlow(false)
     val isCalculated: StateFlow<Boolean> = _isCalculated
@@ -51,7 +51,7 @@ class HtmlReaderViewModel @Inject constructor(
         if (_bookHtml.value != null) return
 
         _isCalculated.value = false
-
+        this.bookId = bookId
         viewModelScope.launch {
             loadBook(bookId)
         }
@@ -74,6 +74,7 @@ class HtmlReaderViewModel @Inject constructor(
                         else -> loadTxtHtml(file)
                     }
                 }
+                loadTableOfContents(bookId)
 
                 _bookHtml.value = wrapInHtmlTemplate(rawContent)
                 _savedParagraphIndex.value = readingRepository.getProgressForBook(bookId)?.position?.toInt() ?: 0
@@ -129,7 +130,7 @@ class HtmlReaderViewModel @Inject constructor(
 
                 }
             }
-
+            Log.d("TOC", mappedChapters.toString())
             _toc.value = mappedChapters
 
             val imageMap = getResourcesFromBook(book)

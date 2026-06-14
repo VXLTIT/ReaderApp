@@ -30,6 +30,7 @@ import org.json.JSONObject
 import kotlin.math.abs
 import androidx.core.view.isVisible
 import androidx.core.graphics.toColorInt
+import com.example.readerapp.ui.reader.ReaderUtils
 import com.example.readerapp.ui.reader.TocBottomSheetFragment
 
 private const val ARG_BOOK_ID = "bookId"
@@ -622,6 +623,12 @@ class HtmlReaderFragment : Fragment() {
 
         val controls = view.findViewById<View>(R.id.readerControls)
         val pageCounter = view.findViewById<View>(R.id.pageCounterTv)
+        pageCounter.setOnClickListener {
+            val totalPages = viewModel.totalPages.value
+            ReaderUtils.showGoToPageDialog(requireContext(), totalPages) { currentPage ->
+                scrollToPage(currentPage - 1)
+            }
+        }
 
         val tocBtn = view.findViewById<View>(R.id.tocBtn)
         lifecycleScope.launch {
@@ -681,6 +688,35 @@ class HtmlReaderFragment : Fragment() {
         //Log.d("Progress", "OnPause")
         if (viewModel.isCalculated.value == true) {
             saveProgressIndex()
+        }
+    }
+
+    private fun scrollToPage(currentPage: Int) {
+        val js = """
+        (function() {
+
+            const isPaged = document.documentElement.style.overflow === 'hidden';
+            const body = document.body;
+
+            if (isPaged) {
+                const pageWidth = window.innerWidth;
+                
+                const targetScrollLeft = $currentPage * pageWidth;
+
+                body.scrollLeft = targetScrollLeft;
+                return "Scrolled to page " + $currentPage;
+            } else {
+                const pageHeight = window.innerHeight;
+                const targetScrollTop = $currentPage * pageHeight;
+                
+                body.scrollTop = targetScrollTop;
+                return "Scrolled in flow mode to " + $currentPage;
+            }
+        })();
+        """.trimIndent()
+
+        webView.evaluateJavascript(js) { result ->
+            Log.d("ScrollDebug", "Result: $result")
         }
     }
 

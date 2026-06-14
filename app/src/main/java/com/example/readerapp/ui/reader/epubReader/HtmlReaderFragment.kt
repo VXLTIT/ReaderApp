@@ -627,6 +627,8 @@ class HtmlReaderFragment : Fragment() {
         lifecycleScope.launch {
             if (viewModel.isHasTableOfContent(bookId))
                 tocBtn.setOnClickListener {
+                    Log.d("TOC", viewModel.toc.value.toString())
+
                     val tocFragment = TocBottomSheetFragment()
                     tocFragment.onChapterSelected = { paragraphIndex ->
                         scrollToParagraph(paragraphIndex)
@@ -676,7 +678,7 @@ class HtmlReaderFragment : Fragment() {
 
     override fun onPause() {
         super.onPause()
-        Log.d("Progress", "OnPause")
+        //Log.d("Progress", "OnPause")
         if (viewModel.isCalculated.value == true) {
             saveProgressIndex()
         }

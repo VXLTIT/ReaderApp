@@ -13,6 +13,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.readerapp.R
 import com.example.readerapp.domain.model.ReaderSettings
+import com.example.readerapp.ui.reader.ReaderUtils
 import com.github.barteksc.pdfviewer.PDFView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -53,8 +54,8 @@ class PdfReaderFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         pdfView = view.findViewById(R.id.pdfView)
-        pageCounter = view.findViewById(R.id.pageCounterTv)
 
+        setupPageCounter(view)
         setupNavigation(view)
         setupReaderSettings(view)
     }
@@ -110,5 +111,15 @@ class PdfReaderFragment : Fragment() {
         view?.let { setupPdfView(it, settings) }
     }
 
+    private fun setupPageCounter(view: View) {
+        pageCounter = view.findViewById(R.id.pageCounterTv)
+        pageCounter = view.findViewById(R.id.pageCounterTv)
+        pageCounter?.setOnClickListener {
+            val total = pdfView?.pageCount ?: 0
+            ReaderUtils.showGoToPageDialog(requireContext(), total) { targetPage ->
+                pdfView?.jumpTo(targetPage - 1)
+            }
+        }
+    }
 
 }

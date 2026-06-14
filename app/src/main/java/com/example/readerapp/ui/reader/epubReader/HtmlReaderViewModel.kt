@@ -67,14 +67,14 @@ class HtmlReaderViewModel @Inject constructor(
                     val format = getFormatByBookId(bookId)
                     val file = getFileByBookId(bookId)
 
+                    val dbChapters = bookRepository.observeChapters(bookId).first()
                     when (format) {
-                        BookFormat.EPUB -> loadEpubHtml(file)
+                        BookFormat.EPUB -> loadEpubHtml(file, dbChapters)
                         BookFormat.TXT -> loadTxtHtml(file)
                         BookFormat.FB2 -> loadFb2Html(file)
                         else -> loadTxtHtml(file)
                     }
                 }
-                loadTableOfContents(bookId)
 
                 _bookHtml.value = wrapInHtmlTemplate(rawContent)
                 _savedParagraphIndex.value = readingRepository.getProgressForBook(bookId)?.position?.toInt() ?: 0
@@ -97,10 +97,10 @@ class HtmlReaderViewModel @Inject constructor(
         return fileSystem.getBookFile(filePath)
     }
 
-    suspend fun loadEpubHtml(file: File): String {
+    suspend fun loadEpubHtml(file: File, chapters: List<Chapter>): String {
         // TODO write great code (now you load the whole text in the book)
 
-        val dbChapters = _toc.value.toMutableList()
+        val dbChapters = chapters
         var currentParagraphIndex = 0
         val mappedChapters = mutableListOf<Chapter>()
 

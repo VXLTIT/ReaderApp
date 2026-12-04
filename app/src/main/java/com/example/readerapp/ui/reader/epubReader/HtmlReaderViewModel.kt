@@ -145,7 +145,7 @@ class HtmlReaderViewModel @Inject constructor(
         return file.readText().replace("\n", "<br>")
     }
 
-    private fun loadFb2Html(file: File): String { // TODO Chapters don't work in reader
+    private fun loadFb2Html(file: File): String {
         return try {
 
             fb2ParagraphCounter = 0

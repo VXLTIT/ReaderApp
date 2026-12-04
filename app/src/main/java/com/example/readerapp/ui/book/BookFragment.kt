@@ -67,7 +67,7 @@ class BookFragment : Fragment() {
 
             if (!book.book.coverPath.isNullOrEmpty()) {
                 val coverFile = viewModel.getCoverFullPath(book.book.coverPath)
-                val bitmap = BitmapFactory.decodeFile(coverFile) // TODO You need to use Glide here(probably)
+                val bitmap = BitmapFactory.decodeFile(coverFile)
                 bookCover.setImageBitmap(bitmap)
             } else {
                 bookCover.setImageResource(R.drawable.book_cover)

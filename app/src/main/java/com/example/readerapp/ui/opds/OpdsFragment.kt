@@ -138,7 +138,7 @@ class OpdsFragment : Fragment() {
                             Snackbar.make(view, state.message, Snackbar.LENGTH_LONG).show()
                         }
                         is OpdsUiState.BookImported -> {
-                            // TODO write something really smart
+                            // Nothing
                         }
                     }
                 }

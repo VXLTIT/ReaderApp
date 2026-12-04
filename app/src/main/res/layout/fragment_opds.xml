@@ -7,9 +7,6 @@
     android:background="@color/white"
     tools:context=".ui.opds.OpdsFragment">
 
-    <!-- Заголовок и кнопка назад могут быть в тулбаре активности,
-         но если нужно внутри фрагмента — можно добавить сюда. -->
-
     <ProgressBar
         android:id="@+id/progressBar"
         style="?android:attr/progressBarStyle"

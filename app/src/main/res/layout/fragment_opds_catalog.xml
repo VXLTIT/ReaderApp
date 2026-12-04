@@ -14,7 +14,6 @@
         android:orientation="vertical"
         android:padding="16dp">
 
-        <!-- Заголовок в едином стиле -->
         <TextView
             android:id="@+id/opdsTitle"
             android:layout_width="wrap_content"
@@ -44,7 +43,6 @@
 
     </LinearLayout>
 
-    <!-- Пустое состояние -->
     <LinearLayout
         android:id="@+id/emptyView"
         android:layout_width="wrap_content"

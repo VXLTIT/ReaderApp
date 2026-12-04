@@ -80,7 +80,6 @@ class ReadingTimeFragment : Fragment() {
                         updateChartData(stats)
                     }
                 }
-                //Log.d("DAO", "Данные: ${viewModel.readingTimeList}")
             }
         }
     }

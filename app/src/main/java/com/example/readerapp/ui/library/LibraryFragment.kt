@@ -320,9 +320,4 @@ class LibraryFragment : Fragment() {
     private fun showCollectionDialog() {
         CollectionsBottomSheet().show(parentFragmentManager, "collections")
     }
-
-// TODO you need this to move to some book in scroll
-//    suspend fun getBookElementIndexByBookId(id: Long): Int {
-//        return viewModel.getBookElementIndex(id)
-//    }
 }

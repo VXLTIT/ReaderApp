@@ -32,7 +32,6 @@
             android:layout_marginBottom="12dp"
             android:layout_marginStart="8dp"/>
 
-        <!-- Группа настроек -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -48,7 +47,6 @@
                 android:orientation="vertical"
                 android:padding="8dp">
 
-                <!-- Пункт: Настройки -->
                 <LinearLayout
                     android:id="@+id/settingsBtn"
                     android:layout_width="match_parent"
@@ -73,7 +71,6 @@
 
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/card_stroke" android:layout_marginHorizontal="12dp"/>
 
-                <!-- Пункт: Время чтения -->
                 <LinearLayout
                     android:id="@+id/btnReadingTime"
                     android:layout_width="match_parent"
@@ -98,7 +95,6 @@
 
                 <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/card_stroke" android:layout_marginHorizontal="12dp"/>
 
-                <!-- Пункт: Память -->
                 <LinearLayout
                     android:id="@+id/storageInfoBtn"
                     android:layout_width="match_parent"
@@ -157,7 +153,6 @@
             android:layout_marginBottom="12dp"
             android:layout_marginStart="8dp"/>
 
-        <!-- Вторая группа -->
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

@@ -159,7 +159,6 @@ class LibraryViewModel @Inject constructor(
         if (search.isBlank()) return true
 
         return item.info.book.title.contains(search, ignoreCase = true)
-                //book.authors.fullName.contains(search, ignoreCase = true) // TODO implement this check
     }
 
     private fun applyFilter(book: FullBookWithSession, filter: BookFilter): Boolean {

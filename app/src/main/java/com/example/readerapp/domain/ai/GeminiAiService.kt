@@ -8,7 +8,6 @@ import com.google.ai.client.generativeai.type.content
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
-
 class GeminiAiService @Inject constructor(
     @ApplicationContext private val context: Context
 ): AiService {

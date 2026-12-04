@@ -56,7 +56,6 @@
                     app:tint="@color/black" />
             </RelativeLayout>
 
-            <!-- Обложка книги в карточке -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="160dp"
                 android:layout_height="220dp"
@@ -145,7 +144,6 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Разделитель -->
             <View
                 android:layout_width="60dp"
                 android:layout_height="4dp"
@@ -153,7 +151,6 @@
                 android:layout_marginTop="32dp"
                 android:background="@color/card_stroke" />
 
-            <!-- Описание -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -174,7 +171,6 @@
                 android:textColor="@color/secondary_text"
                 android:textSize="15sp" />
 
-            <!-- Теги -->
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

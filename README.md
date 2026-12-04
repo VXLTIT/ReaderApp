@@ -1,7 +1,7 @@
 # ReaderAppD
+![img.png](screenshots/ReaderAppD_banner.jpg)
 ## What's it?
 **ReaderAppD** - An Android-app for organizing personal library and reading books.
-![img.png](screenshots/ReaderAppD_banner.jpg)
 ## Features
 - Reading e-books.
 - Organizing books into collections.

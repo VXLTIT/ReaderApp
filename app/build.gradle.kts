@@ -50,9 +50,11 @@ hilt {
     enableAggregatingTask = false
 }
 
-configurations.all {
-    exclude(group = "xmlpull", module = "xmlpull")
-    exclude(group = "net.sf.kxml", module = "kxml2")
+configurations.configureEach {
+    if (name.endsWith("RuntimeClasspath") || name.endsWith("CompileClasspath")) {
+        exclude(group = "xmlpull", module = "xmlpull")
+        exclude(group = "net.sf.kxml", module = "kxml2")
+    }
 }
 
 
